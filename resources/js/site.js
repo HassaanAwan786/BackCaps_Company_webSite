@@ -35,6 +35,29 @@ if (slider && sliderNav) {
     update();
 }
 
+// Team descriptions: cut long ones to "…" and offer the rest.
+document.querySelectorAll('.team > li').forEach((card) => {
+    const bio = card.querySelector('.bio');
+    const button = card.querySelector('.team-links button');
+    const isOpen = () => button.getAttribute('aria-expanded') === 'true';
+
+    const measure = () => {
+        bio.classList.add('short');
+        button.hidden = bio.scrollHeight <= bio.clientHeight + 1;
+        bio.classList.toggle('short', button.hidden || !isOpen());
+    };
+
+    button.addEventListener('click', () => {
+        const open = !isOpen();
+        button.setAttribute('aria-expanded', open);
+        button.textContent = open ? 'Less' : 'More';
+        bio.classList.toggle('short', !open);
+    });
+
+    new ResizeObserver(measure).observe(card);
+    document.fonts.ready.then(measure);
+});
+
 const form = document.querySelector('.panel form');
 
 if (form) {
