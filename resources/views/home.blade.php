@@ -2,20 +2,24 @@
     $img = fn (string $file) => asset("assets/site/{$file}");
 
     $featured = [
-        ['hezzni', 'Hezzni', 'Ride-hailing for Morocco. Passengers book cars, motorcycles and airport rides, and the company runs drivers and rentals from one dashboard.', 'iOS, Android, web dashboard'],
-        ['delicacia', 'Delicacia Sphere', 'Food ordering for delivery, dine-in and takeaway, with separate apps for customers, riders and the restaurant.', 'iOS, Android'],
-        ['curevio', 'CureVio', 'An online pharmacy where patients upload a prescription, order from a pharmacy nearby or talk to a doctor.', 'Web, mobile'],
-        ['logistics', 'BackCaps Logistics', 'Send a parcel, register a truck or hire a driver. Customers, drivers and dispatchers all work in the same system.', 'Mobile, tablet'],
+        ['hezzni', 'Hezzni', 'Ride-hailing for Morocco. Passengers book cars, motorcycles and airport rides, and the company runs drivers and rentals from one dashboard.', 'iOS, Android, Web dashboard'],
+        ['curevio', 'CureVio', 'An online pharmacy where patients upload a prescription, order from a pharmacy nearby or talk to a doctor.', 'Web, Mobile'],
+        ['spoken-buddy', 'Spoken Buddy', 'Speaking practice for language learners. They talk with an AI partner and get a pronunciation score after each session.', 'Web, Mobile'],
+        ['yorkshire-chai', 'Yorkshire Chai', 'Online shop for a tea brand. Customers browse the teas and spices, add them to the cart and order.', 'Web', 'http://yorkshirechaii.co.uk/'],
     ];
 
     $more = [
-        ['Spoken Buddy', 'Speaking practice with an AI partner that scores pronunciation', 'Web, mobile'],
         ['GXG Trade', 'Trading platform with live market data and its own CRM', 'Web', 'https://gxgtrade.com'],
-        ['Yorkshire Chai', 'Online shop for a tea brand', 'Web', 'http://yorkshirechaii.co.uk/'],
         ['LifeKarts', 'Medicine ordering and doctor appointments', 'App design'],
         ['Document Organiser', 'File storage and sync across devices', 'API, mobile'],
         ['Material Scanner', 'Scan paper documents to clean PDFs with a phone camera', 'Mobile'],
         ['Sunnis4Marriage', 'Faster database and cleaner code for a matchmaking app', 'Backend'],
+    ];
+
+    $products = [
+        ['delicacia', 'Delicacia Sphere', 'Food ordering for delivery, dine-in and takeaway, with separate apps for customers, riders and the restaurant.'],
+        ['logistics', 'BackCaps Logistics', 'Send a parcel, register a truck or hire a driver. Customers, drivers and dispatchers all work in the same system.'],
+        ['karighar', 'KariGhar', 'Book a plumber, electrician, mechanic, cleaner, carpenter or AC technician, and pick the time that suits you.'],
     ];
 
     $services = [
@@ -124,15 +128,20 @@
         <section class="section wrap" id="work">
             <h2>Some of what we’ve built</h2>
             <div class="featured">
-                @foreach ($featured as [$file, $name, $text, $platforms])
+                @foreach ($featured as $project)
+                    @php([$file, $name, $text, $platforms] = $project)
                     <article>
                         <img src="{{ $img("work-{$file}.webp") }}"
                              srcset="{{ $img("work-{$file}-560.webp") }} 560w, {{ $img("work-{$file}.webp") }} 1036w"
-                             sizes="(min-width: 800px) 52vw, 92vw"
+                             sizes="(min-width: 640px) 45vw, 92vw"
                              alt="{{ $name }} app screens" width="1036" height="898" loading="lazy" decoding="async">
-                        <h3>{{ $name }}</h3>
+                        <h3>@isset($project[4])<a href="{{ $project[4] }}" target="_blank" rel="noopener">{{ $name }}</a>@else{{ $name }}@endisset</h3>
                         <p>{{ $text }}</p>
-                        <p class="platforms">{{ $platforms }}</p>
+                        <ul class="tags" aria-label="Platforms">
+                            @foreach (explode(', ', $platforms) as $platform)
+                                <li>{{ $platform }}</li>
+                            @endforeach
+                        </ul>
                     </article>
                 @endforeach
             </div>
@@ -175,18 +184,23 @@
                 <h2>Our own products</h2>
                 <p class="lede">A few things we build and run ourselves.</p>
                 <div class="own-grid">
-                    <article>
+                    @foreach ($products as [$file, $name, $text])
+                        <article>
+                            <img src="{{ $img("work-{$file}.webp") }}"
+                                 srcset="{{ $img("work-{$file}-560.webp") }} 560w, {{ $img("work-{$file}.webp") }} 1036w"
+                                 sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 92vw"
+                                 alt="{{ $name }} app screens" width="1036" height="898" loading="lazy" decoding="async">
+                            <h3>{{ $name }}</h3>
+                            <p>{{ $text }}</p>
+                        </article>
+                    @endforeach
+                    <article class="wide">
                         <img src="{{ $img('own-loaders.webp') }}" alt="Loaders logo" width="900" height="460" loading="lazy" decoding="async">
                         <h3>Loaders</h3>
                         <p>Freight for heavy vehicles. Companies register their fleet, dispatch orders in bulk, hire drivers and track cargo live.</p>
                     </article>
-                    <article>
-                        <img src="{{ $img('own-karighar.webp') }}" alt="Household tools and appliances" width="449" height="449" loading="lazy" decoding="async">
-                        <h3>KariGhar</h3>
-                        <p>Book a plumber, electrician, mechanic, cleaner, carpenter or AC technician, and pick the time that suits you.</p>
-                    </article>
-                    <article>
-                        <img src="{{ $img('own-print.webp') }}" alt="A 3D printer in the dark" width="710" height="600" loading="lazy" decoding="async">
+                    <article class="wide">
+                        <img class="fill" src="{{ $img('own-print.webp') }}" alt="A 3D printer in the dark" width="710" height="600" loading="lazy" decoding="async">
                         <h3>3D printing lab</h3>
                         <p>Custom prints on Bambu Lab machines, from toys to medical devices and industrial parts.</p>
                     </article>
