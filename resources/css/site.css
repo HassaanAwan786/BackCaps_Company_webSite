@@ -127,18 +127,19 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 /* Team */
 /* Every card is the same height until opened; opening one leaves the others alone. */
-.team { --lines: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2.5rem 1rem; margin-top: 3rem; }
+.team { --lines: 3; --link: 2.75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2.5rem 1rem; margin-top: 3rem; }
 .team img { width: 100%; border-radius: 0.5rem; }
 /* Names and roles shrink with the card so they stay on one line. */
 .team > li { container-type: inline-size; }
+.team > li:not(:has(a)) { padding-bottom: var(--link); }
 .team h3 { margin-top: 1rem; font-size: min(1.25rem, 10cqi); line-height: 1.5rem; white-space: nowrap; }
 .team p { font-size: 1rem; line-height: 1.45; }
 .team .role { font-size: min(1rem, 9.8cqi); line-height: 1.45rem; white-space: nowrap; }
 .team .bio { min-height: calc(var(--lines) * 1.45em); margin-top: 0.5rem; }
-.team .bio.short { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines); line-clamp: var(--lines); }
-.team-links { display: flex; justify-content: space-between; min-height: 2.75rem; }
-.team-links a, .team-links button { padding: 0.625rem 0; color: var(--blue); font: inherit; font-size: 1rem; font-weight: 600; white-space: nowrap; }
-.team-links button { border: 0; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.team a, .team button { color: var(--blue); font-weight: 600; white-space: nowrap; }
+.team a { display: flex; align-items: center; width: max-content; height: var(--link); }
+.team button { position: relative; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+.team button::after { content: ''; position: absolute; inset: -0.625rem -0.5rem; }
 
 /* Contact */
 .contact { background: var(--blue) url('../images/grain.png'); }

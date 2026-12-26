@@ -237,13 +237,10 @@
                         <img src="{{ $img("team-{$file}.webp") }}" alt="{{ $name }}" width="480" height="600" loading="lazy" decoding="async">
                         <h3 id="name-{{ $file }}">{{ $name }}</h3>
                         <p class="role">{{ $role }}</p>
-                        <p class="bio" id="bio-{{ $file }}">{{ $text }}</p>
-                        <div class="team-links">
-                            @if ($page)
-                                <a href="{{ route($page) }}" aria-label="View portfolio of {{ $name }}">View portfolio</a>
-                            @endif
-                            <button type="button" aria-expanded="false" aria-controls="bio-{{ $file }}" aria-describedby="name-{{ $file }}" hidden>More</button>
-                        </div>
+                        <p class="bio"><span>{{ $text }}</span> <button type="button" aria-expanded="false" aria-describedby="name-{{ $file }}" hidden>More</button></p>
+                        @if ($page)
+                            <a href="{{ route($page) }}" aria-label="View portfolio of {{ $name }}">View portfolio</a>
+                        @endif
                     </li>
                 @endforeach
             </ul>
