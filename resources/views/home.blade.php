@@ -9,11 +9,13 @@
     ];
 
     $more = [
-        ['GXG Trade', 'Trading platform with live market data and its own CRM', 'Web', 'https://gxgtrade.com'],
-        ['LifeKarts', 'Medicine ordering and doctor appointments', 'App design'],
-        ['Document Organiser', 'File storage and sync across devices', 'API, mobile'],
-        ['Material Scanner', 'Scan paper documents to clean PDFs with a phone camera', 'Mobile'],
-        ['Sunnis4Marriage', 'Faster database and cleaner code for a matchmaking app', 'Backend'],
+        ['gxg-trade', 'GXG Trade', 'Trading platform with live market data and its own CRM', 'Web', 'https://gxgtrade.com'],
+        ['lifekarts', 'LifeKarts', 'Medicine ordering and doctor appointments', 'App design'],
+        ['krixsen', 'Krixsen Cowork', 'Website and room booking for a coworking space', 'Web'],
+        ['document-organiser', 'Document Organiser', 'File storage and sync across devices', 'API, Mobile'],
+        ['material-scanner', 'Material Scanner', 'Scan paper documents to clean PDFs with a phone camera', 'Mobile'],
+        ['car-listings', 'Car listings site', 'Search cars by make, model, year and price, or list your own', 'Web'],
+        ['sunnis4marriage', 'Sunnis4Marriage', 'Faster database and cleaner code for a matchmaking app', 'Backend'],
     ];
 
     $products = [
@@ -23,10 +25,10 @@
     ];
 
     $services = [
-        ['Mobile apps', 'Native iOS and Android, or one cross-platform codebase when that suits the budget better.'],
-        ['Websites and web apps', 'Business sites, online shops, booking portals and the admin panels behind them.'],
-        ['Product design', 'User research, wireframes, clickable prototypes and finished interface design in Figma.'],
-        ['AI features', 'Chatbots, automation and predictions, added to a product you already have or built into a new one.'],
+        ['mobile', 'Mobile apps', 'Native iOS and Android, or one cross-platform codebase when that suits the budget better.'],
+        ['web', 'Websites and web apps', 'Business sites, online shops, booking portals and the admin panels behind them.'],
+        ['design', 'Product design', 'User research, wireframes, clickable prototypes and finished interface design in Figma.'],
+        ['ai', 'AI features', 'Chatbots, automation and predictions, added to a product you already have or built into a new one.'],
     ];
 
     $team = [
@@ -131,10 +133,10 @@
                 @foreach ($featured as $project)
                     @php([$file, $name, $text, $platforms] = $project)
                     <article>
-                        <img src="{{ $img("work-{$file}.webp") }}"
-                             srcset="{{ $img("work-{$file}-560.webp") }} 560w, {{ $img("work-{$file}.webp") }} 1036w"
+                        <img src="{{ $img("shot-{$file}.webp") }}"
+                             srcset="{{ $img("shot-{$file}-640.webp") }} 640w, {{ $img("shot-{$file}.webp") }} 1280w"
                              sizes="(min-width: 640px) 45vw, 92vw"
-                             alt="{{ $name }} app screens" width="1036" height="898" loading="lazy" decoding="async">
+                             alt="{{ $name }} screens" width="1280" height="720" loading="lazy" decoding="async">
                         <h3>@isset($project[4])<a href="{{ $project[4] }}" target="_blank" rel="noopener">{{ $name }}</a>@else{{ $name }}@endisset</h3>
                         <p>{{ $text }}</p>
                         <ul class="tags" aria-label="Platforms">
@@ -146,19 +148,27 @@
                 @endforeach
             </div>
 
-            <h3 class="more-title">Also from the team</h3>
-            <ul class="more">
+            <div class="more-head">
+                <h3 id="more-title">Also from the team</h3>
+                <div class="more-nav" hidden>
+                    <button type="button" data-step="-1" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+                    <button type="button" data-step="1" aria-label="More projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+                </div>
+            </div>
+            <ul class="more" tabindex="0" aria-labelledby="more-title">
                 @foreach ($more as $item)
+                    @php([$file, $name, $text, $platforms] = $item)
                     <li>
-                        <strong>
-                            @isset($item[3])
-                                <a href="{{ $item[3] }}" target="_blank" rel="noopener">{{ $item[0] }}</a>
-                            @else
-                                {{ $item[0] }}
-                            @endisset
-                        </strong>
-                        <span>{{ $item[1] }}</span>
-                        <span class="platforms">{{ $item[2] }}</span>
+                        <img src="{{ $img("more-{$file}.webp") }}" alt="" width="1000" height="624" loading="lazy" decoding="async">
+                        <div>
+                            <h4>@isset($item[4])<a href="{{ $item[4] }}" target="_blank" rel="noopener">{{ $name }}</a>@else{{ $name }}@endisset</h4>
+                            <p>{{ $text }}</p>
+                            <ul class="tags" aria-label="Type of work">
+                                @foreach (explode(', ', $platforms) as $platform)
+                                    <li>{{ $platform }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
                     </li>
                 @endforeach
             </ul>
@@ -167,15 +177,26 @@
         <section class="services" id="services">
             <div class="wrap section">
                 <h2>What we take on</h2>
-                <dl>
-                    @foreach ($services as [$name, $text])
-                        <div>
-                            <dt>{{ $name }}</dt>
-                            <dd>{{ $text }}</dd>
-                        </div>
+                <div class="service-grid">
+                    @foreach ($services as [$file, $name, $text])
+                        <article>
+                            <div>
+                                <h3>{{ $name }}</h3>
+                                <p>{{ $text }}</p>
+                            </div>
+                            <img src="{{ $img("service-{$file}.webp") }}" alt="" width="600" height="560" loading="lazy" decoding="async">
+                        </article>
                     @endforeach
-                </dl>
-                <p class="services-note">We also handle cloud hosting and DevOps, security reviews, digital marketing and technical consulting, on their own or alongside a build.</p>
+                </div>
+                <div class="services-note">
+                    <p>We also handle these, on their own or alongside a build:</p>
+                    <ul>
+                        <li>Cloud hosting and DevOps</li>
+                        <li>Security reviews</li>
+                        <li>Digital marketing</li>
+                        <li>Technical consulting</li>
+                    </ul>
+                </div>
             </div>
         </section>
 
