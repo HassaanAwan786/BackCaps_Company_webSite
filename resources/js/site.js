@@ -35,6 +35,47 @@ if (slider && sliderNav) {
     update();
 }
 
+// Team descriptions: cut long ones so "… More" ends the last line, and offer the rest.
+document.querySelectorAll('.team .bio').forEach((bio) => {
+    const [text, button] = bio.children;
+    const full = text.textContent;
+    const words = full.split(' ');
+    let open = false;
+
+    const fit = () => {
+        const style = getComputedStyle(bio);
+        const limit = parseFloat(style.lineHeight) * Number(style.getPropertyValue('--lines')) + 2;
+        const tooTall = () => bio.offsetHeight > limit;
+
+        text.textContent = full;
+        button.hidden = true;
+        if (!tooTall()) return;
+
+        button.hidden = false;
+        button.textContent = open ? 'Less' : 'More';
+        button.setAttribute('aria-expanded', open);
+        if (open) return;
+
+        for (let count = words.length - 1; count > 0 && tooTall(); count--) {
+            text.textContent = `${words.slice(0, count).join(' ').replace(/[,.]$/, '')}…`;
+        }
+    };
+
+    button.addEventListener('click', () => {
+        open = !open;
+        fit();
+    });
+
+    // Refit when the card's width changes, not when opening it changes its height.
+    let width;
+    new ResizeObserver(([entry]) => {
+        if (entry.contentRect.width === width) return;
+        width = entry.contentRect.width;
+        fit();
+    }).observe(bio);
+    document.fonts.ready.then(fit);
+});
+
 const form = document.querySelector('.panel form');
 
 if (form) {
