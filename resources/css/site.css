@@ -166,8 +166,8 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 }
 
 @media (min-width: 1000px) {
-    .hero { min-height: min(calc(100svh - 4.5rem), 53.75rem); }
-    .hero-text { position: relative; z-index: 1; width: 46%; padding-block: clamp(3.5rem, 9vh, 6.5rem) 4.5rem; }
+    .hero { display: flex; align-items: center; min-height: min(calc(100svh - 4.5rem), 53.75rem); }
+    .hero-text { position: relative; z-index: 1; width: 46%; padding-block: 3rem; }
     .ridge { position: absolute; inset: 0 0 0 48%; gap: 1vw; height: auto; max-height: none; padding: 2.75rem 0 0; }
     .ridge img + img { display: block; }
     .ridge > * { width: 13.4vw; max-width: 15.625rem; }
