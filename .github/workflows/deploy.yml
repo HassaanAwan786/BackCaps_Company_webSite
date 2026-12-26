@@ -48,6 +48,3 @@ jobs:
           script: |
             cd /home/backcaps/public_html
             php artisan optimize
-            php artisan view:cache
-            php artisan config:clear
-            php artisan route:cache

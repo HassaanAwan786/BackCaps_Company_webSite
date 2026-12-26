@@ -1,26 +1,16 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\TimeSlotManagementController;
 use App\Http\Controllers\InquiryManagementController;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 use Inertia\Inertia;
 
-use App\Models\TimeSlot;
-
-Route::get('/', function () {
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'canRegister' => Route::has('register'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-        'timeSlots' => TimeSlot::where('is_available', true)->get(),
-    ]);
-});
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/team/ibnay-hussain', function () {
     return Inertia::render('Team/IbnayHussain');
