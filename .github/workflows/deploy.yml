@@ -37,7 +37,7 @@ jobs:
           REMOTE_USER: ${{ secrets.SSH_USERNAME }}
           REMOTE_PORT: "21098" # CHANGE THIS if your port is different (e.g. 22 or 2222)
           TARGET: /home/backcaps/public_html
-          EXCLUDE: "/loaders/, /public/loaders/, /node_modules/, /tests/, /storage/logs/, .git/, .github/, .env.example, .env, .env.*, README.md, **/public/hot"
+          EXCLUDE: "/loaders/, /loaders-live/, /public/loaders/, /node_modules/, /tests/, /storage/logs/, .git/, .github/, .env.example, .env, .env.*, README.md, **/public/hot"
 
       - name: ⚡ Optimize Laravel (Fixes Lag)
         uses: appleboy/ssh-action@v1.0.3
