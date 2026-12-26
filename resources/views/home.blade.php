@@ -250,8 +250,10 @@
             <div class="wrap section">
                 <div class="contact-text">
                     <h2>Tell us what you need</h2>
-                    <p>A few sentences is enough. Pick a time if you’d like to talk it through, or leave it blank and we’ll reply by email within 24 hours.</p>
-                    <p><a href="mailto:hello@backcaps.com">hello@backcaps.com</a></p>
+                    <div>
+                        <p>A few sentences is enough. Pick a time if you’d like to talk it through, or leave it blank and we’ll reply by email within 24 hours.</p>
+                        <a href="mailto:hello@backcaps.com">hello@backcaps.com</a>
+                    </div>
                 </div>
 
                 <div class="panel">
@@ -265,53 +267,57 @@
                             @csrf
                             <p class="form-error" role="alert" @if (! $errors->any()) hidden @endif>{{ $errors->first() }}</p>
 
-                            <div class="pair">
-                                <label>Your name
-                                    <input name="name" autocomplete="name" maxlength="255" value="{{ old('name') }}" required>
-                                </label>
-                                <label>Email
-                                    <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}" required>
-                                </label>
-                            </div>
-                            <label>What do you want to build?
-                                <textarea name="message" rows="4">{{ old('message') }}</textarea>
-                            </label>
-                            <div class="pair">
-                                <label>Service
-                                    <select name="service">
-                                        @foreach (['Mobile App Development', 'Web Development', 'UI/UX Design', 'AI & Machine Learning', 'Cloud Infrastructure', 'Something else'] as $option)
-                                            <option @selected(old('service') === $option)>{{ $option }}</option>
-                                        @endforeach
-                                    </select>
-                                </label>
-                                <label>Budget
-                                    <select name="budget">
-                                        @foreach (['Not sure yet', 'Under $25k', '$25k - $50k', '$50k - $100k', '$100k+'] as $option)
-                                            <option @selected(old('budget') === $option)>{{ $option }}</option>
-                                        @endforeach
-                                    </select>
-                                </label>
-                            </div>
-                            <label>Company <small>(optional)</small>
-                                <input name="company" autocomplete="organization" maxlength="255" value="{{ old('company') }}">
-                            </label>
-
-                            @if ($timeSlots->isNotEmpty())
-                                <fieldset>
-                                    <legend>Book a call <small>(optional, Pakistan time, UTC+5)</small></legend>
-                                    <label class="date">Date
-                                        <input type="date" name="meeting_date" min="{{ now('Asia/Karachi')->toDateString() }}" value="{{ old('meeting_date') }}">
+                            <div class="form-project">
+                                <div class="pair">
+                                    <label>Your name
+                                        <input name="name" autocomplete="name" maxlength="255" value="{{ old('name') }}" required>
                                     </label>
-                                    <div class="slots">
-                                        @foreach ($timeSlots as $slot)
-                                            <label><input type="radio" name="meeting_time" value="{{ $slot }}" @checked(old('meeting_time') === $slot)><span>{{ $slot }}</span></label>
-                                        @endforeach
-                                    </div>
-                                    <p class="local-time" aria-live="polite"></p>
-                                </fieldset>
-                            @endif
+                                    <label>Email
+                                        <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}" required>
+                                    </label>
+                                </div>
+                                <label>What do you want to build?
+                                    <textarea name="message" rows="4">{{ old('message') }}</textarea>
+                                </label>
+                                <div class="pair">
+                                    <label>Service
+                                        <select name="service">
+                                            @foreach (['Mobile App Development', 'Web Development', 'UI/UX Design', 'AI & Machine Learning', 'Cloud Infrastructure', 'Something else'] as $option)
+                                                <option @selected(old('service') === $option)>{{ $option }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    <label>Budget
+                                        <select name="budget">
+                                            @foreach (['Not sure yet', 'Under $25k', '$25k - $50k', '$50k - $100k', '$100k+'] as $option)
+                                                <option @selected(old('budget') === $option)>{{ $option }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                </div>
+                                <label>Company <small>(optional)</small>
+                                    <input name="company" autocomplete="organization" maxlength="255" value="{{ old('company') }}">
+                                </label>
+                            </div>
 
-                            <button class="btn btn-blue" type="submit">Send</button>
+                            <div class="form-call">
+                                @if ($timeSlots->isNotEmpty())
+                                    <fieldset>
+                                        <legend>Book a call <small>(optional)</small></legend>
+                                        <p class="hint">Times are in Pakistan time (UTC+5).</p>
+                                        <label>Date
+                                            <input type="date" name="meeting_date" min="{{ now('Asia/Karachi')->toDateString() }}" value="{{ old('meeting_date') }}">
+                                        </label>
+                                        <div class="slots">
+                                            @foreach ($timeSlots as $slot)
+                                                <label><input type="radio" name="meeting_time" value="{{ $slot }}" @checked(old('meeting_time') === $slot)><span>{{ $slot }}</span></label>
+                                            @endforeach
+                                        </div>
+                                        <p class="local-time" aria-live="polite"></p>
+                                    </fieldset>
+                                @endif
+                                <button class="btn btn-blue" type="submit">Send</button>
+                            </div>
                         </form>
                     @endunless
                 </div>
