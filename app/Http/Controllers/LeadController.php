@@ -25,14 +25,19 @@ class LeadController extends Controller
 
         $lead = Lead::create($validated);
 
-        // Send Email to Admin
-        try {
-            Mail::to(config('mail.admin_address'))->send(new LeadInquiryMail($lead));
-        } catch (\Exception $e) {
-            // Log error but continue
-            \Log::error("Mail failed: " . $e->getMessage());
+        // Email the admin once the response is out, so the visitor isn't kept waiting on the mail server.
+        dispatch(function () use ($lead) {
+            try {
+                Mail::to(config('mail.admin_address'))->send(new LeadInquiryMail($lead));
+            } catch (\Exception $e) {
+                \Log::error("Mail failed: " . $e->getMessage());
+            }
+        })->afterResponse();
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => true], 201);
         }
 
-        return back()->with('success', 'Your inquiry has been sent successfully! We will contact you soon.');
+        return back()->withFragment('contact')->with('success', 'Your inquiry has been sent successfully! We will contact you soon.');
     }
 }

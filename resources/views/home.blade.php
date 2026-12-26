@@ -1,0 +1,303 @@
+@php
+    $img = fn (string $file) => asset("assets/site/{$file}");
+
+    $featured = [
+        ['hezzni', 'Hezzni', 'Ride-hailing for Morocco. Passengers book cars, motorcycles and airport rides, and the company runs drivers and rentals from one dashboard.', 'iOS, Android, web dashboard'],
+        ['delicacia', 'Delicacia Sphere', 'Food ordering for delivery, dine-in and takeaway, with separate apps for customers, riders and the restaurant.', 'iOS, Android'],
+        ['curevio', 'CureVio', 'An online pharmacy where patients upload a prescription, order from a pharmacy nearby or talk to a doctor.', 'Web, mobile'],
+        ['logistics', 'BackCaps Logistics', 'Send a parcel, register a truck or hire a driver. Customers, drivers and dispatchers all work in the same system.', 'Mobile, tablet'],
+    ];
+
+    $more = [
+        ['Spoken Buddy', 'Speaking practice with an AI partner that scores pronunciation', 'Web, mobile'],
+        ['GXG Trade', 'Trading platform with live market data and its own CRM', 'Web', 'https://gxgtrade.com'],
+        ['Yorkshire Chai', 'Online shop for a tea brand', 'Web', 'http://yorkshirechaii.co.uk/'],
+        ['LifeKarts', 'Medicine ordering and doctor appointments', 'App design'],
+        ['Document Organiser', 'File storage and sync across devices', 'API, mobile'],
+        ['Material Scanner', 'Scan paper documents to clean PDFs with a phone camera', 'Mobile'],
+        ['Sunnis4Marriage', 'Faster database and cleaner code for a matchmaking app', 'Backend'],
+    ];
+
+    $services = [
+        ['Mobile apps', 'Native iOS and Android, or one cross-platform codebase when that suits the budget better.'],
+        ['Websites and web apps', 'Business sites, online shops, booking portals and the admin panels behind them.'],
+        ['Product design', 'User research, wireframes, clickable prototypes and finished interface design in Figma.'],
+        ['AI features', 'Chatbots, automation and predictions, added to a product you already have or built into a new one.'],
+    ];
+
+    $team = [
+        ['zohaib', 'Zohaib Ahmed', 'CEO and founder', 'Builds iOS and cross-platform apps, and cares as much about how they feel as how they work.', 'team.zohaib-ahmed'],
+        ['hassaan', 'Muhammad Hassaan', 'COO and co-founder', 'Plans the architecture, from database schema to the finished screen.', 'team.muhammad-hassaan'],
+        ['ibnay', 'Syed Ibnay Hussain', 'Full-stack web lead', 'Leads web projects in Laravel and React from first idea to deployment.', 'team.ibnay-hussain'],
+        ['uzair', 'Uzair Ahmed', 'Product designer', 'Designs the interfaces, with a software engineering background to keep them buildable.', null],
+        ['waqar', 'Waqar Ahmed', 'Mobile team lead', 'Runs the mobile team and keeps the apps fast and maintainable.', null],
+    ];
+
+    $description = 'BackCaps designs and builds mobile apps, websites and the systems behind them. See our work, meet the team and book a call.';
+@endphp
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BackCaps | Mobile apps, websites and the systems behind them</title>
+    <meta name="description" content="{{ $description }}">
+    <meta name="theme-color" content="#0047ba">
+    <link rel="canonical" href="{{ route('home') }}">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ route('home') }}">
+    <meta property="og:title" content="BackCaps | Mobile apps, websites and the systems behind them">
+    <meta property="og:description" content="{{ $description }}">
+    <meta property="og:image" content="{{ $img('share.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/svg+xml" href="{{ $img('mark.svg') }}">
+    <link rel="apple-touch-icon" href="{{ $img('touch-icon.png') }}">
+
+    <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset('resources/fonts/gabarito.woff2') }}" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset('resources/fonts/instrument-sans.woff2') }}" crossorigin>
+    @vite(['resources/css/site.css', 'resources/js/site.js'])
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="#top">
+                <img src="{{ $img('mark.svg') }}" alt="" width="40" height="35">
+                BackCaps
+            </a>
+            <nav class="nav-wide" aria-label="Main">
+                <a href="#work">Work</a>
+                <a href="#services">Services</a>
+                <a href="#team">Team</a>
+                <a class="btn btn-cream" href="#contact">Book a call</a>
+            </nav>
+            <details class="nav-small">
+                <summary>Menu</summary>
+                <nav aria-label="Main">
+                    <a href="#work">Work</a>
+                    <a href="#services">Services</a>
+                    <a href="#team">Team</a>
+                    <a href="#contact">Book a call</a>
+                </nav>
+            </details>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hero" id="top">
+            <div class="wrap">
+                <div class="hero-text">
+                    <h1>Mobile apps, websites and the systems behind them.</h1>
+                    <p>BackCaps is a small team of designers and engineers. Tell us what you need and we’ll design it, build it and get it live.</p>
+                    <div class="actions">
+                        <a class="btn btn-cream" href="#contact">Book a call</a>
+                        <a class="btn btn-line" href="#work">See our work</a>
+                    </div>
+                </div>
+            </div>
+            <div class="ridge" role="img" aria-label="Screens from apps we have built: parcel delivery, ride-hailing, food ordering, truck registration and home services">
+                <div>
+                    <img src="{{ $img('screen-parcel.webp') }}" alt="" width="440" height="897">
+                    <img src="{{ $img('screen-karighar-2.webp') }}" alt="" width="292" height="629" loading="lazy">
+                </div>
+                <div>
+                    <img src="{{ $img('screen-hezzni.webp') }}" alt="" width="480" height="979" fetchpriority="high">
+                    <img src="{{ $img('screen-hezzni-2.webp') }}" alt="" width="440" height="898" loading="lazy">
+                </div>
+                <div>
+                    <img class="framed" src="{{ $img('screen-delicacia.webp') }}" alt="" width="420" height="872">
+                    <img class="framed" src="{{ $img('screen-delicacia-2.webp') }}" alt="" width="400" height="830" loading="lazy">
+                </div>
+                <div>
+                    <img src="{{ $img('screen-vehicle.webp') }}" alt="" width="440" height="897">
+                    <img src="{{ $img('screen-logistics.webp') }}" alt="" width="440" height="897" loading="lazy">
+                </div>
+                <div>
+                    <img src="{{ $img('screen-karighar.webp') }}" alt="" width="291" height="621" loading="lazy">
+                </div>
+            </div>
+        </section>
+
+        <section class="section wrap" id="work">
+            <h2>Some of what we’ve built</h2>
+            <div class="featured">
+                @foreach ($featured as [$file, $name, $text, $platforms])
+                    <article>
+                        <img src="{{ $img("work-{$file}.webp") }}"
+                             srcset="{{ $img("work-{$file}-560.webp") }} 560w, {{ $img("work-{$file}.webp") }} 1036w"
+                             sizes="(min-width: 800px) 52vw, 92vw"
+                             alt="{{ $name }} app screens" width="1036" height="898" loading="lazy" decoding="async">
+                        <h3>{{ $name }}</h3>
+                        <p>{{ $text }}</p>
+                        <p class="platforms">{{ $platforms }}</p>
+                    </article>
+                @endforeach
+            </div>
+
+            <h3 class="more-title">Also from the team</h3>
+            <ul class="more">
+                @foreach ($more as $item)
+                    <li>
+                        <strong>
+                            @isset($item[3])
+                                <a href="{{ $item[3] }}" target="_blank" rel="noopener">{{ $item[0] }}</a>
+                            @else
+                                {{ $item[0] }}
+                            @endisset
+                        </strong>
+                        <span>{{ $item[1] }}</span>
+                        <span class="platforms">{{ $item[2] }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
+        <section class="services" id="services">
+            <div class="wrap section">
+                <h2>What we take on</h2>
+                <dl>
+                    @foreach ($services as [$name, $text])
+                        <div>
+                            <dt>{{ $name }}</dt>
+                            <dd>{{ $text }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                <p class="services-note">We also handle cloud hosting and DevOps, security reviews, digital marketing and technical consulting, on their own or alongside a build.</p>
+            </div>
+        </section>
+
+        <section class="own" id="own">
+            <div class="wrap section">
+                <h2>Our own products</h2>
+                <p class="lede">A few things we build and run ourselves.</p>
+                <div class="own-grid">
+                    <article>
+                        <img src="{{ $img('own-loaders.webp') }}" alt="Loaders logo" width="900" height="460" loading="lazy" decoding="async">
+                        <h3>Loaders</h3>
+                        <p>Freight for heavy vehicles. Companies register their fleet, dispatch orders in bulk, hire drivers and track cargo live.</p>
+                    </article>
+                    <article>
+                        <img src="{{ $img('own-karighar.webp') }}" alt="Household tools and appliances" width="449" height="449" loading="lazy" decoding="async">
+                        <h3>KariGhar</h3>
+                        <p>Book a plumber, electrician, mechanic, cleaner, carpenter or AC technician, and pick the time that suits you.</p>
+                    </article>
+                    <article>
+                        <img src="{{ $img('own-print.webp') }}" alt="A 3D printer in the dark" width="710" height="600" loading="lazy" decoding="async">
+                        <h3>3D printing lab</h3>
+                        <p>Custom prints on Bambu Lab machines, from toys to medical devices and industrial parts.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section wrap" id="team">
+            <h2>Who you’ll work with</h2>
+            <ul class="team">
+                @foreach ($team as [$file, $name, $role, $text, $page])
+                    <li>
+                        <img src="{{ $img("team-{$file}.webp") }}" alt="{{ $name }}" width="480" height="600" loading="lazy" decoding="async">
+                        <h3>{{ $name }}</h3>
+                        <p class="role">{{ $role }}</p>
+                        <p>{{ $text }}</p>
+                        @if ($page)
+                            <a href="{{ route($page) }}" aria-label="{{ $name }}’s portfolio">View portfolio</a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+
+        <section class="contact" id="contact">
+            <div class="wrap section">
+                <div class="contact-text">
+                    <h2>Tell us what you need</h2>
+                    <p>A few sentences is enough. Pick a time if you’d like to talk it through, or leave it blank and we’ll reply by email within 24 hours.</p>
+                    <p><a href="mailto:hello@backcaps.com">hello@backcaps.com</a></p>
+                </div>
+
+                <div class="panel">
+                    <div class="sent" tabindex="-1" @if (! session('success')) hidden @endif>
+                        <h3>Thanks, we’ve got it.</h3>
+                        <p>We’ll read it and reply by email within 24 hours.</p>
+                    </div>
+
+                    @unless (session('success'))
+                        <form method="post" action="{{ route('inquiry.store') }}">
+                            @csrf
+                            <p class="form-error" role="alert" @if (! $errors->any()) hidden @endif>{{ $errors->first() }}</p>
+
+                            <div class="pair">
+                                <label>Your name
+                                    <input name="name" autocomplete="name" maxlength="255" value="{{ old('name') }}" required>
+                                </label>
+                                <label>Email
+                                    <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}" required>
+                                </label>
+                            </div>
+                            <label>What do you want to build?
+                                <textarea name="message" rows="4">{{ old('message') }}</textarea>
+                            </label>
+                            <div class="pair">
+                                <label>Service
+                                    <select name="service">
+                                        @foreach (['Mobile App Development', 'Web Development', 'UI/UX Design', 'AI & Machine Learning', 'Cloud Infrastructure', 'Something else'] as $option)
+                                            <option @selected(old('service') === $option)>{{ $option }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                                <label>Budget
+                                    <select name="budget">
+                                        @foreach (['Not sure yet', 'Under $25k', '$25k - $50k', '$50k - $100k', '$100k+'] as $option)
+                                            <option @selected(old('budget') === $option)>{{ $option }}</option>
+                                        @endforeach
+                                    </select>
+                                </label>
+                            </div>
+                            <label>Company <small>(optional)</small>
+                                <input name="company" autocomplete="organization" maxlength="255" value="{{ old('company') }}">
+                            </label>
+
+                            @if ($timeSlots->isNotEmpty())
+                                <fieldset>
+                                    <legend>Book a call <small>(optional, Pakistan time, UTC+5)</small></legend>
+                                    <label class="date">Date
+                                        <input type="date" name="meeting_date" min="{{ now('Asia/Karachi')->toDateString() }}" value="{{ old('meeting_date') }}">
+                                    </label>
+                                    <div class="slots">
+                                        @foreach ($timeSlots as $slot)
+                                            <label><input type="radio" name="meeting_time" value="{{ $slot }}" @checked(old('meeting_time') === $slot)><span>{{ $slot }}</span></label>
+                                        @endforeach
+                                    </div>
+                                    <p class="local-time" aria-live="polite"></p>
+                                </fieldset>
+                            @endif
+
+                            <button class="btn btn-blue" type="submit">Send</button>
+                        </form>
+                    @endunless
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap">
+            <a class="brand" href="#top">
+                <img src="{{ $img('mark.svg') }}" alt="" width="40" height="35" loading="lazy">
+                BackCaps
+            </a>
+            <nav aria-label="Footer">
+                <a href="#work">Work</a>
+                <a href="#services">Services</a>
+                <a href="#team">Team</a>
+                <a href="#contact">Contact</a>
+            </nav>
+            <p>© {{ date('Y') }} BackCaps Software Solutions</p>
+        </div>
+    </footer>
+</body>
+</html>
