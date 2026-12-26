@@ -5,6 +5,36 @@ menu?.addEventListener('click', (e) => {
     if (e.target.closest('a')) menu.open = false;
 });
 
+const slider = document.querySelector('.more');
+const sliderNav = document.querySelector('.more-nav');
+
+if (slider && sliderNav) {
+    const [previous, next] = sliderNav.children;
+
+    const update = () => {
+        const end = slider.scrollWidth - slider.clientWidth;
+        sliderNav.hidden = end < 2;
+        previous.disabled = slider.scrollLeft < 2;
+        next.disabled = slider.scrollLeft > end - 2;
+    };
+
+    sliderNav.addEventListener('click', (e) => {
+        const button = e.target.closest('button');
+        if (!button) return;
+
+        // Move by as many whole cards as fit on screen.
+        const [first, second] = slider.children;
+        const card = second.offsetLeft - first.offsetLeft;
+        const count = Math.max(1, Math.floor(slider.clientWidth / card));
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        slider.scrollBy({ left: button.dataset.step * count * card, behavior: calm ? 'auto' : 'smooth' });
+    });
+
+    slider.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(slider);
+    update();
+}
+
 const form = document.querySelector('.panel form');
 
 if (form) {
