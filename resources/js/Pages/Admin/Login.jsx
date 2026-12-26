@@ -1,4 +1,5 @@
 import { Head, useForm } from '@inertiajs/react';
+import grain from '../../../images/grain.png';
 import { input, primary } from '@/Components/Admin/ui';
 
 export default function Login() {
@@ -13,7 +14,7 @@ export default function Login() {
     };
 
     return (
-        <div className="flex min-h-screen items-center justify-center bg-[#0047ba] bg-[url(/assets/site/grain.png)] p-4 text-[#0b1a38]">
+        <div className="flex min-h-screen items-center justify-center bg-[#0047ba] p-4 text-[#0b1a38]" style={{ backgroundImage: `url(${grain})` }}>
             <Head title="Admin sign in" />
 
             <main className="w-full max-w-sm rounded-xl bg-white p-6 sm:p-8">
