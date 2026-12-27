@@ -185,8 +185,9 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 @media (hover: hover) {
     .team > li:hover::before { opacity: 1; }
     .team > li:hover img { filter: none; transform: scale(1.05); }
-    /* Photos that only exist in black and white keep the light, or they would lose colour here. */
-    .team > li:not(.mono):hover .photo::after { opacity: 0; }
+    .team > li:hover .photo::after { opacity: 0; }
+    /* These photos only exist in black and white, so they get a warm tone instead of their colours. */
+    .team > .mono:hover img { filter: sepia(.6) saturate(1.5) hue-rotate(-12deg) brightness(1.05); }
     .team > li:hover .role { color: var(--ink); }
 }
 
