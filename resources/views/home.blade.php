@@ -155,29 +155,32 @@
             </ul>
         </section>
 
-        <section class="services" id="services">
-            <div class="wrap section">
-                <h2>What we take on</h2>
-                <div class="service-grid">
-                    @foreach ($services as [$file, $name, $text])
-                        <article>
-                            <div>
-                                <h3>{{ $name }}</h3>
-                                <p>{{ $text }}</p>
+        <section class="section wrap" id="services">
+            <h2>What we take on</h2>
+            <div class="takes">
+                @foreach ($services as [$file, $name, $text])
+                    <details name="service" @if ($loop->first) open @endif>
+                        <summary><h3>{{ $name }}</h3></summary>
+                        <div class="take">
+                            <p>{{ $text }}</p>
+                            <div class="art">
+                                <img src="{{ $img("take-{$file}.webp") }}"
+                                     srcset="{{ $img("take-{$file}-640.webp") }} 640w, {{ $img("take-{$file}.webp") }} 1200w"
+                                     sizes="(min-width: 640px) 48vw, 92vw"
+                                     alt="" width="1200" height="1060" loading="lazy" decoding="async">
                             </div>
-                            <img src="{{ $img("service-{$file}.webp") }}" alt="" width="600" height="560" loading="lazy" decoding="async">
-                        </article>
-                    @endforeach
-                </div>
-                <div class="services-note">
-                    <p>We also handle these, on their own or alongside a build:</p>
-                    <ul>
-                        <li>Cloud hosting and DevOps</li>
-                        <li>Security reviews</li>
-                        <li>Digital marketing</li>
-                        <li>Technical consulting</li>
-                    </ul>
-                </div>
+                        </div>
+                    </details>
+                @endforeach
+            </div>
+            <div class="also">
+                <p>We also handle these, on their own or alongside a build:</p>
+                <ul>
+                    <li>Cloud hosting and DevOps</li>
+                    <li>Security reviews</li>
+                    <li>Digital marketing</li>
+                    <li>Technical consulting</li>
+                </ul>
             </div>
         </section>
 

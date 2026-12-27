@@ -27,6 +27,23 @@ if (stage && !calm && !navigator.connection?.saveData && window.WebGL2RenderingC
     else addEventListener('load', wake, { once: true });
 }
 
+// Services: fetch every picture as the list comes near, so opening one shows it at once.
+const takes = document.querySelector('.takes');
+
+if (takes) {
+    new IntersectionObserver(([entry], watcher) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        takes.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
+    }, { rootMargin: '600px' }).observe(takes);
+
+    // Beside the wide panel one service always stays open, or the panel would vanish.
+    takes.addEventListener('click', (e) => {
+        const summary = e.target.closest('summary');
+        if (summary?.parentElement.open && matchMedia('(min-width: 1000px)').matches) e.preventDefault();
+    });
+}
+
 // "Also from the team": an endless slider that moves on by itself.
 // Without JavaScript it is a plain row to scroll sideways.
 const slider = document.querySelector('.more');
