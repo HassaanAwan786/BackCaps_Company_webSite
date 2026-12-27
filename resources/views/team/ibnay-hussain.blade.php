@@ -9,11 +9,12 @@
         'sunnis4marriage' => ['Sunnis4Marriage', 'Faster database work for a matchmaking app. I rewrote complex SQL queries and turned old code into clean Eloquent models.', 'PHP, Eloquent, SQL', null],
     ];
 
+    // Newest first: start, end, place, company, role, text, tags, icon
     $jobs = [
-        ['BackCaps', 'Team lead', 'January 2025 to now', 'Hybrid, London', 'I lead the web projects, from planning the architecture to getting the finished product live with the team.'],
-        ['Freelance', 'Full-stack developer', 'October 2025 to now', 'Remote', 'Websites and web apps for clients including Nova Designs Studio, Ellwood Capitals and Grow Up Tech Solutions.'],
-        ['Wondelo', 'Mid-level Laravel developer', 'December 2024 to now', 'Hybrid, Birmingham', 'Backend features in Laravel, Eloquent and REST APIs, planned with the business in each sprint.'],
-        ['Grow Up Tech Solutions', 'Junior Laravel developer, internship', 'October 2024', 'On site, Rawalpindi', 'Database migrations, sign-in and routing in PHP and Laravel.'],
+        ['Oct 2025', 'now', 'Remote', 'Freelance', 'Full-stack developer', 'Websites and web apps for my own clients.', ['Nova Designs Studio', 'Ellwood Capitals', 'Grow Up Tech Solutions'], 'M4 5h16v11H4V5Zm-2 14h20'],
+        ['Jan 2025', 'now', 'Hybrid, London', 'BackCaps', 'Team lead', 'I lead the web projects, from planning the architecture to getting the finished product live with the team.', ['Architecture', 'Laravel', 'React'], 'm12 3 9 5-9 5-9-5 9-5Zm-9 9.5 9 5 9-5M3 17l9 5 9-5'],
+        ['Dec 2024', 'now', 'Hybrid, Birmingham', 'Wondelo', 'Mid-level Laravel developer', 'Backend features, planned with the business in each sprint.', ['Laravel', 'Eloquent', 'REST APIs'], 'm8 7-5 5 5 5m8-10 5 5-5 5M13.5 5l-3 14'],
+        ['Oct 2024', null, 'On site, Rawalpindi', 'Grow Up Tech Solutions', 'Junior Laravel developer, internship', 'I supported the backend work in PHP and Laravel.', ['Migrations', 'Sign-in', 'Routing'], 'm12 4 10 5-10 5L2 9l10-5Zm-6 7.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6'],
     ];
 
     $stack = [
@@ -158,16 +159,24 @@
         <section class="peach" id="experience">
             <div class="wrap section">
                 <h2>Where I’ve worked</h2>
-                <ul class="jobs">
-                    @foreach ($jobs as [$company, $role, $period, $place, $text])
+                <ol class="jobs">
+                    @foreach ($jobs as [$start, $end, $place, $company, $role, $text, $tags, $icon])
                         <li>
-                            <p class="when">{{ $period }}<span>{{ $place }}</span></p>
-                            <h3>{{ $company }}</h3>
-                            <p class="kind">{{ $role }}</p>
-                            <p>{{ $text }}</p>
+                            <p class="when"><strong>{{ $start }}</strong> @if ($end)<span>to {{ $end }}</span>@endif <small>{{ $place }}</small></p>
+                            <svg class="dot" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icon }}"/></svg>
+                            <div class="job">
+                                <h3>{{ $company }}</h3>
+                                <p class="kind">{{ $role }}</p>
+                                <p>{{ $text }}</p>
+                                <ul>
+                                    @foreach ($tags as $tag)
+                                        <li>{{ $tag }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
                         </li>
                     @endforeach
-                </ul>
+                </ol>
             </div>
         </section>
 
