@@ -164,89 +164,91 @@
             </ul>
         </section>
 
-        <section class="section wrap" id="services">
-            <h2>What we take on</h2>
-            <div class="takes">
-                @foreach ($services as [$file, $name, $text])
-                    <div @class(['take', 'open' => $loop->first])>
-                        <h3><button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="take-{{ $file }}">{{ $name }}</button></h3>
-                        <div class="fold" id="take-{{ $file }}"><div>
-                            <p>{{ $text }}</p>
-                            <div class="art">
-                                <img src="{{ $img("take-{$file}.webp") }}"
-                                     srcset="{{ $img("take-{$file}-640.webp") }} 640w, {{ $img("take-{$file}.webp") }} 1200w"
-                                     sizes="(min-width: 640px) 48vw, 92vw"
-                                     alt="" width="1200" height="1060" loading="lazy" decoding="async">
-                            </div>
-                        </div></div>
-                    </div>
-                @endforeach
-            </div>
-            <div class="also">
-                <h3>We also handle these, on their own or alongside a build</h3>
-                <ul>
-                    @foreach ($extras as [$name, $text, $icon])
-                        <li>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icon }}"/></svg>
-                            <h4>{{ $name }}</h4>
-                            <p>{{ $text }}</p>
-                        </li>
-                    @endforeach
-                </ul>
-            </div>
-        </section>
-
-        <section class="own" id="own">
+        <section class="peach" id="services">
             <div class="wrap section">
-                <h2>Our own products</h2>
-                <p class="lede">A few things we build and run ourselves.</p>
-                <div class="own-row">
-                    @foreach ($products as $product)
-                        @php([$file, $name, $text] = $product)
-                        <article @class(["own-{$file}", 'open' => $loop->first])>
-                            <button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="own-{{ $file }}"><span>{{ $name }}</span></button>
-                            <div class="own-body" id="own-{{ $file }}">
-                                <div>
-                                    <h3>{{ $name }}</h3>
-                                    <p>{{ $text }}</p>
+                <h2>What we take on</h2>
+                <div class="takes">
+                    @foreach ($services as [$file, $name, $text])
+                        <div @class(['take', 'open' => $loop->first])>
+                            <h3><button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="take-{{ $file }}">{{ $name }}</button></h3>
+                            <div class="fold" id="take-{{ $file }}"><div>
+                                <p>{{ $text }}</p>
+                                <div class="art">
+                                    <img src="{{ $img("take-{$file}.webp") }}"
+                                         srcset="{{ $img("take-{$file}-640.webp") }} 640w, {{ $img("take-{$file}.webp") }} 1200w"
+                                         sizes="(min-width: 640px) 48vw, 92vw"
+                                         alt="" width="1200" height="1060" loading="lazy" decoding="async">
                                 </div>
-                                @if (isset($product[3]))
-                                    <img src="{{ $img("own-{$file}.webp") }}" alt="{{ $product[3] }}" width="{{ $product[4] }}" height="{{ $product[5] }}" loading="lazy" decoding="async">
-                                @else
-                                    <img src="{{ $img("own-{$file}.webp") }}"
-                                         srcset="{{ $img("own-{$file}-560.webp") }} 560w, {{ $img("own-{$file}.webp") }} 1000w"
-                                         sizes="(min-width: 640px) 34vw, 92vw"
-                                         alt="{{ $name }} app screens" width="1000" height="1080" loading="lazy" decoding="async">
-                                @endif
-                            </div>
-                        </article>
+                            </div></div>
+                        </div>
                     @endforeach
+                </div>
+                <div class="also">
+                    <h3>We also handle these, on their own or alongside a build</h3>
+                    <ul>
+                        @foreach ($extras as [$name, $text, $icon])
+                            <li>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icon }}"/></svg>
+                                <h4>{{ $name }}</h4>
+                                <p>{{ $text }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
             </div>
         </section>
 
-        <section class="section wrap" id="team">
-            <h2>Who you’ll work with</h2>
-            <ul class="team">
-                @foreach ($team as [$file, $name, $role, $text, $page])
-                    <li @class(['mono' => in_array($file, ['ibnay', 'uzair'])])>
-                        <div class="photo">
-                            <img src="{{ $img("person-{$file}.webp") }}"
-                                 srcset="{{ $img("person-{$file}-480.webp") }} 480w, {{ $img("person-{$file}.webp") }} 900w"
-                                 sizes="(min-width: 1000px) 32vw, (min-width: 640px) 40vw, 60vw"
-                                 alt="{{ $name }}" width="900" height="900" loading="lazy" decoding="async">
-                        </div>
-                        <div class="about">
-                            <h3>{{ $name }}</h3>
-                            <p class="role">{{ $role }}</p>
-                            <p>{{ $text }}</p>
-                            @if ($page)
-                                <a class="btn btn-ink" href="{{ route($page) }}" aria-label="View portfolio of {{ $name }}">View portfolio</a>
+        <section class="section wrap" id="own">
+            <h2>Our own products</h2>
+            <p class="lede">A few things we build and run ourselves.</p>
+            <div class="own-row">
+                @foreach ($products as $product)
+                    @php([$file, $name, $text] = $product)
+                    <article @class(["own-{$file}", 'open' => $loop->first])>
+                        <button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="own-{{ $file }}"><span>{{ $name }}</span></button>
+                        <div class="own-body" id="own-{{ $file }}">
+                            <div>
+                                <h3>{{ $name }}</h3>
+                                <p>{{ $text }}</p>
+                            </div>
+                            @if (isset($product[3]))
+                                <img src="{{ $img("own-{$file}.webp") }}" alt="{{ $product[3] }}" width="{{ $product[4] }}" height="{{ $product[5] }}" loading="lazy" decoding="async">
+                            @else
+                                <img src="{{ $img("own-{$file}.webp") }}"
+                                     srcset="{{ $img("own-{$file}-560.webp") }} 560w, {{ $img("own-{$file}.webp") }} 1000w"
+                                     sizes="(min-width: 640px) 34vw, 92vw"
+                                     alt="{{ $name }} app screens" width="1000" height="1080" loading="lazy" decoding="async">
                             @endif
                         </div>
-                    </li>
+                    </article>
                 @endforeach
-            </ul>
+            </div>
+        </section>
+
+        <section class="peach" id="team">
+            <div class="wrap section">
+                <h2>Who you’ll work with</h2>
+                <ul class="team">
+                    @foreach ($team as [$file, $name, $role, $text, $page])
+                        <li @class(['mono' => in_array($file, ['ibnay', 'uzair'])])>
+                            <div class="photo">
+                                <img src="{{ $img("person-{$file}.webp") }}"
+                                     srcset="{{ $img("person-{$file}-480.webp") }} 480w, {{ $img("person-{$file}.webp") }} 900w"
+                                     sizes="(min-width: 1000px) 32vw, (min-width: 640px) 40vw, 60vw"
+                                     alt="{{ $name }}" width="900" height="900" loading="lazy" decoding="async">
+                            </div>
+                            <div class="about">
+                                <h3>{{ $name }}</h3>
+                                <p class="role">{{ $role }}</p>
+                                <p>{{ $text }}</p>
+                                @if ($page)
+                                    <a class="btn btn-ink" href="{{ route($page) }}" aria-label="View portfolio of {{ $name }}">View portfolio</a>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </section>
 
         <section class="wrap section" id="contact">

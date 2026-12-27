@@ -30,6 +30,8 @@ a { color: inherit; text-underline-offset: .2em; }
 
 .wrap { width: 100%; max-width: max(85rem, 92.6vw); margin-inline: auto; padding-inline: var(--gutter); }
 .section { padding-block: clamp(4.5rem, 9vw, 8.5rem); }
+/* Sections take turns: the hero's peach, then plain white. */
+.peach { background: linear-gradient(#fff, #fff0 9rem calc(100% - 9rem), #fff), radial-gradient(closest-side, #ffd3c4, #ffe6e1 60%, #fff0) 50% 50% / 160% 124% no-repeat; }
 .skip { position: absolute; left: -999px; z-index: 20; padding: 12px 18px; background: var(--cream); }
 .skip:focus { left: 0.75rem; top: 0.75rem; }
 
@@ -135,7 +137,7 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 .art img { width: 100%; }
 @media (scripting: none) { .fold { grid-template-rows: 1fr; visibility: visible; } .fold p { opacity: 1; } }
 
-.also { margin-top: clamp(2.5rem, 4vw, 4rem); padding: clamp(1.75rem, 3.6vw, 3.5rem); border-radius: 1.5rem; background: radial-gradient(60rem 30rem at 85% 110%, #ffc9ad, #ffe1dd 55%, #fff0ec); }
+.also { margin-top: clamp(2.5rem, 4vw, 4rem); padding: clamp(1.75rem, 3.6vw, 3.5rem); border-radius: 1.5rem; background: #fff; }
 .also h3 { max-width: 24ch; font-size: clamp(1.625rem, 2.6vw, 2.25rem); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; }
 .also ul { display: grid; gap: 2rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
 .also svg { width: 2.75rem; padding: 0.625rem; border-radius: 0.75rem; background: var(--ink); fill: none; stroke: #ffa14a; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -144,7 +146,6 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 /* Own products. Stacked cards on small screens; on wide ones a row where one panel is open
    and the rest are slim strips. The Loaders and printer pictures have black grounds. */
-.own { background: radial-gradient(closest-side, #ffd3c4, #ffe6e1 50%, #fff0) 50% 60% / 130% 110% no-repeat; }
 .lede { max-width: 48ch; margin-top: 1rem; font-size: 1.1875rem; }
 .own-row { color: #fff; display: grid; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
 .own-row article { overflow: hidden; border-radius: 1.5rem; background: var(--ground); }
@@ -162,7 +163,7 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 /* Team. The two founders share the first row on wide screens, the three leads the second. */
 .team { display: grid; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
-.team > li { position: relative; isolation: isolate; display: grid; grid-template-columns: 2fr 3fr; overflow: hidden; border-radius: 1.5rem; background: #fff0ec; }
+.team > li { position: relative; isolation: isolate; display: grid; grid-template-columns: 2fr 3fr; overflow: hidden; border-radius: 1.5rem; background: #fff; }
 /* The colour a card takes on when pointed at */
 .team > li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(25deg, #ff7a45, #ffab1a); opacity: 0; transition: opacity .45s; }
 .photo { position: relative; overflow: hidden; min-height: 14rem; background: #000; }
