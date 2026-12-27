@@ -52,6 +52,38 @@ if (takes) {
     });
 }
 
+// Own products: on wide screens, pointing at a strip opens it. Clicking and the keyboard work too.
+const own = document.querySelector('.own-row');
+
+if (own) {
+    let wait = 0;
+    const show = (panel) => {
+        for (const other of own.children) {
+            other.classList.toggle('open', other === panel);
+            other.querySelector('button').setAttribute('aria-expanded', other === panel);
+        }
+    };
+    for (const panel of own.children) {
+        // A short pause, so passing over the row on the way elsewhere doesn't set it off.
+        panel.addEventListener('pointerenter', (e) => {
+            clearTimeout(wait);
+            if (e.pointerType === 'mouse') wait = setTimeout(show, 140, panel);
+        });
+        panel.querySelector('button').addEventListener('click', () => show(panel));
+    }
+    own.addEventListener('pointerleave', () => clearTimeout(wait));
+
+    new IntersectionObserver(([entry], watcher) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        own.querySelectorAll('img').forEach((img) => {
+            img.loading = 'eager';
+            // Drawn together with its panel, never a moment later.
+            img.decoding = 'sync';
+        });
+    }, { rootMargin: '600px' }).observe(own);
+}
+
 // "Also from the team": an endless slider that moves on by itself.
 // Without JavaScript it is a plain row to scroll sideways.
 const slider = document.querySelector('.more');

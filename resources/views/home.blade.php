@@ -22,6 +22,8 @@
         ['delicacia', 'Delicacia Sphere', 'Food ordering for delivery, dine-in and takeaway, with separate apps for customers, riders and the restaurant.'],
         ['logistics', 'BackCaps Logistics', 'Send a parcel, register a truck or hire a driver. Customers, drivers and dispatchers all work in the same system.'],
         ['karighar', 'KariGhar', 'Book a plumber, electrician, mechanic, cleaner, carpenter or AC technician, and pick the time that suits you.'],
+        ['loaders', 'Loaders', 'Freight for heavy vehicles. Companies register their fleet, dispatch orders in bulk, hire drivers and track cargo live.', 'Loaders logo', 900, 460],
+        ['print', '3D printing lab', 'Custom prints on Bambu Lab machines, from toys to medical devices and industrial parts.', 'A 3D printer in the dark', 710, 600],
     ];
 
     $services = [
@@ -198,27 +200,27 @@
             <div class="wrap section">
                 <h2>Our own products</h2>
                 <p class="lede">A few things we build and run ourselves.</p>
-                <div class="own-grid">
-                    @foreach ($products as [$file, $name, $text])
-                        <article>
-                            <img src="{{ $img("work-{$file}.webp") }}"
-                                 srcset="{{ $img("work-{$file}-560.webp") }} 560w, {{ $img("work-{$file}.webp") }} 1036w"
-                                 sizes="(min-width: 1000px) 30vw, (min-width: 640px) 45vw, 92vw"
-                                 alt="{{ $name }} app screens" width="1036" height="898" loading="lazy" decoding="async">
-                            <h3>{{ $name }}</h3>
-                            <p>{{ $text }}</p>
+                <div class="own-row">
+                    @foreach ($products as $product)
+                        @php([$file, $name, $text] = $product)
+                        <article @class(["own-{$file}", 'open' => $loop->first])>
+                            <button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="own-{{ $file }}"><span>{{ $name }}</span></button>
+                            <div class="own-body" id="own-{{ $file }}">
+                                <div>
+                                    <h3>{{ $name }}</h3>
+                                    <p>{{ $text }}</p>
+                                </div>
+                                @if (isset($product[3]))
+                                    <img src="{{ $img("own-{$file}.webp") }}" alt="{{ $product[3] }}" width="{{ $product[4] }}" height="{{ $product[5] }}" loading="lazy" decoding="async">
+                                @else
+                                    <img src="{{ $img("own-{$file}.webp") }}"
+                                         srcset="{{ $img("own-{$file}-560.webp") }} 560w, {{ $img("own-{$file}.webp") }} 1000w"
+                                         sizes="(min-width: 640px) 34vw, 92vw"
+                                         alt="{{ $name }} app screens" width="1000" height="1080" loading="lazy" decoding="async">
+                                @endif
+                            </div>
                         </article>
                     @endforeach
-                    <article class="wide">
-                        <img src="{{ $img('own-loaders.webp') }}" alt="Loaders logo" width="900" height="460" loading="lazy" decoding="async">
-                        <h3>Loaders</h3>
-                        <p>Freight for heavy vehicles. Companies register their fleet, dispatch orders in bulk, hire drivers and track cargo live.</p>
-                    </article>
-                    <article class="wide">
-                        <img class="fill" src="{{ $img('own-print.webp') }}" alt="A 3D printer in the dark" width="710" height="600" loading="lazy" decoding="async">
-                        <h3>3D printing lab</h3>
-                        <p>Custom prints on Bambu Lab machines, from toys to medical devices and industrial parts.</p>
-                    </article>
                 </div>
             </div>
         </section>
