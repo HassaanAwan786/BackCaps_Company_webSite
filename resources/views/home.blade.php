@@ -331,7 +331,7 @@
     <footer class="site-footer">
         <div class="wrap">
             <a class="brand" href="#top">
-                <img src="{{ $img('mark.svg') }}" alt="" width="40" height="35" loading="lazy">
+                <img src="{{ $img('mark-dark.svg') }}" alt="" width="40" height="35" loading="lazy">
                 BackCaps
             </a>
             <nav aria-label="Footer">
