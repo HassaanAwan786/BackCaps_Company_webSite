@@ -31,6 +31,13 @@
         ['ai', 'AI features', 'Chatbots, automation and predictions, added to a product you already have or built into a new one.'],
     ];
 
+    $extras = [
+        ['Cloud hosting and DevOps', 'Servers, deployments and backups, set up and looked after.', 'M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.02A4 4 0 0 1 17.5 18.5H7Z'],
+        ['Security reviews', 'A check of your app and server, with a list of what to fix.', 'M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8L12 3Zm-3.2 9 2.3 2.3 4.2-4.4'],
+        ['Digital marketing', 'Search, social media and ads that bring people to your product.', 'M4 10v4h3.5L18 19V5L7.5 10H4Zm4 4 1.2 5.5h2.6L10.7 15.4M21 10v4'],
+        ['Technical consulting', 'Advice on what to build, how to build it and what it takes.', 'M4 5h16v11h-8.5L7 20v-4H4V5Zm4.5 4h7m-7 3h4.5'],
+    ];
+
     $team = [
         ['zohaib', 'Zohaib Ahmed', 'CEO and founder', 'Builds iOS and cross-platform apps, and cares as much about how they feel as how they work.', 'team.zohaib-ahmed'],
         ['hassaan', 'Muhammad Hassaan', 'COO and co-founder', 'Plans the architecture, from database schema to the finished screen.', 'team.muhammad-hassaan'],
@@ -159,9 +166,9 @@
             <h2>What we take on</h2>
             <div class="takes">
                 @foreach ($services as [$file, $name, $text])
-                    <details name="service" @if ($loop->first) open @endif>
-                        <summary><h3>{{ $name }}</h3></summary>
-                        <div class="take">
+                    <div @class(['take', 'open' => $loop->first])>
+                        <h3><button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="take-{{ $file }}">{{ $name }}</button></h3>
+                        <div class="fold" id="take-{{ $file }}"><div>
                             <p>{{ $text }}</p>
                             <div class="art">
                                 <img src="{{ $img("take-{$file}.webp") }}"
@@ -169,17 +176,20 @@
                                      sizes="(min-width: 640px) 48vw, 92vw"
                                      alt="" width="1200" height="1060" loading="lazy" decoding="async">
                             </div>
-                        </div>
-                    </details>
+                        </div></div>
+                    </div>
                 @endforeach
             </div>
             <div class="also">
-                <p>We also handle these, on their own or alongside a build:</p>
+                <h3>We also handle these, on their own or alongside a build</h3>
                 <ul>
-                    <li>Cloud hosting and DevOps</li>
-                    <li>Security reviews</li>
-                    <li>Digital marketing</li>
-                    <li>Technical consulting</li>
+                    @foreach ($extras as [$name, $text, $icon])
+                        <li>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icon }}"/></svg>
+                            <h4>{{ $name }}</h4>
+                            <p>{{ $text }}</p>
+                        </li>
+                    @endforeach
                 </ul>
             </div>
         </section>

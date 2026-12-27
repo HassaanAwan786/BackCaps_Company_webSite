@@ -37,10 +37,18 @@ if (takes) {
         takes.querySelectorAll('img').forEach((img) => { img.loading = 'eager'; });
     }, { rootMargin: '600px' }).observe(takes);
 
-    // Beside the wide panel one service always stays open, or the panel would vanish.
     takes.addEventListener('click', (e) => {
-        const summary = e.target.closest('summary');
-        if (summary?.parentElement.open && matchMedia('(min-width: 1000px)').matches) e.preventDefault();
+        const button = e.target.closest('button');
+        if (!button) return;
+
+        // Beside the wide panel one service always stays open, or the panel would be empty.
+        const chosen = button.closest('.take');
+        const close = chosen.classList.contains('open') && !matchMedia('(min-width: 1000px)').matches;
+        for (const take of takes.children) {
+            const on = take === chosen && !close;
+            take.classList.toggle('open', on);
+            take.querySelector('button').setAttribute('aria-expanded', on);
+        }
     });
 }
 
