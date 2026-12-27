@@ -106,7 +106,7 @@ function buildPhones(screens) {
     });
 }
 
-export async function start(stage, { onChange = () => {} } = {}) {
+export async function start(stage) {
     const canvas = document.createElement('canvas');
     const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
     renderer.debug.checkShaderErrors = import.meta.env.DEV;
@@ -157,8 +157,6 @@ export async function start(stage, { onChange = () => {} } = {}) {
     let from = 0;
     let to = 0;
     let moving = 0;
-    let shown = -1;
-    let paused = false;
     let drag = null;
     const aim = { x: 0, y: 0 };
     const look = { x: 0, y: 0 };
@@ -173,8 +171,6 @@ export async function start(stage, { onChange = () => {} } = {}) {
         logo.position.y = Math.sin(clock * 0.8) * 0.05;
         logo.rotation.y = -0.16 + Math.sin(clock * 0.5) * 0.08;
         world.rotation.set(look.y * 0.1, look.x * 0.22, 0);
-        const front = ((Math.round(turn) % COUNT) + COUNT) % COUNT;
-        if (front !== shown) onChange((shown = front));
     };
 
     const go = (target) => {
@@ -186,8 +182,7 @@ export async function start(stage, { onChange = () => {} } = {}) {
     const step = (dt) => {
         look.x += (aim.x - look.x) * Math.min(1, dt * 4);
         look.y += (aim.y - look.y) * Math.min(1, dt * 4);
-        if (paused && !drag && !moving) return;
-        if (!paused) clock += dt;
+        clock += dt;
         if (drag) return;
         if (moving) {
             moving = Math.min(1, moving + dt / MOVE);
@@ -274,11 +269,5 @@ export async function start(stage, { onChange = () => {} } = {}) {
         stage.classList.remove('live');
     });
 
-    return {
-        canvas,
-        draw,
-        pause(value) {
-            paused = value;
-        },
-    };
+    return { canvas, draw };
 }

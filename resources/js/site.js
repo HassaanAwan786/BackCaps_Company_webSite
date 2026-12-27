@@ -14,22 +14,10 @@ if (stage && !calm && !navigator.connection?.saveData && window.WebGL2RenderingC
     const idle = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
 
     const wake = () => idle(async () => {
-        const names = ['Hezzni', 'BackCaps Logistics', 'Delicacia Sphere', 'Hezzni', 'BackCaps Logistics'];
-        const showing = document.querySelector('.showing');
-        const [name, button] = showing.children;
-
         try {
             const { start } = await import('./hero.js');
-            const hero = await start(stage, { onChange: (i) => { name.textContent = names[i]; } });
+            await start(stage);
             stage.classList.add('live');
-            showing.hidden = false;
-
-            let paused = false;
-            button.addEventListener('click', () => {
-                paused = !paused;
-                hero.pause(paused);
-                button.textContent = paused ? 'Play' : 'Pause';
-            });
         } catch {
             // No 3D here. The picture stays.
         }

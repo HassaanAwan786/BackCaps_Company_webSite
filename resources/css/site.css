@@ -75,9 +75,6 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 .stage canvas:active { cursor: grabbing; }
 .stage.live img { visibility: hidden; }
 .stage:not(.live) canvas { visibility: hidden; }
-.showing { display: flex; align-items: center; justify-content: center; gap: 0.875rem; min-height: 2.75rem; font-weight: 600; }
-.showing[hidden] { display: flex; visibility: hidden; }
-.showing button { padding: 0.625rem 0.25rem; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 
 /* Work */
 .featured { display: grid; gap: 2.75rem; margin-top: clamp(1.75rem, 3vw, 3rem); }

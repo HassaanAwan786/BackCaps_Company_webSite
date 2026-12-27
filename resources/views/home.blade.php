@@ -107,7 +107,6 @@
                     <div class="stage" role="img" aria-label="Phones showing apps we have built, circling the BackCaps peak: ride-hailing, parcel delivery, food ordering and truck registration" data-screens="{{ $img('hero-screens.webp') }}">
                         <img src="{{ $img('hero.webp') }}" srcset="{{ $img('hero-640.webp') }} 640w, {{ $img('hero.webp') }} 1320w" sizes="(min-width: 1000px) 54vw, 100vw" alt="" width="1320" height="1200" fetchpriority="high">
                     </div>
-                    <p class="showing" hidden><span></span> <button type="button">Pause</button></p>
                 </div>
             </div>
         </section>
