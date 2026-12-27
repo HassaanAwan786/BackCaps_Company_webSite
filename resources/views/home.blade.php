@@ -3,8 +3,8 @@
 
     $featured = [
         ['hezzni', 'Hezzni', 'Ride-hailing for Morocco. Passengers book cars, motorcycles and airport rides, and the company runs drivers and rentals from one dashboard.', 'iOS, Android, Web dashboard'],
-        ['curevio', 'CureVio', 'An online pharmacy where patients upload a prescription, order from a pharmacy nearby or talk to a doctor.', 'Web, Mobile'],
         ['spoken-buddy', 'Spoken Buddy', 'Speaking practice for language learners. They talk with an AI partner and get a pronunciation score after each session.', 'Web, Mobile'],
+        ['curevio', 'CureVio', 'An online pharmacy where patients upload a prescription, order from a pharmacy nearby or talk to a doctor.', 'Web, Mobile'],
         ['yorkshire-chai', 'Yorkshire Chai', 'Online shop for a tea brand. Customers browse the teas and spices, add them to the cart and order.', 'Web', 'http://yorkshirechaii.co.uk/'],
     ];
 
@@ -116,18 +116,19 @@
             <div class="featured">
                 @foreach ($featured as $project)
                     @php([$file, $name, $text, $platforms] = $project)
-                    <article>
-                        <img src="{{ $img("shot-{$file}.webp") }}"
-                             srcset="{{ $img("shot-{$file}-640.webp") }} 640w, {{ $img("shot-{$file}.webp") }} 1280w"
-                             sizes="(min-width: 640px) 45vw, 92vw"
-                             alt="{{ $name }} screens" width="1280" height="720" loading="lazy" decoding="async">
-                        <h3>@isset($project[4])<a href="{{ $project[4] }}" target="_blank" rel="noopener">{{ $name }}</a>@else{{ $name }}@endisset</h3>
-                        <p>{{ $text }}</p>
-                        <ul class="tags" aria-label="Platforms">
-                            @foreach (explode(', ', $platforms) as $platform)
-                                <li>{{ $platform }}</li>
-                            @endforeach
-                        </ul>
+                    <article class="{{ $file }}">
+                        <div>
+                            <h3>{{ $name }}</h3>
+                            <p>{{ $text }}</p>
+                            <p class="kind">{{ $platforms }}</p>
+                            @isset($project[4])
+                                <a class="btn btn-white" href="{{ $project[4] }}" target="_blank" rel="noopener" aria-label="Visit the {{ $name }} website">Visit the website</a>
+                            @endisset
+                        </div>
+                        <img src="{{ $img("panel-{$file}.webp") }}"
+                             srcset="{{ $img("panel-{$file}-640.webp") }} 640w, {{ $img("panel-{$file}.webp") }} 1200w"
+                             sizes="(min-width: 700px) 52vw, 92vw"
+                             alt="{{ $name }} screens" width="1200" height="1000" loading="lazy" decoding="async">
                     </article>
                 @endforeach
             </div>
@@ -147,11 +148,7 @@
                         <div>
                             <h4>@isset($item[4])<a href="{{ $item[4] }}" target="_blank" rel="noopener">{{ $name }}</a>@else{{ $name }}@endisset</h4>
                             <p>{{ $text }}</p>
-                            <ul class="tags" aria-label="Type of work">
-                                @foreach (explode(', ', $platforms) as $platform)
-                                    <li>{{ $platform }}</li>
-                                @endforeach
-                            </ul>
+                            <p class="kind">{{ $platforms }}</p>
                         </div>
                     </li>
                 @endforeach
