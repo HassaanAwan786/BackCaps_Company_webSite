@@ -170,18 +170,21 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 /* Team. The two founders share the first row on wide screens, the three leads the second. */
 .team { display: grid; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
-.team > li { display: grid; grid-template-columns: 2fr 3fr; overflow: hidden; border-radius: 1.5rem; background: #fff0ec; }
+.team > li { position: relative; isolation: isolate; display: grid; grid-template-columns: 2fr 3fr; overflow: hidden; border-radius: 1.5rem; background: #fff0ec; }
+/* The colour a card takes on when pointed at */
+.team > li::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(25deg, #ff7a45, #ffab1a); opacity: 0; transition: opacity .45s; }
 .photo { position: relative; overflow: hidden; min-height: 14rem; background: #000; }
-.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
-/* Warm light from below, falling on the clothes and backdrop and leaving the face alone. */
-.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(12deg, #ff0a6c, rgb(255 60 80 / .62) 20%, rgb(255 110 50 / .22) 36%, rgb(255 154 20 / 0) 52%); mix-blend-mode: screen; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); transition: transform .8s cubic-bezier(.2, .8, .2, 1), filter .45s; }
 .about { display: flex; flex-direction: column; justify-content: center; padding: 1.25rem; }
 .team h3 { font-size: clamp(1.375rem, 2.2vw, 2rem); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; }
 .team p { max-width: 36ch; margin-top: 0.75rem; }
-.team .role { margin-top: 0.25rem; color: #c4123f; font-weight: 600; }
+.team .role { margin-top: 0.25rem; color: #c4123f; font-weight: 600; transition: color .45s; }
 .team .btn { align-self: flex-start; white-space: nowrap; margin-top: 1.25rem; }
-@media (hover: hover) { .team > li:hover img { transform: scale(1.04); } }
-
+@media (hover: hover) {
+    .team > li:hover::before { opacity: 1; }
+    .team > li:hover img { filter: none; transform: scale(1.05); }
+    .team > li:hover .role { color: var(--ink); }
+}
 
 /* Contact */
 .contact { background: var(--blue) url('../images/grain.png'); }
