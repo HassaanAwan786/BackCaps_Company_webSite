@@ -40,14 +40,16 @@ a { color: inherit; text-underline-offset: .2em; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.375rem; border: 2px solid transparent; border-radius: 0.5rem; font: 600 1.0625rem/1 var(--display); text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s; }
 .btn-cream { background: var(--cream); color: var(--ink); }
 .btn-cream:hover { background: #fff; }
-.btn-line { border-color: rgb(255 253 238 / .55); color: var(--cream); }
-.btn-line:hover { background: var(--cream); color: var(--ink); }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-ink:hover { background: #24365f; }
+.btn-line { border-color: rgb(11 26 56 / .3); color: var(--ink); }
+.btn-line:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
 .btn-blue { background: var(--blue); color: var(--cream); }
 .btn-blue:hover { background: var(--blue-deep); }
 .btn:disabled { opacity: .6; cursor: default; }
 
 /* Header */
-.site-header { position: sticky; top: 0; z-index: 10; background: var(--blue) url('../images/grain.png'); color: var(--cream); }
+.site-header { position: sticky; top: 0; z-index: 10; background: #fff; color: var(--ink); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 4.5rem; }
 .brand { display: inline-flex; align-items: center; gap: 0.625rem; font: 700 1.5rem/1 var(--display); text-decoration: none; }
 .brand img { width: 2.5rem; }
@@ -57,26 +59,25 @@ a { color: inherit; text-underline-offset: .2em; }
 .nav-wide .btn { min-height: 2.75rem; }
 .nav-small summary { padding: 0.75rem 0 0.75rem 1rem; font: 600 1.0625rem/1 var(--display); cursor: pointer; list-style: none; }
 .nav-small summary::-webkit-details-marker { display: none; }
-.nav-small nav { position: absolute; inset: 4.5rem 0 auto; display: grid; padding: 0.5rem var(--gutter) 1.5rem; background: var(--blue-deep); }
+.nav-small nav { position: absolute; inset: 4.5rem 0 auto; display: grid; padding: 0.5rem var(--gutter) 1.5rem; background: #fff; box-shadow: 0 1.5rem 1.5rem rgb(11 26 56 / .12); }
 .nav-small nav a { padding: 0.875rem 0; font: 600 1.5rem/1.2 var(--display); text-decoration: none; }
 
-/* Hero: the phone screens repeat the logo's silhouette, one peak then steps down to the right */
-.hero { position: relative; margin-top: -1px; overflow: hidden; background: var(--blue) url('../images/grain.png'); color: var(--cream); }
-.hero-text { padding-block: clamp(2.5rem, 7vw, 4.5rem) 3rem; }
+/* Hero: a still picture of the 3D scene, which hero.js swaps for the moving one */
+.hero { position: relative; overflow: hidden; background: linear-gradient(rgb(255 255 255 / 0) calc(100% - 11rem), #fff), radial-gradient(58rem 46rem at 78% 58%, #ffc9ad, #ffdfe0 42%, rgb(255 255 255 / 0) 72%); }
+.hero-text { position: relative; z-index: 1; padding-top: clamp(2.5rem, 7vw, 4.5rem); }
 h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700; line-height: .97; letter-spacing: -.028em; }
 .hero-text p { max-width: 42ch; margin-top: 1.5rem; font-size: 1.1875rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
-.ridge { display: flex; align-items: flex-start; gap: 3vw; height: 78vw; max-height: 27.5rem; padding-left: var(--gutter); }
-.ridge > * { flex: none; width: 40vw; max-width: 14.375rem; margin-top: var(--drop); animation: rise .9s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: var(--wait); }
-.ridge > :nth-child(1) { --drop: 26vw; --wait: .12s; }
-.ridge > :nth-child(2) { --drop: 0vw; --wait: 0s; }
-.ridge > :nth-child(3) { --drop: 14vw; --wait: .08s; }
-.ridge > :nth-child(4) { --drop: 24vw; --wait: .16s; }
-.ridge > :nth-child(5) { --drop: 34vw; --wait: .24s; }
-.ridge img { width: 100%; }
-.ridge img + img { display: none; margin-top: 1vw; }
-.ridge .framed { border: 0.3125rem solid #0a0a0a; border-radius: 13% / 6.4%; }
-@keyframes rise { from { transform: translateY(5.625rem); } }
+.showcase { padding-bottom: 1.5rem; }
+.stage { position: relative; aspect-ratio: 11 / 10; margin-inline: -1rem; }
+.stage > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage canvas { cursor: grab; touch-action: pan-y; }
+.stage canvas:active { cursor: grabbing; }
+.stage.live img { visibility: hidden; }
+.stage:not(.live) canvas { visibility: hidden; }
+.showing { display: flex; align-items: center; justify-content: center; gap: 0.875rem; min-height: 2.75rem; font-weight: 600; }
+.showing[hidden] { display: flex; visibility: hidden; }
+.showing button { padding: 0.625rem 0.25rem; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 
 /* Work */
 .featured { display: grid; gap: 2.75rem; margin-top: clamp(1.75rem, 3vw, 3rem); }
@@ -217,15 +218,9 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
     .own-grid { grid-template-columns: repeat(6, 1fr); }
     .own-grid article { grid-column: span 2; }
     .own-grid .wide { grid-column: span 3; }
-    .hero { display: flex; align-items: center; min-height: min(calc(100svh - 4.5rem), 53.75rem); }
-    .hero-text { position: relative; z-index: 1; width: 46%; padding-block: 3rem; }
-    .ridge { position: absolute; inset: 0 0 0 48%; gap: 1vw; height: auto; max-height: none; padding: 2.75rem 0 0; }
-    .ridge img + img { display: block; }
-    .ridge > * { width: 13.4vw; max-width: 15.625rem; }
-    .ridge > :nth-child(1) { --drop: 13vw; }
-    .ridge > :nth-child(3) { --drop: 7vw; }
-    .ridge > :nth-child(4) { --drop: 14vw; }
-    .ridge > :nth-child(5) { --drop: 21vw; }
+    .hero .wrap { display: grid; grid-template-columns: 45fr 55fr; align-items: center; min-height: min(calc(100svh - 4.5rem), 53.75rem); }
+    .hero-text { padding-block: 3rem; }
+    .stage { width: min(107%, calc((100svh - 9rem) * 1.1)); margin: 0 0 0 auto; }
     .team { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
@@ -236,5 +231,4 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .ridge > * { animation: none; }
 }

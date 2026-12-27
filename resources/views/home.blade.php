@@ -48,7 +48,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BackCaps | Mobile apps, websites and the systems behind them</title>
     <meta name="description" content="{{ $description }}">
-    <meta name="theme-color" content="#0047ba">
+    <meta name="theme-color" content="#ffffff">
     <link rel="canonical" href="{{ route('home') }}">
 
     <meta property="og:type" content="website">
@@ -71,14 +71,14 @@
     <header class="site-header">
         <div class="wrap">
             <a class="brand" href="#top">
-                <img src="{{ $img('mark.svg') }}" alt="" width="40" height="35">
+                <img src="{{ $img('mark-dark.svg') }}" alt="" width="40" height="35">
                 BackCaps
             </a>
             <nav class="nav-wide" aria-label="Main">
                 <a href="#work">Work</a>
                 <a href="#services">Services</a>
                 <a href="#team">Team</a>
-                <a class="btn btn-cream" href="#contact">Book a call</a>
+                <a class="btn btn-ink" href="#contact">Book a call</a>
             </nav>
             <details class="nav-small">
                 <summary>Menu</summary>
@@ -99,30 +99,15 @@
                     <h1>Mobile apps, websites and the systems behind them.</h1>
                     <p>BackCaps is a small team of designers and engineers. Tell us what you need and we’ll design it, build it and get it live.</p>
                     <div class="actions">
-                        <a class="btn btn-cream" href="#contact">Book a call</a>
+                        <a class="btn btn-ink" href="#contact">Book a call</a>
                         <a class="btn btn-line" href="#work">See our work</a>
                     </div>
                 </div>
-            </div>
-            <div class="ridge" role="img" aria-label="Screens from apps we have built: parcel delivery, ride-hailing, food ordering, truck registration and home services">
-                <div>
-                    <img src="{{ $img('screen-parcel.webp') }}" alt="" width="440" height="897">
-                    <img src="{{ $img('screen-karighar-2.webp') }}" alt="" width="292" height="629" loading="lazy">
-                </div>
-                <div>
-                    <img src="{{ $img('screen-hezzni.webp') }}" alt="" width="480" height="979" fetchpriority="high">
-                    <img src="{{ $img('screen-hezzni-2.webp') }}" alt="" width="440" height="898" loading="lazy">
-                </div>
-                <div>
-                    <img class="framed" src="{{ $img('screen-delicacia.webp') }}" alt="" width="420" height="872">
-                    <img class="framed" src="{{ $img('screen-delicacia-2.webp') }}" alt="" width="400" height="830" loading="lazy">
-                </div>
-                <div>
-                    <img src="{{ $img('screen-vehicle.webp') }}" alt="" width="440" height="897">
-                    <img src="{{ $img('screen-logistics.webp') }}" alt="" width="440" height="897" loading="lazy">
-                </div>
-                <div>
-                    <img src="{{ $img('screen-karighar.webp') }}" alt="" width="291" height="621" loading="lazy">
+                <div class="showcase">
+                    <div class="stage" role="img" aria-label="Phones showing apps we have built, circling the BackCaps peak: ride-hailing, parcel delivery, food ordering and truck registration" data-screens="{{ $img('hero-screens.webp') }}">
+                        <img src="{{ $img('hero.webp') }}" srcset="{{ $img('hero-640.webp') }} 640w, {{ $img('hero.webp') }} 1320w" sizes="(min-width: 1000px) 54vw, 100vw" alt="" width="1320" height="1200" fetchpriority="high">
+                    </div>
+                    <p class="showing" hidden><span></span> <button type="button">Pause</button></p>
                 </div>
             </div>
         </section>

@@ -5,6 +5,40 @@ menu?.addEventListener('click', (e) => {
     if (e.target.closest('a')) menu.open = false;
 });
 
+// Swap the hero picture for the live 3D scene, but only once everything else is done
+// and only for visitors whose browser and settings welcome it.
+const stage = document.querySelector('.stage');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+if (stage && !calm && !navigator.connection?.saveData && window.WebGL2RenderingContext) {
+    const idle = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
+
+    const wake = () => idle(async () => {
+        const names = ['Hezzni', 'BackCaps Logistics', 'Delicacia Sphere', 'Hezzni', 'BackCaps Logistics'];
+        const showing = document.querySelector('.showing');
+        const [name, button] = showing.children;
+
+        try {
+            const { start } = await import('./hero.js');
+            const hero = await start(stage, { onChange: (i) => { name.textContent = names[i]; } });
+            stage.classList.add('live');
+            showing.hidden = false;
+
+            let paused = false;
+            button.addEventListener('click', () => {
+                paused = !paused;
+                hero.pause(paused);
+                button.textContent = paused ? 'Play' : 'Pause';
+            });
+        } catch {
+            // No 3D here. The picture stays.
+        }
+    });
+
+    if (document.readyState === 'complete') wake();
+    else addEventListener('load', wake, { once: true });
+}
+
 const slider = document.querySelector('.more');
 const sliderNav = document.querySelector('.more-nav');
 
@@ -26,7 +60,6 @@ if (slider && sliderNav) {
         const [first, second] = slider.children;
         const card = second.offsetLeft - first.offsetLeft;
         const count = Math.max(1, Math.floor(slider.clientWidth / card));
-        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
         slider.scrollBy({ left: button.dataset.step * count * card, behavior: calm ? 'auto' : 'smooth' });
     });
 
