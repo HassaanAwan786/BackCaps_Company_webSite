@@ -78,7 +78,7 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 /* Work */
 .featured { display: flex; flex-direction: column; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 3rem); }
-.featured article { display: grid; overflow: hidden; border-radius: 1.5rem; background: var(--ground); color: #fff; }
+.featured article { display: grid; overflow: hidden; border-radius: 1.5rem; background: var(--ground); }
 .featured article > div { padding: 2rem 1.5rem 0.5rem; }
 .featured img { align-self: end; width: 100%; }
 .featured h3 { font-size: clamp(2.25rem, 4.4vw, 3.75rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; }
@@ -152,9 +152,9 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 /* Own products. Stacked cards on small screens; on wide ones a row where one panel is open
    and the rest are slim strips. The Loaders and printer pictures have black grounds. */
-.own { background: var(--ink); color: #fff; }
+.own { background: radial-gradient(closest-side, #ffd3c4, #ffe6e1 50%, #fff0) 50% 60% / 130% 110% no-repeat; }
 .lede { max-width: 48ch; margin-top: 1rem; font-size: 1.1875rem; }
-.own-row { display: grid; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+.own-row { color: #fff; display: grid; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
 .own-row article { overflow: hidden; border-radius: 1.5rem; background: var(--ground); }
 .own-delicacia { --ground: #1068d8; }
 .own-logistics { --ground: #c4060f; }
