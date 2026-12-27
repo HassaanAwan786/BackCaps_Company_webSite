@@ -114,7 +114,7 @@
                     </div>
                 </div>
                 <div class="me">
-                    <img class="cutout" src="{{ $img('ibnay-cutout.webp') }}" alt="Syed Ibnay Hussain" width="731" height="866" fetchpriority="high">
+                    <img class="cutout" src="{{ $img('ibnay-person.webp') }}" alt="Syed Ibnay Hussain" width="731" height="866" fetchpriority="high">
                     @foreach ($floats as $file => [$width, $height])
                         <img class="float float-{{ $file }}" src="{{ $img("float-{$file}.webp") }}" alt="" width="{{ $width }}" height="{{ $height }}">
                     @endforeach
