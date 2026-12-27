@@ -136,8 +136,8 @@
             <div class="more-head">
                 <h3 id="more-title">Also from the team</h3>
                 <div class="more-nav" hidden>
-                    <button type="button" data-step="-1" aria-label="Previous projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
-                    <button type="button" data-step="1" aria-label="More projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+                    <button type="button" data-step="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+                    <button type="button" data-step="1" aria-label="Next project"><svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26.5" pathLength="1"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
                 </div>
             </div>
             <ul class="more" tabindex="0" aria-labelledby="more-title">
