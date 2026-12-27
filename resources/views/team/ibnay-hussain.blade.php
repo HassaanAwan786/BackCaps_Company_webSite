@@ -43,9 +43,9 @@
     $badges = ['inertia', 'php', 'laravel', 'bootstrap', 'tailwindcss', 'react', 'blade', 'html5', 'css3'];
 
     $schools = [
-        ['Software Engineering, bachelor’s degree', 'Capital University of Science and Technology', '2020 to 2024'],
-        ['Intermediate, pre-engineering', 'Punjab Group of Colleges, Morgah Campus', '2018 to 2020'],
-        ['Matriculation, science', 'Army Public Schools and Colleges, Rawat, Islamabad', '2016 to 2018'],
+        ['Bachelor’s in Software Engineering', 'Capital University of Science and Technology', '2020 to 2024', 'm12 4 10 5-10 5L2 9l10-5Zm-6 7.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6'],
+        ['Intermediate, pre-engineering', 'Punjab Group of Colleges, Morgah Campus', '2018 to 2020', 'M4 20 20 4v16H4Zm9-3h4v-4l-4 4Z'],
+        ['Matriculation, science', 'Army Public Schools and Colleges, Rawat, Islamabad', '2016 to 2018', 'M9 3h6m-5 0v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9'],
     ];
 
     $links = [
@@ -196,12 +196,13 @@
         <section class="peach" id="education">
             <div class="wrap section">
                 <h2>Education</h2>
-                <ul class="schools">
-                    @foreach ($schools as [$degree, $school, $years])
+                <ul class="papers">
+                    @foreach ($schools as [$degree, $school, $years, $icon])
                         <li>
+                            <p class="years">{{ $years }}</p>
                             <h3>{{ $degree }}</h3>
                             <p>{{ $school }}</p>
-                            <p>{{ $years }}</p>
+                            <div class="seal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icon }}"/></svg></div>
                         </li>
                     @endforeach
                 </ul>
