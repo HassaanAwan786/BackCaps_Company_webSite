@@ -249,14 +249,12 @@
             </ul>
         </section>
 
-        <section class="contact" id="contact">
-            <div class="wrap section">
+        <section class="wrap section" id="contact">
+            <div class="contact">
                 <div class="contact-text">
                     <h2>Tell us what you need</h2>
-                    <div>
-                        <p>A few sentences is enough. Pick a time if you’d like to talk it through, or leave it blank and we’ll reply by email within 24 hours.</p>
-                        <a href="mailto:hello@backcaps.com">hello@backcaps.com</a>
-                    </div>
+                    <p>A few sentences is enough. Pick a time if you’d like to talk it through, or leave it blank and we’ll reply by email within 24 hours.</p>
+                    <a href="mailto:hello@backcaps.com">hello@backcaps.com</a>
                 </div>
 
                 <div class="panel">
@@ -319,7 +317,7 @@
                                         <p class="local-time" aria-live="polite"></p>
                                     </fieldset>
                                 @endif
-                                <button class="btn btn-blue" type="submit">Send</button>
+                                <button class="btn btn-ink" type="submit">Send</button>
                             </div>
                         </form>
                     @endunless
@@ -337,10 +335,13 @@
             <nav aria-label="Footer">
                 <a href="#work">Work</a>
                 <a href="#services">Services</a>
+                <a href="#own">Products</a>
                 <a href="#team">Team</a>
                 <a href="#contact">Contact</a>
             </nav>
+            <a class="mail" href="mailto:hello@backcaps.com">hello@backcaps.com</a>
             <p>© {{ date('Y') }} BackCaps Software Solutions</p>
+            <div class="wordmark" aria-hidden="true"><span>BackCaps</span></div>
         </div>
     </footer>
 </body>
