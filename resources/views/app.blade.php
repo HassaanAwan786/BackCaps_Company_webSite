@@ -1,10 +1,15 @@
+@php($admin = str_starts_with($page['component'], 'Admin/'))
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['dark' => ! $admin])>
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title inertia>{{ config('app.name', 'BackCaps') }}</title>
+        @if ($admin)
+            <meta name="robots" content="noindex">
+            <link rel="icon" type="image/svg+xml" href="{{ asset('assets/site/mark.svg') }}">
+        @else
         <meta name="description" content="A tight-knit team of engineers and designers who obsess over product quality — from the first wireframe to production-scale deployment.">
 
         <!-- Open Graph / Facebook -->
@@ -29,11 +34,15 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+        @endif
 
         <!-- Scripts -->
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])
+        @if ($admin)
+            @vite('resources/css/admin.css')
+        @endif
         @inertiaHead
     </head>
     <body class="font-sans antialiased bg-brand-dark text-white">
