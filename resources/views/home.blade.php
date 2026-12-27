@@ -229,7 +229,7 @@
             <h2>Who you’ll work with</h2>
             <ul class="team">
                 @foreach ($team as [$file, $name, $role, $text, $page])
-                    <li>
+                    <li @class(['mono' => in_array($file, ['ibnay', 'uzair'])])>
                         <div class="photo">
                             <img src="{{ $img("person-{$file}.webp") }}"
                                  srcset="{{ $img("person-{$file}-480.webp") }} 480w, {{ $img("person-{$file}.webp") }} 900w"
