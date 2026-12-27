@@ -1,23 +1,17 @@
 /* Ibnay Hussain's portfolio. Loaded after site.css, which brings the shared look. */
 
-/* Hero: his projects circle the portrait, passing in front of it and behind it.
-   Only transforms are animated, so the browser can run it without any script. */
-.orbit { position: relative; aspect-ratio: 1; margin: 1.5rem -1rem 0; container-type: inline-size; perspective: 80rem; }
-.scene { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-9deg); }
-.portrait { position: absolute; inset: 3% 22%; overflow: hidden; border-radius: 1.5rem; background: #2350c9; transform: rotateX(9deg); }
-/* The photo's black backdrop takes on the blue; only the light in it stays. */
-.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; mix-blend-mode: screen; }
-.ring { position: absolute; left: 50%; top: 69%; transform-style: preserve-3d; animation: orbit 32s linear infinite; }
-.ring li { --size: 37cqi; position: absolute; transform-style: preserve-3d; transform: rotateY(var(--at)) translateZ(37cqi); }
-.ring li:nth-child(1) { --at: 38deg; --size: 23cqi; }
-.ring li:nth-child(2) { --at: 128deg; }
-.ring li:nth-child(3) { --at: 218deg; --size: 25cqi; }
-.ring li:nth-child(4) { --at: 308deg; }
-/* Each picture turns back by as much as the ring has turned, so it always faces the visitor. */
-.ring img { position: absolute; width: auto; max-width: none; height: var(--size); border-radius: 2.6cqi; box-shadow: 0 1.5rem 2.5rem rgb(11 26 56 / .28); transform: translate(-50%, -50%) rotateY(calc(var(--at) * -1)) rotateX(9deg); animation: face 32s linear infinite; }
-.ring li:nth-child(odd) img { border-radius: 1cqi; }
-@keyframes orbit { to { transform: rotateY(-360deg); } }
-@keyframes face { to { transform: translate(-50%, -50%) rotateY(calc(var(--at) * -1 + 360deg)) rotateX(9deg); } }
+/* Hero: the portrait is cut out and stands in the circle, with the head above it. The circle
+   is as wide as the picture and shares its bottom edge. */
+.hero h1 { font-size: clamp(3.4rem, 7.4vw, 7.5rem); line-height: .92; }
+.me { position: relative; isolation: isolate; width: min(80%, 26rem); aspect-ratio: 731 / 866; margin: 2.5rem auto 2rem; container-type: inline-size; }
+.me::before { content: ''; position: absolute; inset: auto 0 0; z-index: -1; aspect-ratio: 1; border-radius: 50%; background: linear-gradient(25deg, #ff6a1f, #ffb52b); animation: grow .8s cubic-bezier(.2, .8, .2, 1) backwards; }
+.cutout { position: absolute; inset: 0; width: 100%; height: 100%; }
+.float { position: absolute; height: auto; border-radius: 1.6cqi; box-shadow: 0 1.5rem 3rem rgb(11 26 56 / .3); rotate: var(--tilt); animation: float 7s ease-in-out infinite alternate; }
+.float-gxg-trade { --tilt: 7deg; z-index: -2; top: 17%; right: -19%; width: 45%; animation-duration: 8s; }
+.float-document-organiser { --tilt: -8deg; bottom: -2%; left: -11%; width: 25%; border-radius: 4cqi; }
+.float-yorkshire-chai { --tilt: 5deg; right: -12%; bottom: 1%; width: 47%; animation-duration: 6s; animation-delay: -3s; }
+@keyframes grow { from { transform: scale(.6); opacity: 0; } }
+@keyframes float { from { transform: translateY(-2cqi); } to { transform: translateY(2cqi); } }
 
 /* Work */
 .featured .gxg-trade { color: var(--ink); }
@@ -96,12 +90,12 @@
 }
 
 @media (min-width: 1000px) {
-    .orbit { width: min(100%, calc(100svh - 8rem)); margin: 0 0 0 auto; }
+    .me { width: min(76%, calc((100svh - 9.5rem) * .84)); margin: 0 auto; }
     .study { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 7rem); }
     .reach { grid-template-columns: 5fr 6fr; gap: clamp(2rem, 6vw, 7rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .ring, .ring img { animation: none; }
+    .me::before, .float { animation: none; }
     .stack svg, .reach svg { transition: none; }
 }

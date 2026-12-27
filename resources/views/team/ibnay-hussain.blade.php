@@ -9,12 +9,11 @@
         'sunnis4marriage' => ['Sunnis4Marriage', 'Faster database work for a matchmaking app. I rewrote complex SQL queries and turned old code into clean Eloquent models.', 'PHP, Eloquent, SQL', null],
     ];
 
-    // The pictures circling the portrait, with their size
-    $orbit = [
+    // The screens floating around the portrait, with their size
+    $floats = [
         'gxg-trade' => [860, 497],
         'document-organiser' => [273, 560],
         'yorkshire-chai' => [826, 560],
-        'sunnis4marriage' => [260, 560],
     ];
 
     $jobs = [
@@ -114,17 +113,11 @@
                         <a class="btn btn-line" href="#work">See my work</a>
                     </div>
                 </div>
-                <div class="orbit">
-                    <div class="scene">
-                        <div class="portrait">
-                            <img src="{{ $img('ibnay-portrait.webp') }}" alt="Syed Ibnay Hussain" width="731" height="1000" fetchpriority="high">
-                        </div>
-                        <ul class="ring" aria-hidden="true">
-                            @foreach ($orbit as $file => [$width, $height])
-                                <li><img src="{{ $img("orbit-{$file}.webp") }}" alt="" width="{{ $width }}" height="{{ $height }}"></li>
-                            @endforeach
-                        </ul>
-                    </div>
+                <div class="me">
+                    <img class="cutout" src="{{ $img('ibnay-cutout.webp') }}" alt="Syed Ibnay Hussain" width="731" height="866" fetchpriority="high">
+                    @foreach ($floats as $file => [$width, $height])
+                        <img class="float float-{{ $file }}" src="{{ $img("float-{$file}.webp") }}" alt="" width="{{ $width }}" height="{{ $height }}">
+                    @endforeach
                 </div>
             </div>
         </section>
