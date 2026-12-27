@@ -230,13 +230,20 @@
             <ul class="team">
                 @foreach ($team as [$file, $name, $role, $text, $page])
                     <li>
-                        <img src="{{ $img("team-{$file}.webp") }}" alt="{{ $name }}" width="480" height="600" loading="lazy" decoding="async">
-                        <h3 id="name-{{ $file }}">{{ $name }}</h3>
-                        <p class="role">{{ $role }}</p>
-                        <p class="bio"><span>{{ $text }}</span> <button type="button" aria-expanded="false" aria-describedby="name-{{ $file }}" hidden>More</button></p>
-                        @if ($page)
-                            <a href="{{ route($page) }}" aria-label="View portfolio of {{ $name }}">View portfolio</a>
-                        @endif
+                        <div class="photo">
+                            <img src="{{ $img("person-{$file}.webp") }}"
+                                 srcset="{{ $img("person-{$file}-480.webp") }} 480w, {{ $img("person-{$file}.webp") }} 900w"
+                                 sizes="(min-width: 1000px) 32vw, (min-width: 640px) 40vw, 60vw"
+                                 alt="{{ $name }}" width="900" height="900" loading="lazy" decoding="async">
+                        </div>
+                        <div class="about">
+                            <h3>{{ $name }}</h3>
+                            <p class="role">{{ $role }}</p>
+                            <p>{{ $text }}</p>
+                            @if ($page)
+                                <a class="btn btn-ink" href="{{ route($page) }}" aria-label="View portfolio of {{ $name }}">View portfolio</a>
+                            @endif
+                        </div>
                     </li>
                 @endforeach
             </ul>

@@ -168,21 +168,20 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 .own-row p { max-width: 36ch; margin-top: 1rem; font-size: 1.1875rem; }
 .own-body img { width: 100%; }
 
-/* Team */
-/* Every card is the same height until opened; opening one leaves the others alone. */
-.team { --lines: 3; --link: 2.75rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2.5rem 1rem; margin-top: 3rem; }
-.team img { width: 100%; border-radius: 0.5rem; }
-/* Names and roles shrink with the card so they stay on one line. */
-.team > li { container-type: inline-size; }
-.team > li:not(:has(a)) { padding-bottom: var(--link); }
-.team h3 { margin-top: 1rem; font-size: min(1.25rem, 10cqi); line-height: 1.5rem; white-space: nowrap; }
-.team p { font-size: 1rem; line-height: 1.45; }
-.team .role { font-size: min(1rem, 9.8cqi); line-height: 1.45rem; white-space: nowrap; }
-.team .bio { min-height: calc(var(--lines) * 1.45em); margin-top: 0.5rem; }
-.team a, .team button { color: var(--blue); font-weight: 600; white-space: nowrap; }
-.team a { display: flex; align-items: center; width: max-content; height: var(--link); }
-.team button { position: relative; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
-.team button::after { content: ''; position: absolute; inset: -0.625rem -0.5rem; }
+/* Team. The two founders share the first row on wide screens, the three leads the second. */
+.team { display: grid; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+.team > li { display: grid; grid-template-columns: 2fr 3fr; overflow: hidden; border-radius: 1.5rem; background: #fff0ec; }
+.photo { position: relative; overflow: hidden; min-height: 14rem; background: #000; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+/* Warm light from below, falling on the clothes and backdrop and leaving the face alone. */
+.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(12deg, #ff0a6c, rgb(255 60 80 / .62) 20%, rgb(255 110 50 / .22) 36%, rgb(255 154 20 / 0) 52%); mix-blend-mode: screen; }
+.about { display: flex; flex-direction: column; justify-content: center; padding: 1.25rem; }
+.team h3 { font-size: clamp(1.375rem, 2.2vw, 2rem); font-weight: 700; line-height: 1.1; letter-spacing: -.015em; }
+.team p { max-width: 36ch; margin-top: 0.75rem; }
+.team .role { margin-top: 0.25rem; color: #c4123f; font-weight: 600; }
+.team .btn { align-self: flex-start; white-space: nowrap; margin-top: 1.25rem; }
+@media (hover: hover) { .team > li:hover img { transform: scale(1.04); } }
+
 
 /* Contact */
 .contact { background: var(--blue) url('../images/grain.png'); }
@@ -225,7 +224,9 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 @media (min-width: 600px) {
     .pair { grid-template-columns: 1fr 1fr; }
-    .team { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 1.25rem; --lines: 2; }
+    .photo { min-height: 19rem; }
+    .about { padding: 2.25rem; }
+    .team p { font-size: 1.1875rem; }
 }
 
 @media (min-width: 640px) {
@@ -293,7 +294,13 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
     .hero .wrap { display: grid; grid-template-columns: 45fr 55fr; align-items: center; min-height: min(calc(100svh - 4.5rem), 53.75rem); }
     .hero-text { padding-block: 3rem; }
     .stage { width: min(107%, calc((100svh - 9rem) * 1.1)); margin: 0 0 0 auto; }
-    .team { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .team { grid-template-columns: repeat(6, 1fr); }
+    .team > li { grid-column: span 3; grid-template-columns: 1fr 1fr; }
+    .team > li:nth-child(n + 3) { grid-column: span 2; grid-template: auto 1fr / 1fr; }
+    .about { padding: clamp(1.375rem, 2.5vw, 2.25rem); }
+    .photo { min-height: clamp(22rem, 32vw, 30rem); }
+    li:nth-child(n + 3) > .photo { min-height: 0; aspect-ratio: 6 / 5; }
+    li:nth-child(n + 3) > .about { justify-content: flex-start; padding: 1.75rem 2rem 2.25rem; }
 }
 
 @media (min-width: 1000px) and (max-width: 1150px) {
@@ -303,6 +310,6 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
-    .more img { transition: none; }
+    .more img, .photo img { transition: none; }
     .take *, .take button::after, .own-row article, .own-row * { transition: none !important; }
 }
