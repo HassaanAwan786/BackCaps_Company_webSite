@@ -12,9 +12,7 @@ use Inertia\Inertia;
 
 Route::get('/', HomeController::class)->name('home');
 
-Route::get('/team/ibnay-hussain', function () {
-    return Inertia::render('Team/IbnayHussain');
-})->name('team.ibnay-hussain');
+Route::view('/team/ibnay-hussain', 'team.ibnay-hussain')->name('team.ibnay-hussain');
 
 Route::get('/team/muhammad-hassaan', function () {
     return Inertia::render('Team/MuhammadHassaan');

@@ -23,6 +23,10 @@ it('asks Inertia for a full page load when coming from a portfolio page', functi
         ->assertHeader('X-Inertia-Location', route('home'));
 });
 
+it('shows the portfolio of Ibnay Hussain', function () {
+    $this->get('/team/ibnay-hussain')->assertOk()->assertSee('Syed Ibnay Hussain')->assertSee(route('home'));
+});
+
 it('saves an inquiry sent with JavaScript', function () {
     Mail::fake();
 

@@ -1,0 +1,107 @@
+/* Ibnay Hussain's portfolio. Loaded after site.css, which brings the shared look. */
+
+/* Hero: his projects circle the portrait, passing in front of it and behind it.
+   Only transforms are animated, so the browser can run it without any script. */
+.orbit { position: relative; aspect-ratio: 1; margin: 1.5rem -1rem 0; container-type: inline-size; perspective: 80rem; }
+.scene { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(-9deg); }
+.portrait { position: absolute; inset: 3% 22%; overflow: hidden; border-radius: 1.5rem; background: #2350c9; transform: rotateX(9deg); }
+/* The photo's black backdrop takes on the blue; only the light in it stays. */
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; mix-blend-mode: screen; }
+.ring { position: absolute; left: 50%; top: 69%; transform-style: preserve-3d; animation: orbit 32s linear infinite; }
+.ring li { --size: 37cqi; position: absolute; transform-style: preserve-3d; transform: rotateY(var(--at)) translateZ(37cqi); }
+.ring li:nth-child(1) { --at: 38deg; --size: 23cqi; }
+.ring li:nth-child(2) { --at: 128deg; }
+.ring li:nth-child(3) { --at: 218deg; --size: 25cqi; }
+.ring li:nth-child(4) { --at: 308deg; }
+/* Each picture turns back by as much as the ring has turned, so it always faces the visitor. */
+.ring img { position: absolute; width: auto; max-width: none; height: var(--size); border-radius: 2.6cqi; box-shadow: 0 1.5rem 2.5rem rgb(11 26 56 / .28); transform: translate(-50%, -50%) rotateY(calc(var(--at) * -1)) rotateX(9deg); animation: face 32s linear infinite; }
+.ring li:nth-child(odd) img { border-radius: 1cqi; }
+@keyframes orbit { to { transform: rotateY(-360deg); } }
+@keyframes face { to { transform: translate(-50%, -50%) rotateY(calc(var(--at) * -1 + 360deg)) rotateX(9deg); } }
+
+/* Work */
+.featured .gxg-trade { color: var(--ink); }
+
+/* Experience */
+.jobs { display: grid; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+.jobs li { display: flex; flex-direction: column; padding: clamp(1.5rem, 2.6vw, 2.5rem); border-radius: 1.5rem; background: var(--ground); color: #fff; }
+.jobs li:nth-child(1) { --ground: #2350c9; }
+.jobs li:nth-child(2) { --ground: #5a3fc0; }
+.jobs li:nth-child(3) { --ground: #14763f; }
+.jobs li:nth-child(4) { --ground: #ffab1a; color: var(--ink); }
+.jobs .when { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; margin-bottom: auto; font-weight: 600; }
+.jobs .when span { font-weight: 400; }
+.jobs h3 { margin-top: clamp(2.5rem, 6vw, 6rem); font-size: clamp(2rem, 4vw, 3.5rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.jobs .kind { margin-top: 0.75rem; font-weight: 600; font-size: 1.1875rem; }
+.jobs .kind + p { max-width: 46ch; margin-top: 0.375rem; font-size: 1.1875rem; }
+
+/* Skills, each in its own brand's colour */
+.stack { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: clamp(1.75rem, 3vw, 2.75rem); font: 600 clamp(1.25rem, 1.8vw, 1.625rem)/1.15 var(--display); }
+.stack li { display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; min-height: 10.5rem; padding: 1.5rem; border-radius: 1.5rem; background: var(--ground); color: #fff; }
+.stack svg { width: 4.5rem; fill: currentColor; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.stack .on-laravel, .stack .on-react { grid-column: 1 / -1; font-size: clamp(2rem, 4vw, 3.5rem); }
+.stack .on-laravel svg { width: clamp(6rem, 13vw, 12rem); }
+.stack .on-react svg { width: 5rem; }
+.on-laravel { --ground: #e8321f; }
+.on-react { --ground: #61dafb; }
+.stack .on-react { color: var(--ink); }
+.on-php { --ground: #5b62a8; }
+.on-mysql { --ground: #00618a; }
+.on-inertia { --ground: #7a35d6; }
+.on-tailwindcss { --ground: #0a7f9c; }
+.on-git { --ground: #ffab1a; }
+.stack .on-git { color: var(--ink); }
+.on-githubactions { --ground: #1767d6; }
+@media (hover: hover) {
+    .stack li:hover svg { transform: scale(1.14); }
+    .stack .on-react:hover svg { transform: rotate(180deg); }
+}
+#skills .lede { max-width: 60ch; margin-top: 1.75rem; }
+
+/* Education */
+.study { display: grid; gap: 2.5rem; }
+.schools { margin-top: clamp(1rem, 2vw, 1.75rem); }
+.schools li { padding-block: 1.5rem; border-bottom: 1px solid rgb(11 26 56 / .16); font-size: 1.1875rem; }
+.schools li:last-child { border-bottom: 0; }
+.schools h3 { margin-bottom: 0.375rem; font-size: clamp(1.5rem, 2.2vw, 2rem); font-weight: 700; letter-spacing: -.015em; }
+.motto { display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; margin: 0; padding: clamp(1.75rem, 4vw, 3.5rem); border-radius: 1.5rem; background: linear-gradient(25deg, #ff0a6c, #ff5438 50%, #ff9a14); color: #fff; }
+.motto blockquote { margin: 0; font: 700 clamp(2.25rem, 4.6vw, 4.25rem)/1.02 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.motto figcaption { font-size: 1.1875rem; font-weight: 600; }
+
+/* Contact */
+.reach { display: grid; gap: 2rem; padding: clamp(1.75rem, 4.5vw, 4.5rem); border-radius: 1.5rem; background: #2350c9; color: #fff; }
+.reach h2 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+.reach p { max-width: 30ch; margin-top: 1.25rem; font-size: 1.1875rem; }
+.reach li + li { border-top: 1px solid rgb(255 255 255 / .3); }
+.reach a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 1rem; padding-block: 1.25rem; text-decoration: none; }
+.reach a span { grid-column: 1; }
+.reach strong { grid-column: 1; min-width: 0; font: 700 clamp(1rem, .55rem + 2.4vw, 2.125rem)/1.2 var(--display); overflow-wrap: anywhere; }
+.reach svg { grid-area: 1 / 2 / 3; width: 2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+.reach a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.reach a:hover svg { transform: translateX(0.375rem); }
+.reach a:focus-visible { outline-color: #fff; }
+
+.site-footer .mail { overflow-wrap: anywhere; font-size: clamp(1.25rem, 2.2vw, 2rem); }
+.site-footer .wordmark span { font-size: 17.3cqi; }
+
+@media (min-width: 700px) {
+    .jobs { grid-template-columns: repeat(12, 1fr); }
+    .jobs li { grid-column: span 7; }
+    .jobs li:nth-child(2), .jobs li:nth-child(3) { grid-column: span 5; }
+    .stack { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    .stack .on-laravel { grid-area: span 2 / span 2; padding: 2.25rem; }
+    .stack .on-react { grid-column: span 2; flex-direction: row-reverse; align-items: flex-end; }
+    .stack .on-react svg { align-self: flex-start; }
+    .stack li { min-height: clamp(11rem, 15vw, 15rem); }
+}
+
+@media (min-width: 1000px) {
+    .orbit { width: min(100%, calc(100svh - 8rem)); margin: 0 0 0 auto; }
+    .study { grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 7rem); }
+    .reach { grid-template-columns: 5fr 6fr; gap: clamp(2rem, 6vw, 7rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ring, .ring img { animation: none; }
+    .stack svg, .reach svg { transition: none; }
+}
