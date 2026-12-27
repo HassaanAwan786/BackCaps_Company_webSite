@@ -70,7 +70,7 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 
 /* Work */
 .featured { display: flex; flex-direction: column; gap: 1.25rem; margin-top: clamp(1.75rem, 3vw, 3rem); }
-.featured article { display: grid; overflow: hidden; border-radius: 1.5rem; background: var(--ground); }
+.featured article { display: grid; overflow: hidden; border-radius: 1.5rem; background: var(--ground); color: #fff; }
 .featured article > div { padding: 2rem 1.5rem 0.5rem; }
 .featured img { align-self: end; width: 100%; }
 .featured h3 { font-size: clamp(2.25rem, 4.4vw, 3.75rem); font-weight: 700; line-height: 1; letter-spacing: -.02em; }
