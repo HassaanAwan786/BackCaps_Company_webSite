@@ -9,13 +9,6 @@
         'sunnis4marriage' => ['Sunnis4Marriage', 'Faster database work for a matchmaking app. I rewrote complex SQL queries and turned old code into clean Eloquent models.', 'PHP, Eloquent, SQL', null],
     ];
 
-    // The screens floating around the portrait, with their size
-    $floats = [
-        'gxg-trade' => [860, 497],
-        'document-organiser' => [273, 560],
-        'yorkshire-chai' => [826, 560],
-    ];
-
     $jobs = [
         ['BackCaps', 'Team lead', 'January 2025 to now', 'Hybrid, London', 'I lead the web projects, from planning the architecture to getting the finished product live with the team.'],
         ['Freelance', 'Full-stack developer', 'October 2025 to now', 'Remote', 'Websites and web apps for clients including Nova Designs Studio, Ellwood Capitals and Grow Up Tech Solutions.'],
@@ -32,6 +25,20 @@
         ['tailwindcss', 'Tailwind CSS', 'M12.001,4.8c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 C13.666,10.618,15.027,12,18.001,12c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C16.337,6.182,14.976,4.8,12.001,4.8z M6.001,12c-3.2,0-5.2,1.6-6,4.8c1.2-1.6,2.6-2.2,4.2-1.8c0.913,0.228,1.565,0.89,2.288,1.624 c1.177,1.194,2.538,2.576,5.512,2.576c3.2,0,5.2-1.6,6-4.8c-1.2,1.6-2.6,2.2-4.2,1.8c-0.913-0.228-1.565-0.89-2.288-1.624 C10.337,13.382,8.976,12,6.001,12z'],
         ['git', 'Git', 'M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.6-.401-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187'],
         ['githubactions', 'GitHub Actions', 'M10.984 13.836a.5.5 0 0 1-.353-.146l-.745-.743a.5.5 0 1 1 .706-.708l.392.391 1.181-1.18a.5.5 0 0 1 .708.707l-1.535 1.533a.504.504 0 0 1-.354.146zm9.353-.147l1.534-1.532a.5.5 0 0 0-.707-.707l-1.181 1.18-.392-.391a.5.5 0 1 0-.706.708l.746.743a.497.497 0 0 0 .706-.001zM4.527 7.452l2.557-1.585A1 1 0 0 0 7.09 4.17L4.533 2.56A1 1 0 0 0 3 3.406v3.196a1.001 1.001 0 0 0 1.527.85zm2.03-2.436L4 6.602V3.406l2.557 1.61zM24 12.5c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3h-2.08a3.503 3.503 0 0 1-3.46 3 3.502 3.502 0 0 1-3.46-3h-.558c-.972 0-1.85-.399-2.482-1.042V17c0 1.654 1.346 3 3 3h.04c.244-1.693 1.7-3 3.46-3 1.93 0 3.5 1.57 3.5 3.5S13.43 24 11.5 24a3.502 3.502 0 0 1-3.46-3H8c-2.206 0-4-1.794-4-4V9.899A5.008 5.008 0 0 1 0 5c0-2.757 2.243-5 5-5s5 2.243 5 5a5.005 5.005 0 0 1-4.952 4.998A2.482 2.482 0 0 0 7.482 12h.558c.244-1.693 1.7-3 3.46-3a3.502 3.502 0 0 1 3.46 3h2.08a3.503 3.503 0 0 1 3.46-3c1.93 0 3.5 1.57 3.5 3.5zm-15 8c0 1.378 1.122 2.5 2.5 2.5s2.5-1.122 2.5-2.5-1.122-2.5-2.5-2.5S9 19.122 9 20.5zM5 9c2.206 0 4-1.794 4-4S7.206 1 5 1 1 2.794 1 5s1.794 4 4 4zm9 3.5c0-1.378-1.122-2.5-2.5-2.5S9 11.122 9 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm9 0c0-1.378-1.122-2.5-2.5-2.5S18 11.122 18 12.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5zm-13 8a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm2 0a.5.5 0 1 0 1 0 .5.5 0 0 0-1 0zm12 0c0 1.93-1.57 3.5-3.5 3.5a3.503 3.503 0 0 1-3.46-3.002c-.007.001-.013.005-.021.005l-.506.017h-.017a.5.5 0 0 1-.016-.999l.506-.017c.018-.002.035.006.052.007A3.503 3.503 0 0 1 20.5 17c1.93 0 3.5 1.57 3.5 3.5zm-1 0c0-1.378-1.122-2.5-2.5-2.5S18 19.122 18 20.5s1.122 2.5 2.5 2.5 2.5-1.122 2.5-2.5z'],
+    ];
+
+    // The badges in the hero: name, logo colour, logo
+    $logo = array_column($stack, 2, 0);
+    $badges = [
+        ['Inertia', '#7a35d6', $logo['inertia']],
+        ['PHP', '#5b62a8', $logo['php']],
+        ['Laravel', '#ff2d20', $logo['laravel']],
+        ['Bootstrap', '#7952b3', 'M11.77 11.24H9.956V8.202h2.152c1.17 0 1.834.522 1.834 1.466 0 1.008-.773 1.572-2.174 1.572zm.324 1.206H9.957v3.348h2.231c1.459 0 2.232-.585 2.232-1.685s-.795-1.663-2.326-1.663zM24 11.39v1.218c-1.128.108-1.817.944-2.226 2.268-.407 1.319-.463 2.937-.42 4.186.045 1.3-.968 2.5-2.337 2.5H4.985c-1.37 0-2.383-1.2-2.337-2.5.043-1.249-.013-2.867-.42-4.186-.41-1.324-1.1-2.16-2.228-2.268V11.39c1.128-.108 1.819-.944 2.227-2.268.408-1.319.464-2.937.42-4.186-.045-1.3.968-2.5 2.338-2.5h14.032c1.37 0 2.382 1.2 2.337 2.5-.043 1.249.013 2.867.42 4.186.409 1.324 1.098 2.16 2.226 2.268zm-7.927 2.817c0-1.354-.953-2.333-2.368-2.488v-.057c1.04-.169 1.856-1.135 1.856-2.213 0-1.537-1.213-2.538-3.062-2.538h-4.16v10.172h4.181c2.218 0 3.553-1.086 3.553-2.876z'],
+        ['Tailwind', '#0a9dbf', $logo['tailwindcss']],
+        ['React', '#0a8fb5', $logo['react']],
+        ['Blade', '#ff2d20', $logo['laravel']],
+        ['HTML', '#e34f26', 'M1.5 0h21l-1.91 21.563L11.977 24l-8.564-2.438L1.5 0zm7.031 9.75l-.232-2.718 10.059.003.23-2.622L5.412 4.41l.698 8.01h9.126l-.326 3.426-2.91.804-2.955-.81-.188-2.11H6.248l.33 4.171L12 19.351l5.379-1.443.744-8.157H8.531z'],
+        ['CSS', '#1572b6', 'M1.5 0h21l-1.91 21.563L11.977 24l-8.565-2.438L1.5 0zm17.09 4.413L5.41 4.41l.213 2.622 10.125.002-.255 2.716h-6.64l.24 2.573h6.182l-.366 3.523-2.91.804-2.956-.81-.188-2.11h-2.61l.29 3.855L12 19.288l5.373-1.53L18.59 4.414z'],
     ];
 
     $schools = [
@@ -103,21 +110,25 @@
     </header>
 
     <main id="main">
-        <section class="hero" id="top">
+        <section class="hero intro" id="top">
             <div class="wrap">
-                <div class="hero-text">
-                    <h1>Syed Ibnay Hussain</h1>
-                    <p>Full-stack web lead at BackCaps. I build web apps in Laravel and React, from the database to the finished screen.</p>
-                    <div class="actions">
-                        <a class="btn btn-ink" href="#contact">Get in touch</a>
-                        <a class="btn btn-line" href="#work">See my work</a>
+                <div class="frame">
+                    <div class="card">
+                        <div class="hello">
+                            <img src="{{ $img('person-ibnay-480.webp') }}" alt="" width="480" height="480" fetchpriority="high">
+                            <div>
+                                <h1>Hello, I am <span>Syed Ibnay Hussain</span></h1>
+                                <blockquote>“Still achieving, still pursuing, learn to <span>labor and to wait.”</span></blockquote>
+                            </div>
+                        </div>
+                        <ul class="badges">
+                            @foreach ($badges as [$name, $colour, $icon])
+                                <li><svg viewBox="0 0 24 24" fill="{{ $colour }}" aria-hidden="true"><path d="{{ $icon }}"/></svg>{{ $name }}</li>
+                            @endforeach
+                        </ul>
+                        <p class="typed"><span>Full Stack Web Development.</span></p>
+                        <p class="pitch">I lead the web team at BackCaps and build web apps in Laravel and React, from the database to the finished screen.</p>
                     </div>
-                </div>
-                <div class="me">
-                    <img class="cutout" src="{{ $img('ibnay-person.webp') }}" alt="Syed Ibnay Hussain" width="731" height="866" fetchpriority="high">
-                    @foreach ($floats as $file => [$width, $height])
-                        <img class="float float-{{ $file }}" src="{{ $img("float-{$file}.webp") }}" alt="" width="{{ $width }}" height="{{ $height }}">
-                    @endforeach
                 </div>
             </div>
         </section>
@@ -174,23 +185,17 @@
         </section>
 
         <section class="peach" id="education">
-            <div class="wrap section study">
-                <div>
-                    <h2>Education</h2>
-                    <ul class="schools">
-                        @foreach ($schools as [$degree, $school, $years])
-                            <li>
-                                <h3>{{ $degree }}</h3>
-                                <p>{{ $school }}</p>
-                                <p>{{ $years }}</p>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-                <figure class="motto">
-                    <blockquote>Still achieving, still pursuing, learn to labor and to wait.</blockquote>
-                    <figcaption>Henry Wadsworth Longfellow</figcaption>
-                </figure>
+            <div class="wrap section">
+                <h2>Education</h2>
+                <ul class="schools">
+                    @foreach ($schools as [$degree, $school, $years])
+                        <li>
+                            <h3>{{ $degree }}</h3>
+                            <p>{{ $school }}</p>
+                            <p>{{ $years }}</p>
+                        </li>
+                    @endforeach
+                </ul>
             </div>
         </section>
 
