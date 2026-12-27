@@ -143,13 +143,13 @@
             <ul class="more" tabindex="0" aria-labelledby="more-title">
                 @foreach ($more as $item)
                     @php([$file, $name, $text, $platforms] = $item)
-                    <li>
-                        <img src="{{ $img("more-{$file}.webp") }}" alt="" width="1000" height="624" loading="lazy" decoding="async">
+                    <li class="{{ $file }}">
                         <div>
                             <h4>@isset($item[4])<a href="{{ $item[4] }}" target="_blank" rel="noopener">{{ $name }}</a>@else{{ $name }}@endisset</h4>
                             <p>{{ $text }}</p>
                             <p class="kind">{{ $platforms }}</p>
                         </div>
+                        <img src="{{ $img("card-{$file}.webp") }}" alt="" width="1000" height="620" loading="lazy" decoding="async">
                     </li>
                 @endforeach
             </ul>

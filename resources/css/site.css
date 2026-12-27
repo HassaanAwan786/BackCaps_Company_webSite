@@ -90,6 +90,13 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 .spoken-buddy { --ground: #5a3fc0; }
 .curevio { --ground: #0b5c5a; }
 .yorkshire-chai { --ground: #a8500f; }
+.gxg-trade { --ground: #efb52f; --on: var(--ink); }
+.lifekarts { --ground: #2350c9; }
+.krixsen { --ground: #b3262c; }
+.document-organiser { --ground: #0e6a8c; }
+.material-scanner { --ground: #3f6b1f; }
+.car-listings { --ground: #3a4254; }
+.sunnis4marriage { --ground: #7a2b6b; }
 .role { color: var(--muted); }
 .more-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3rem; margin-top: clamp(4rem, 7vw, 6.5rem); }
 .more-nav { display: flex; gap: 0.5rem; }
@@ -101,12 +108,12 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 /* A sideways-scrolling row. Swipe, trackpad and arrow keys work without JavaScript; site.js adds the buttons. */
 .more { --show: 1; --gap: 1.25rem; display: flex; gap: var(--gap); margin-top: 1.25rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .more::-webkit-scrollbar { display: none; }
-.more > li { display: flex; flex-direction: column; flex: none; width: calc((100% - var(--gap) * (var(--show) - 1)) / var(--show)); scroll-snap-align: start; }
-.more > li > div { padding-top: 1.125rem; }
-.more img { width: 100%; height: auto; border-radius: 1.25rem; background: var(--mist); }
-.more h4 { margin: 0; font: 600 1.375rem/1.25 var(--display); }
+.more > li { display: flex; flex-direction: column; flex: none; overflow: hidden; border-radius: 1.25rem; background: var(--ground); color: var(--on, #fff); width: calc((100% - var(--gap) * (var(--show) - 1)) / var(--show)); scroll-snap-align: start; }
+.more > li > div { padding: 1.625rem 1.625rem 0.75rem; }
+.more img { width: 100%; margin-top: auto; }
+.more h4 { margin: 0; font: 700 1.75rem/1.1 var(--display); letter-spacing: -.01em; }
 .more p { margin-top: 0.375rem; }
-.more .kind { color: var(--muted); font-weight: 600; }
+.more .kind { font-weight: 600; }
 .more a:hover { text-decoration-thickness: 2px; }
 
 /* Services */
