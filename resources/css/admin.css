@@ -1,0 +1,16 @@
+/* Admin area: the website's own fonts, light page and text size. Loaded only for admin pages. */
+@font-face { font-family: Gabarito; src: url('../fonts/gabarito.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+
+html { font-size: max(100%, min(calc(100vw / 120), calc(100svh / 43.75))); color-scheme: light; }
+html body { background: #fff; color: #0b1a38; font: 400 1.0625rem/1.5 'Instrument Sans', system-ui, sans-serif; }
+html, html * { scrollbar-color: #d9a48c transparent; }
+h1, h2, h3 { text-wrap: balance; }
+a, button, select { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #ff7a1f; outline-offset: 2px; }
+
+/* The sidebar slides in on small screens */
+.drawer { max-width: none; max-height: none; animation: slide-in .25s cubic-bezier(.2, .8, .2, 1); }
+@keyframes slide-in { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
