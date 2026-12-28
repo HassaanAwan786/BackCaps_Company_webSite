@@ -1,4 +1,5 @@
 // Homepage enhancements. The page and its form also work with JavaScript off.
+import { animateSections } from './motion.js';
 
 const menu = document.querySelector('.nav-small');
 menu?.addEventListener('click', (e) => {
@@ -250,3 +251,6 @@ if (form) {
         button.textContent = 'Send';
     });
 }
+
+// Last, once the slider has put its cards in order.
+if (!calm) animateSections();

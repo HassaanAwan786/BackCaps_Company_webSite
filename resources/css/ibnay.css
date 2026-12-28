@@ -50,11 +50,9 @@
 .job ul { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
 .job ul li { padding: 0.3125rem 0.875rem; border-radius: 2rem; background: #fff; color: var(--ink); font-weight: 600; font-size: 1rem; }
 @keyframes draw { from { transform: scaleY(0); } }
-@keyframes arrive { from { opacity: 0; translate: 0 3rem; } }
 @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
         .jobs::before { animation: draw linear both; animation-timeline: view(); animation-range: cover calc(0% + 25vh) cover calc(100% - 75vh); }
-        .jobs > li { animation: arrive ease-out both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
     }
 }
 
@@ -96,7 +94,7 @@
 .seal svg { width: 4rem; padding: 0.75rem; border: 0.125rem solid rgb(255 255 255 / .75); border-radius: 50%; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Contact: a base plate with one brick per way to get in touch. The bricks drop in from the
-   bottom row up while scrolling. */
+   bottom row up (motion.js). */
 .reach { display: grid; gap: 3.5rem; padding: clamp(1.75rem, 4.5vw, 4.5rem); border-radius: 1.5rem; background: radial-gradient(circle at 50% 46%, #2f5cd9 0.5rem, #1f49b8 0.5625rem 0.6875rem, transparent 0.75rem) 0 0 / 3rem 3rem, #2350c9; color: #fff; }
 .reach > div { position: relative; }
 /* Calms the studs behind the words */
@@ -122,17 +120,6 @@
 .bricks a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
 .bricks a:hover svg { transform: scale(1.15) rotate(-6deg); }
 .reach a:focus-visible { outline-color: #fff; outline-offset: -6px; }
-@keyframes drop { from { opacity: 0; translate: 0 -9rem; } 70% { opacity: 1; } }
-@supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-        .reach { view-timeline: --plate; }
-        .bricks li { animation: drop cubic-bezier(.5, 0, .8, .6) both; animation-timeline: --plate; }
-        .bricks .brick-linkedin { animation-range: entry 25% entry 50%; }
-        .bricks .brick-github { animation-range: entry 35% entry 60%; }
-        .bricks .brick-phone { animation-range: entry 50% entry 75%; }
-        .bricks .brick-email { animation-range: entry 65% entry 90%; }
-    }
-}
 
 .site-footer .mail { overflow-wrap: anywhere; font-size: clamp(1.25rem, 2.2vw, 2rem); }
 .site-footer .wordmark span { font-size: 17.3cqi; }
