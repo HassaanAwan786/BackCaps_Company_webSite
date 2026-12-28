@@ -42,6 +42,20 @@ a { color: inherit; text-underline-offset: .2em; }
 .btn-line:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
 .btn:disabled { opacity: .6; cursor: default; }
 
+/* Sections animate into view: motion.js. The first screen plays from here, before any script runs. */
+main { overflow-x: clip; }
+.wait { opacity: 0 !important; }
+@media print { .wait { opacity: 1 !important; } }
+@keyframes enter { from { opacity: 0; translate: 0 2.5rem; } }
+@keyframes zoom { from { opacity: 0; scale: .92; } }
+@media (prefers-reduced-motion: no-preference) {
+    .hero-text > *, .hello h1, .hello blockquote, .badges, .pitch { animation: enter .8s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hero-text > :nth-child(2), .hello blockquote { animation-delay: .08s; }
+    .hero-text > :nth-child(3), .badges { animation-delay: .16s; }
+    .pitch { animation-delay: .24s; }
+    .stage, .hello img { animation: zoom 1s cubic-bezier(.2, .8, .2, 1) backwards; }
+}
+
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 10; background: #fff; color: var(--ink); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 4.5rem; }
