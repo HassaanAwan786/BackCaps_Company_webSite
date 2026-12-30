@@ -40,13 +40,13 @@
     </section>
 
     <section class="clear passage" data-adapt data-view="desks">
-        <div class="wrap"><p class="statement" data-words data-measure>Products are designed, built and argued over at these desks. Here are six.</p></div>
+        <div class="wrap"><p class="statement" data-words data-measure>Products are designed, built and argued over at these desks. Here are seven.</p></div>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
         <h2 id="work-title" class="sr">Selected work</h2>
 
-        <article class="launch launch-loaders" data-launch="loaders" style="--steps: 3">
+        <article class="launch launch-loaders" data-launch="loaders" style="--steps: 3; --pace: 1.35">
             <div class="launch-stage">
                 <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-loaders-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-loaders') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
                 <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
@@ -139,6 +139,27 @@
                     @include('partials.device', ['class' => 'relay-a', 'screens' => [['parcel-send', 1558, 'Customer app: parcel size, count and weight']]])
                     <div class="slab relay-b"><img src="{{ $pic('parcel-dispatch') }}" width="906" height="772" alt="Dispatch view on an iPad with a route, a vehicle and a driver" loading="lazy" decoding="async"></div>
                     @include('partials.device', ['class' => 'relay-c', 'screens' => [['parcel-driver', 932, 'Driver app: a switch for each truck']]])
+                </div>
+            </div>
+        </article>
+
+        <article class="launch launch-revstamp" data-launch="revstamp" style="--steps: 4">
+            <div class="launch-stage">
+                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-revstamp-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-revstamp') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
+                @foreach ([['review', 'The review queue: each document with its type, revision, waiting time and status'], ['progress', 'Submission progress: documents approved, returned and overdue, with a chart for each day']] as [$file, $alt])
+                <div class="slab" data-slab><img src="{{ $pic("revstamp-{$file}") }}" srcset="{{ $pic("revstamp-{$file}-760") }} 760w, {{ $pic("revstamp-{$file}") }} 1280w" sizes="(min-width: 1000px) 46vw, 92vw" width="1280" height="800" alt="{{ $alt }}" loading="lazy" decoding="async"></div>
+                @endforeach
+                <div class="launch-text">
+                    <h3>Revstamp</h3>
+                    <p class="line">Document control for construction projects</p>
+                    <ol class="beats">
+                        <li><strong>One register.</strong> Drawings, method statements, inspections: 20 document types, each with its number, revision and dates.</li>
+                        <li><strong>A clear answer.</strong> A, go ahead. B, go ahead with comments. C, revise. D, rejected. U, under review.</li>
+                        <li><strong>Then work moves.</strong> The team hears right away, and every earlier revision is kept.</li>
+                        <li><strong>See where it stands.</strong> Weekly submissions, approval rates and what is overdue, on one page.</li>
+                    </ol>
+                    <a class="more" href="https://revstamp.vercel.app/" target="_blank" rel="noopener">Open Revstamp<span class="sr"> (opens in a new tab)</span></a>
                 </div>
             </div>
         </article>

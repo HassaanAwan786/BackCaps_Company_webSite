@@ -2,6 +2,7 @@
 // driven, a truck is filled. Without motion they are simply laid out on the page.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { power } from './power.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,17 +17,46 @@ const beats = (launch) => {
         items.forEach((item, i) => { item.classList.toggle('on', i === now); item.classList.toggle('past', i < now); });
         if (screens.length > 1) screens.forEach((image, i) => image.classList.toggle('on', i === Math.min(now, screens.length - 1)));
         launch.dataset.beat = now;
+        launch.slides?.(now);
     };
 };
 
-const film = (launch, build, { scrub = 0.7 } = {}) => {
+// Scrolling says where a film should be; the film gets there at its own pace. However hard
+// someone flicks the wheel, a scene is never over before it could be seen.
+const moving = new Set();
+gsap.ticker.add((_, ms) => { for (const step of moving) step(Math.min(0.1, ms / 1000)); });
+
+const film = (launch, build) => {
     const tell = beats(launch);
-    const timeline = gsap.timeline({
-        defaults: { ease: 'none' },
-        scrollTrigger: { trigger: launch, start: 'top top', end: 'bottom bottom', scrub, onUpdate: (self) => { tell(self.progress); if (launch.scene) launch.scene.goal = self.progress; launch.at = self.progress; }, invalidateOnRefresh: true },
-    });
+    const steps = launch.querySelectorAll('.beats li').length || 3;
+    const most = 1 / (steps * 1.5); // the share of a film that may pass in a second
+    const timeline = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
     build(timeline);
-    tell(0);
+    let goal = 0;
+    let now = 0;
+    let seen = false;
+    const show = () => {
+        timeline.progress(now);
+        tell(now);
+        launch.at = now;
+        if (launch.scene) launch.scene.goal = now;
+    };
+    const step = (dt) => {
+        const left = goal - now;
+        if (Math.abs(left) < 0.0004) {
+            now = goal;
+            moving.delete(step);
+        } else now += Math.max(-most * dt, Math.min(most * dt, left * (1 - Math.exp(-dt * 5))));
+        show();
+    };
+    const jump = () => { now = goal; moving.delete(step); show(); };
+    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (!seen) jump(); }).observe(launch);
+    ScrollTrigger.create({
+        trigger: launch, start: 'top top', end: 'bottom bottom',
+        onUpdate(self) { goal = self.progress; if (seen) moving.add(step); else jump(); },
+        onRefresh(self) { timeline.invalidate(); goal = self.progress; jump(); },
+    });
+    show();
     return timeline;
 };
 
@@ -64,6 +94,16 @@ const films = {
     agentcaps(launch) {
         film(launch, (t) => t.to({}, { duration: 1 }));
     },
+    revstamp(launch, wide) {
+        const [review, progress] = launch.querySelectorAll('[data-slab]');
+        film(launch, (t) => {
+            const inn = (el, when) => t.fromTo(el, { yPercent: 60, rotateY: -30, autoAlpha: 0 }, { yPercent: 0, rotateY: -10, autoAlpha: 1, duration: 0.09, ease: 'power3.out' }, when);
+            inn(review, 0.36);
+            t.to(review, { yPercent: -40, rotateY: 12, autoAlpha: 0, duration: 0.06, ease: 'power2.in' }, 0.51);
+            inn(progress, 0.8);
+            t.to({}, { duration: 0.11 }, 0.89);
+        });
+    },
     karighar(launch) {
         const device = launch.querySelector('[data-device]');
         film(launch, (t) => {
@@ -86,19 +126,49 @@ const films = {
 
 // The three-dimensional part of a film. It is prepared while its project is still a screen or
 // two away, one project at a time, and only draws while it can be seen.
-const able = () => !navigator.connection?.saveData && 'WebGL2RenderingContext' in window && (navigator.deviceMemory ?? 8) >= 4;
-const scenes = { agentcaps: () => import('./show/agentcaps.js'), karighar: () => import('./show/karighar.js'), hezzni: () => import('./show/hezzni.js'), parcel: () => import('./show/parcel.js'), order: () => import('./show/order.js'), loaders: () => import('./show/loaders.js') };
+const able = () => power.level > 0;
+const scenes = { revstamp: () => import('./show/revstamp.js'), agentcaps: () => import('./show/agentcaps.js'), karighar: () => import('./show/karighar.js'), hezzni: () => import('./show/hezzni.js'), parcel: () => import('./show/parcel.js'), order: () => import('./show/order.js'), loaders: () => import('./show/loaders.js') };
 const rest = () => new Promise((done) => { if ('requestIdleCallback' in window) requestIdleCallback(done, { timeout: 500 }); else setTimeout(done, 60); });
 // The office at the top of the page goes first.
 const first = document.querySelector('[data-world]') && able() ? new Promise((done) => {
     document.documentElement.addEventListener('office', () => setTimeout(done, 400), { once: true });
-    setTimeout(done, 9000);
+    setTimeout(done, 20000);
 }) : Promise.resolve();
 let queue = first;
 
+// Where drawing would be too slow, each part of a film has its own picture.
+function pictures(launch, wide) {
+    if (launch.slides) return;
+    const still = launch.querySelector('.launch-still');
+    const first = still?.querySelector('img');
+    if (!first) return;
+    const count = launch.querySelectorAll('.beats li').length;
+    const made = [first];
+    const name = `scene-${launch.dataset.launch}`;
+    const base = first.getAttribute('src').replace(/scene-.*$/, '');
+    first.classList.add('launch-slide');
+    launch.slides = (now) => {
+        for (const i of [now, now + 1]) {
+            if (i >= count || made[i]) continue;
+            made[i] = Object.assign(new Image(), { alt: '', decoding: 'async', className: 'launch-slide', src: `${base}${name}-${i + 1}${wide ? '' : '-tall'}.webp` });
+            still.append(made[i]);
+        }
+        made.forEach((image, i) => image.classList.toggle('on', i === now));
+    };
+    launch.slides(Number(launch.dataset.beat ?? 0));
+}
+
 function animate(launch, wide) {
     const canvas = launch.querySelector('[data-scene]');
-    if (!canvas || !able()) return;
+    if (!canvas) return;
+    const settle = () => {
+        launch.scene?.run(false);
+        launch.scene = null;
+        launch.classList.remove('drawn');
+        pictures(launch, wide);
+    };
+    power.changed((level) => { if (!level) settle(); });
+    if (!able()) { settle(); return; }
     let visible = false;
     const gate = () => launch.scene?.run(visible && !document.hidden);
     new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; gate(); }).observe(launch);
@@ -107,15 +177,20 @@ function animate(launch, wide) {
         if (!entry.isIntersecting) return;
         watcher.disconnect();
         queue = queue.then(async () => {
+            if (!able()) return;
             const [{ stage }, part] = await Promise.all([import('./show/stage.js'), scenes[launch.dataset.launch]()]);
             await rest();
             const scene = await stage(canvas, { ...part, wide });
+            if (!able()) return;
             launch.scene = scene;
             scene.goal = scene.progress = launch.at ?? 0;
             scene.draw(scene.progress, 0);
             launch.classList.add('drawn');
             gate();
-        }).catch((error) => console.info('This film stays a picture:', error.message));
+        }).catch((error) => {
+            console.info('This film stays a picture:', error.message);
+            settle();
+        });
     }, { rootMargin: '160% 0px' }).observe(launch);
 }
 

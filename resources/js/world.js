@@ -1,9 +1,10 @@
 // The office behind the page. It loads after everything else, follows the scroll, and only
 // draws while a part of the page actually lets you see it.
-import { between, VIEWS } from './hq/views.js';
+import { between, TALL, VIEWS } from './hq/views.js';
+import { power } from './power.js';
 
-const canRun = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData
-    && 'WebGL2RenderingContext' in window && (navigator.deviceMemory ?? 8) >= 4;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canRun = () => !calm && power.level > 0;
 
 export function world(root, { simulate, single, onlook } = {}) {
     const windows = [...document.querySelectorAll('[data-view]')];
@@ -32,7 +33,7 @@ export function world(root, { simulate, single, onlook } = {}) {
         if (!upright.matches) return v;
         const back = v.p.map((x, i) => x + (x - v.t[i]) * (name.startsWith('at-') ? 0.16 : 0));
         // In a tall frame the logo and the walkway carry the picture, not the ceiling.
-        const tall = { hero: { p: [-9.2, 1.5, 0.1], t: [6, -3.1, -0.5], fov: 36 }, reception: { p: [3.6, 1.5, -0.55], t: [11.9, 0.55, -0.55] }, agents: { t: [1.6, 0.35, -0.3] }, desks: { p: [-1.9, 1.5, -0.1], t: [1.0, 0.5, 2.5] }, back: { p: [-4.4, 1.5, -1.0], t: [4.6, 0.62, 1.5], fov: 44 } }[name];
+        const tall = TALL[name];
         if (tall) return { ...v, ...tall };
         return { ...v, p: [Math.max(-11.6, Math.min(11.2, back[0])), back[1], Math.max(-5.7, Math.min(5.6, back[2]))], t: [v.t[0], v.t[1] - (name.startsWith('at-') ? 0.55 : 0), v.t[2]] };
     };
@@ -46,7 +47,7 @@ export function world(root, { simulate, single, onlook } = {}) {
     }
     let gentle = 0;
     function direct({ instant = false } = {}) {
-        if (!hq || simulate?.playing) return;
+        if ((!hq && !slides) || (hq && simulate?.playing)) return;
         const y = scrollY + tall * 0.5;
         let i = ends.findIndex((e) => y < e.bottom);
         if (i < 0) i = ends.length - 1;
@@ -56,8 +57,52 @@ export function world(root, { simulate, single, onlook } = {}) {
         const from = here.top + (here.bottom - here.top) * 0.42;
         const to = next ? Math.max(here.bottom, Math.min(next.top + innerHeight * 0.45, here.bottom + innerHeight)) : from + 1;
         const t = next ? (y - from) / (to - from) : 0;
+        if (slides) {
+            slides.show(t < 0.5 ? here.name : next.name);
+            return;
+        }
         hq.look(between(view(here.name), view(next?.name ?? here.name), t), { ease: performance.now() < gentle ? 3 : upright.matches ? 11 : 7, instant });
     }
+
+    // Where drawing would be too slow, every stop has its picture, and scrolling changes them.
+    let slides = null;
+    function pictures() {
+        if (slides || single || calm) return;
+        const made = new Map();
+        let on = null;
+        const file = (name) => `${assets}hq/${name === 'hero' ? 'hero' : `view-${name}`}-${evening() ? 'evening' : 'day'}${upright.matches ? '-tall' : ''}.webp?v=6`;
+        const get = (name) => {
+            let image = made.get(name);
+            if (!image) {
+                image = Object.assign(new Image(), { alt: '', decoding: 'async', className: 'world-slide' });
+                made.set(name, image);
+                root.append(image);
+            }
+            const src = file(name);
+            if (image.getAttribute('src') !== src) image.src = src;
+            return image;
+        };
+        slides = {
+            show(name) {
+                if (on === name) return;
+                on = name;
+                const image = get(name);
+                const place = windows.findIndex((w) => w.dataset.view === name);
+                image.decode().catch(() => {}).then(() => {
+                    if (on !== name) return;
+                    for (const other of made.values()) other.classList.toggle('on', other === image);
+                    onlook?.();
+                    setTimeout(() => onlook?.(), 500);
+                    // The next one is fetched while this one is looked at.
+                    if (windows[place + 1]) get(windows[place + 1].dataset.view);
+                });
+            },
+            relight() { for (const name of made.keys()) get(name); },
+        };
+        measure();
+        direct();
+    }
+    power.changed((level) => { if (!level) pictures(); });
 
     let busy = false;
     async function open() {
@@ -68,7 +113,8 @@ export function world(root, { simulate, single, onlook } = {}) {
         try {
             const { createHeadquarters } = await engine;
             const scene = await createHeadquarters(canvas, {
-                assets, small: Math.min(innerWidth, innerHeight) < 700, evening: evening(),
+                assets, small: Math.min(innerWidth, innerHeight) < 700, evening: evening(), plain: power.level < 2,
+                onSlow(level) { power.lower(level, 'the office took too long to draw'); },
                 onLost() { hq = null; simulate?.leave(); root.classList.remove('live'); canvas.remove(); },
             });
             hq = scene;
@@ -91,6 +137,7 @@ export function world(root, { simulate, single, onlook } = {}) {
         } catch (error) {
             canvas.remove();
             console.info('The office stays a picture:', error.message);
+            pictures();
             doc.dispatchEvent(new Event('office'));
         }
         busy = false;
@@ -125,7 +172,7 @@ export function world(root, { simulate, single, onlook } = {}) {
     addEventListener('pointermove', (e) => {
         if (e.pointerType === 'mouse') hq?.point((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
     }, { passive: true });
-    new MutationObserver(() => hq?.setEvening(evening())).observe(doc, { attributeFilter: ['data-time'] });
+    new MutationObserver(() => { hq?.setEvening(evening()); slides?.relight(); }).observe(doc, { attributeFilter: ['data-time'] });
 
     let engine = null;
     if (canRun()) {
@@ -137,6 +184,6 @@ export function world(root, { simulate, single, onlook } = {}) {
         const start = () => idle(open, { timeout: 1500 });
         if (document.readyState === 'complete') start();
         else addEventListener('load', start, { once: true });
-    }
+    } else pictures();
     return { view, direct, get grid() { return root.classList.contains('live') && hq ? hq.seen : null; } };
 }

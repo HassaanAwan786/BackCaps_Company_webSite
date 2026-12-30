@@ -18,6 +18,15 @@ export const VIEWS = {
     director: { p: [-5.3, 1.5, -2.9], t: [-8.3, 1.15, -5.2], fov: 48, focus: 3.4, blur: 0.2 },
 };
 
+// The same stops in a tall frame.
+export const TALL = {
+    hero: { p: [-9.2, 1.5, 0.1], t: [6, -3.1, -0.5], fov: 36 },
+    reception: { p: [3.6, 1.5, -0.55], t: [11.9, 0.55, -0.55] },
+    agents: { t: [1.6, 0.35, -0.3] },
+    desks: { p: [-1.9, 1.5, -0.1], t: [1.0, 0.5, 2.5] },
+    back: { p: [-4.4, 1.5, -1.0], t: [4.6, 0.62, 1.5], fov: 44 },
+};
+
 const smooth = (t) => t * t * (3 - 2 * t);
 export function between(a, b, t) {
     const k = smooth(Math.min(1, Math.max(0, t)));

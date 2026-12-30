@@ -63,6 +63,7 @@ export function createLens(renderer, { samples, small: phone = false }) {
 
     let blurry = true;
     return {
+        plain: false,
         scene, develop, view,
         resize(w, h) {
             size.value.set(w, h);
@@ -79,6 +80,14 @@ export function createLens(renderer, { samples, small: phone = false }) {
             view.far.value = camera.far;
             view.focus.value = focus;
             view.blur.value = blur;
+            develop.uniforms.time.value = time;
+            develop.uniforms.exposure.value = exposure;
+            if (this.plain) {
+                Object.assign(develop.uniforms.blurOn, { value: 0 });
+                develop.uniforms.bloom.value = develop.uniforms.grain.value = 0;
+                pass(develop, null);
+                return;
+            }
             blurry = blur > 0.01;
             pass(shrink, half);
             if (blurry) pass(bokeh, soft);

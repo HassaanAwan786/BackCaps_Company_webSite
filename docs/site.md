@@ -49,7 +49,11 @@ Section links that already existed still work: `#work`, `#services`, `#own`, `#t
 
 `world.js` ties it to scrolling, `simulator.js` holds the AI tasks and their words, `launches.js` the product films, `adapt.js` the light or dark ink of the bar, the logo and the words over the office, `explorer.js` the services drawing.
 
-**Project films.** `resources/js/show/` holds one scene per project (`loaders`, `hezzni`, `order`, `karighar`, `parcel`, `agentcaps`), built from code in `kit.js` and `town.js`, so there are no model files to download. `stage.js` is the one renderer they share; it prepares a scene when its project is about a screen and a half away and stops when it is off screen. The AgentCAPS scene is an illustration: never add the app's interface to it. After changing a scene, renew its still pictures:
+**Slow computers.** `power.js` measures how fast a computer can draw and picks a level: 2 draws everything, 1 draws plainly, 0 shows a picture for every stop and every part of a film (`view-*.webp`, `scene-*-2.webp` and so on). The office and the films measure their own first frames too, before anyone sees them, and step down later if frames stay slow. The result is remembered for five days. Add `?power=0`, `1` or `2` to an address to see a level.
+
+**Pace.** `--steps` and `--pace` on a project decide how much scrolling its film takes. `film()` in `launches.js` also limits how fast a film can run.
+
+**Project films.** `resources/js/show/` holds one scene per project (`loaders`, `hezzni`, `order`, `karighar`, `parcel`, `revstamp`, `agentcaps`), built from code in `kit.js` and `town.js`, so there are no model files to download. `stage.js` is the one renderer they share; it prepares a scene when its project is about a screen and a half away and stops when it is off screen. The AgentCAPS scene is an illustration: never add the app's interface to it. After changing a scene, renew its still pictures:
 
 ```bash
 node scripts/hq/render-scenes.mjs loaders

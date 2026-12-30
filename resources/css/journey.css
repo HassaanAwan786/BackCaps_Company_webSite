@@ -5,6 +5,8 @@
 .world canvas, .world-still, .world-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .world canvas { opacity: 0; transition: opacity .9s; }
 .world.live canvas { opacity: 1; }
+.world-slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s; }
+.world-slide.on { opacity: 1; }
 .world-still[data-still=day] { display: none; }
 [data-time=day] .world-still[data-still=day] { display: block; }
 [data-time=day] .world-still[data-still=evening] { display: none; }
@@ -57,6 +59,7 @@ main > section:not(.clear) { position: relative; background: var(--paper); }
 .launch-parcel { --ground: 247 233 230; }
 .launch-order { --ground: 255 207 107; }
 .launch-karighar { --ground: 12 90 42; color: #fff; }
+.launch-revstamp { --ground: 35 42 50; color: #fff; }
 .launch-agentcaps { --ground: 205 215 251; }
 .launch-loaders { --ground: 11 79 201; color: #fff; }
 .launch { background: rgb(var(--ground)); }
@@ -82,7 +85,7 @@ main > section:not(.clear) { position: relative; background: var(--paper); }
 .loaders-logo { width: min(78vw, 34rem); }
 
 /* With motion: each launch is a tall strip with a fixed stage */
-.films .launch { height: calc(100svh * (1 + var(--steps) * .48)); }
+.films .launch { height: calc(100svh * (1 + var(--steps) * var(--pace, .95))); }
 .films .launch-stage { position: sticky; top: 0; height: 100svh; min-height: 34rem; padding-block: 0; }
 .films .device { position: absolute; left: 50%; top: 50%; margin: -19.2rem 0 0 -9.25rem; transform-style: preserve-3d; perspective: none; will-change: transform; }
 .films .launch-stage { perspective: 1500px; }
@@ -107,6 +110,7 @@ main > section:not(.clear) { position: relative; background: var(--paper); }
 .films .launch-scene { opacity: 0; transition: opacity .6s; }
 .films .drawn .launch-scene { opacity: 1; }
 .films .launch:has(.launch-scene) .launch-stage::before { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 0; width: 48vw; background: linear-gradient(90deg, rgb(var(--ground) / .97) 56%, rgb(var(--ground) / .8) 70%, rgb(var(--ground) / 0)); pointer-events: none; }
+.films .launch-revstamp .slab { position: absolute; z-index: 2; right: -3vw; top: 57%; width: 46vw; margin-top: -10vw; }
 .films .relay { display: contents; }
 .films .relay .device { width: min(62vw, 18.5rem); }
 .films .launch-hezzni .slab, .films .launch-loaders .slab { right: -3vw; width: 47vw; top: 58%; margin-top: -11vw; }
@@ -118,7 +122,7 @@ main > section:not(.clear) { position: relative; background: var(--paper); }
 .films .launch-loaders .launch-text { top: 52%; }
 
 @media (max-width: 899px) {
-    .films .launch { height: calc(100svh * (1 + var(--steps) * .42)); }
+    .films .launch { height: calc(100svh * (1 + var(--steps) * var(--pace, .95) * .85)); }
     .films .launch-text { top: auto; bottom: 1.25rem; right: var(--gutter); width: auto; translate: 0; }
     .films .launch h3 { position: absolute; top: calc(-100svh + 100% + 1.25rem + 4.75rem); }
     .films .launch-text .line { display: none; }
@@ -134,6 +138,7 @@ main > section:not(.clear) { position: relative; background: var(--paper); }
     .films .launch:has(.launch-scene) .launch-text::before { display: none; }
     .films .launch:has(.launch-scene) .launch-stage::after { content: ''; position: absolute; z-index: 1; inset: 0 0 auto; height: 24svh; background: linear-gradient(rgb(var(--ground) / .97) 55%, rgb(var(--ground) / 0)); }
     .films .launch-hezzni .device, .films .launch-loaders .device, .films .launch-order .device, .films .launch-karighar .device, .films .relay .device { --w: min(37vw, 21svh); top: auto; bottom: 25svh; left: auto !important; right: 1rem; width: var(--w); margin: 0; }
+    .films .launch-revstamp .slab { top: 46%; right: -26vw; width: 104vw; margin-top: -26vw; }
     .films .relay-b { top: auto; bottom: 26svh; right: -8vw; width: 78vw; margin: 0; }
     .films .launch-loaders .launch-text { top: auto; }
     .films .launch-hezzni .slab, .films .launch-loaders .slab { top: 46%; right: -26vw; width: 104vw; margin-top: -30vw; }
@@ -287,3 +292,13 @@ main > section:not(.clear) { position: relative; background: var(--paper); }
 
 /* Blurring what moves behind a panel costs a phone more than it shows. */
 @media (max-width: 899px) { .sim-panel, .bar { backdrop-filter: none !important; } .sim-panel { background: rgb(var(--scrim) / .95); } .bar.tuned { background: rgb(var(--ground) / .96); } }
+
+/* Computers that paint with their processor: nothing that has to be blurred or blended twice */
+.lean .bar, .lean .sim-panel { backdrop-filter: none !important; }
+.lean .sim-panel { background: rgb(var(--scrim) / .95); }
+.lean .bar.tuned { background: rgb(var(--ground) / .96); }
+.lean .bar.glass [data-tone]::before { filter: none; border-radius: 8px; }
+.lean .device-body { box-shadow: 0 0 0 1.5px #050709; }
+.lean .slab { box-shadow: none; }
+.films .launch-still .launch-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .5s; }
+.films .launch-still .launch-slide.on { opacity: 1; }

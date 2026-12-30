@@ -25,7 +25,7 @@ export function adapt({ grid = () => null, frozen = () => false } = {}) {
 
     // Before the office is live, look at the picture that stands in for it.
     function photograph() {
-        const image = [...document.querySelectorAll('.world-still img')].find((el) => el.offsetParent !== null || getComputedStyle(el.parentElement).display !== 'none');
+        const image = document.querySelector('.world-slide.on') ?? [...document.querySelectorAll('.world-still img')].find((el) => el.offsetParent !== null || getComputedStyle(el.parentElement).display !== 'none');
         if (!image?.complete || !image.naturalWidth) return null;
         if (still?.src === image.currentSrc && still.w === innerWidth) return still.data;
         const k = Math.max(innerWidth / image.naturalWidth, innerHeight / image.naturalHeight);

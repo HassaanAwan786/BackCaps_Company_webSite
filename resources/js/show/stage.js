@@ -1,6 +1,7 @@
 // One small renderer shared by the project films. It draws a scene, copies it onto that
 // project's own canvas, and does nothing at all while no film is on screen.
 import { Color, DirectionalLight, Fog, HemisphereLight, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer } from 'three';
+import { power } from '../power.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -47,6 +48,7 @@ async function renderer() {
 const running = new Set();
 let clock = 0;
 let odd = false;
+let heavy = 0;
 function loop(now) {
     if (!running.size) { clock = 0; return; }
     requestAnimationFrame(loop);
@@ -55,8 +57,17 @@ function loop(now) {
     // Full speed while scrolling, half speed while someone reads.
     const busy = [...running].some((s) => Math.abs(s.goal - s.progress) > 0.0004);
     if (!busy && odd) return;
+    const gap = clock ? now - clock : 0;
     clock = now;
     for (const s of running) s.frame(dt);
+    // Long frames that keep coming: draw plainly first, then leave it to the pictures.
+    if (busy && gap < 3000 && !document.hidden) {
+        heavy = gap > 66 ? heavy + Math.min(gap, 600) : Math.max(0, heavy - 90);
+        if (heavy > 1500) {
+            heavy = 0;
+            power.lower(power.level - 1, 'a project film took too long to draw');
+        }
+    }
 }
 
 /** @param {HTMLCanvasElement} canvas  @param build (ctx) => update(progress, seconds, dt) */
@@ -70,7 +81,8 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
     const camera = new PerspectiveCamera(30, 1, 0.3, 160);
     const sky = new HemisphereLight(light.sky ?? 0xffffff, light.floor ?? colour, light.fill ?? 1.1);
     const sun = new DirectionalLight(light.sun ?? 0xfff1dc, light.power ?? 2.6);
-    sun.castShadow = true;
+    let plain = power.level < 2;
+    sun.castShadow = !plain;
     sun.shadow.mapSize.set(wide ? 2048 : 1024, wide ? 2048 : 1024);
     sun.shadow.radius = 3;
     sun.shadow.bias = -0.0004;
@@ -87,7 +99,7 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
     let time = 0;
     let [w, h] = [0, 0];
     const size = () => {
-        const ratio = Math.min(devicePixelRatio, wide ? 1.6 : 1.75) * (wide ? Math.min(1, 1500 / innerWidth + 0.15) : 1);
+        const ratio = Math.min(devicePixelRatio, plain ? 0.85 : wide ? 1.6 : 1.75) * (wide ? Math.min(1, 1500 / innerWidth + 0.15) : 1);
         w = Math.round(canvas.clientWidth * ratio);
         h = Math.round(canvas.clientHeight * ratio);
         if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
@@ -121,7 +133,7 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
         },
         frame(dt) {
             time += dt;
-            film.progress += (film.goal - film.progress) * (1 - Math.exp(-dt * 9));
+            film.progress += (film.goal - film.progress) * (1 - Math.exp(-dt * 22));
             film.draw(film.progress, time, dt);
         },
         run(on) {
@@ -138,5 +150,35 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
     await pause();
     film.draw(0, 0);
     if (shared.lost) throw new Error('no picture');
+    const simplify = () => {
+        if (plain) return;
+        plain = true;
+        sun.castShadow = false;
+        size();
+    };
+    power.changed(simplify);
+    // How long does one frame really take? Reading a pixel back waits for it.
+    const drop = new Uint8Array(4);
+    const cost = () => {
+        const start = performance.now();
+        film.draw(0.5, 1, 0.016);
+        const raw = gl.getContext();
+        raw.readPixels(0, 0, 1, 1, raw.RGBA, raw.UNSIGNED_BYTE, drop);
+        return performance.now() - start;
+    };
+    cost();
+    await pause();
+    let ms = Math.min(cost(), cost());
+    if (ms > 40 && !plain) {
+        power.lower(1, `${Math.round(ms)} ms for one frame of a film`);
+        await pause();
+        cost();
+        ms = Math.min(cost(), cost());
+    }
+    if (ms > 70) {
+        power.lower(0, `${Math.round(ms)} ms for one plain frame of a film`);
+        throw new Error('too slow');
+    }
+    film.draw(0, 0);
     return film;
 }

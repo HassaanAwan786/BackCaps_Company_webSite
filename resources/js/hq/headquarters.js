@@ -17,7 +17,7 @@ const SUN = new Vector3(0.42, 0.52, 0.86).normalize();
 const ROUND = ['director', 'intake', 'reception', 'scheduling', 'servers'];
 const breathe = () => new Promise((done) => setTimeout(done));
 
-export async function createHeadquarters(canvas, { assets = '/assets/', small = false, evening = 1, onLost, still = false } = {}) {
+export async function createHeadquarters(canvas, { assets = '/assets/', small = false, evening = 1, onLost, onSlow, still = false, plain = false } = {}) {
     const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: still });
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
@@ -226,7 +226,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
             renderer.setRenderTarget(cube, side);
             renderer.clear();
             renderer.render(scene, probe.children[side]);
-            shared.uMirror.value = 1;
+            shared.uMirror.value = plain ? 0 : 1;
             shared.uSqueeze.value = 1;
             hidden.forEach((o) => { o.visible = true; });
             side += 1;
@@ -244,7 +244,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         shared.uMirror.value = 0;
         shared.uSqueeze.value = 0;
         probe.update(renderer, scene);
-        shared.uMirror.value = 1;
+        shared.uMirror.value = plain ? 0 : 1;
         shared.uSqueeze.value = 1;
         hidden.forEach((o) => { o.visible = true; });
         const next = pmrem.fromCubemap(cube.texture);
@@ -257,7 +257,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     let scale = 1;
     function resize(w = canvas.clientWidth, h = canvas.clientHeight, ratio) {
         if (!w || !h) return;
-        const dpr = ratio ?? Math.min(devicePixelRatio, 2, Math.sqrt((small ? 1.35e6 : 4.2e6) / (w * h))) * scale;
+        const dpr = ratio ?? Math.min(devicePixelRatio, plain ? 1 : 2, Math.sqrt((plain ? 1.1e6 : small ? 1.35e6 : 4.2e6) / (w * h))) * scale;
         const [W, HH] = [Math.max(2, Math.round(w * dpr)), Math.max(2, Math.round(h * dpr))];
         if (W === size.x && HH === size.y) return;
         size.set(W, HH);
@@ -364,16 +364,41 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         renderer.info.reset();
         reflectSide();
         const lit = sun.intensity > 0.01;
-        if (!mirrorDue || (lit && (!shadowed || (!small && courier.driving && !(mirrorDue % 2))))) {
+        if (!mirrorDue || (lit && (!shadowed || (!small && !plain && courier.driving && !(mirrorDue % 2))))) {
             renderer.shadowMap.needsUpdate = true;
             shadowed = true;
         }
         if (!lit) shadowed = false;
-        if (!(mirrorDue++ % (small ? 2 : 1))) drawMirror();
+        if (!(mirrorDue++ % (small ? 2 : 1)) && !plain) drawMirror();
         renderer.setRenderTarget(lens.scene);
         renderer.clear();
         renderer.render(scene, camera);
         lens.draw(camera, { time, focus: now.focus, blur: now.blur, exposure: exposure * (1.02 + mood * 0.12) });
+    }
+
+    // The plain picture: no reflections, no dust in the air, no lens. Everything else stays.
+    function simplify() {
+        plain = true;
+        shared.uMirror.value = 0;
+        [dust, steam, shafts].forEach((o) => { o.visible = false; });
+        courier.group.traverse((o) => { o.castShadow = false; });
+        lens.plain = true;
+        shadowed = false;
+        scale = 1;
+        size.set(0, 0);
+        resize();
+    }
+    // The real cost of a frame: reading one pixel back waits until the picture is finished.
+    const drop = new Uint8Array(4);
+    function cost(frames) {
+        const gl = renderer.getContext();
+        const from = performance.now();
+        for (let i = 0; i < frames; i++) {
+            step(0.016);
+            draw();
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, drop);
+        }
+        return (performance.now() - from) / frames;
     }
 
     // Slower computers get fewer pixels before they get fewer frames. A phone that saves power
@@ -388,6 +413,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     let skip = false;
     let capped = 0;
     let before = 0;
+    let heavy = 0;
     let active = performance.now();
     const stats = { frames: 0, ms: 0 };
     const seen = new Uint8Array(32 * 18 * 4);
@@ -397,6 +423,8 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         const calm = at - active > (small ? 700 : 3500) && (small || !courier.driving) && Math.abs(mood - moodTo) < 0.002;
         // At rest, half the frames are enough for rain and dust.
         if (calm && (skip = !skip)) return;
+        // The plain picture is content with thirty a second.
+        if (plain && at - last < 28) return;
         const gap = at - last;
         last = at;
         step(dt);
@@ -406,13 +434,29 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         shown += 1;
         stats.frames = shown;
         stats.ms += (gap - stats.ms) * 0.06;
-        if (shown > 40 && !calm && !still && gap < 200) {
+        // Very long frames, whatever their cause: step down for good instead of struggling on.
+        if (!still && !calm && gap < 3000 && !document.hidden) {
+            heavy = gap > 62 ? heavy + Math.min(gap, 600) : Math.max(0, heavy - 90);
+            if (heavy > 1500) {
+                heavy = 0;
+                if (!plain) {
+                    simplify();
+                    onSlow?.(1);
+                } else {
+                    dispose();
+                    onSlow?.(0);
+                    onLost?.();
+                    return;
+                }
+            }
+        }
+        if (shown > 40 && !calm && !still && !plain && gap < 200) {
             const limit = Math.max(24, capped * 1.4);
             slow = gap > limit ? slow + 1 : Math.max(0, slow - 1);
             quick = gap < Math.max(17.5, capped * 1.1) ? quick + 1 : 0;
             if (slow > 45) {
                 slow = 0;
-                if (before && stats.ms > before * 0.88) {
+                if (before && stats.ms > before * 0.88 && stats.ms < 42) {
                     capped = stats.ms;
                     scale = 1;
                     before = 0;
@@ -477,14 +521,31 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         // Then the real one, a side at a time.
         side = 0;
         while (side >= 0) { reflectSide(); await breathe(); }
-        draw();
+        if (plain) simplify();
+        // Try it out behind the curtain. Nobody should have to watch a computer struggle.
+        let ms = cost(1);
         await breathe();
+        if (ms < 500) ms = Math.min(cost(2), cost(1));
+        if (ms > 36 && !plain) {
+            simplify();
+            onSlow?.(1);
+            await breathe();
+            cost(1);
+            ms = ms > 900 ? cost(1) : Math.min(cost(1), cost(1));
+        }
+        await breathe();
+        if (ms > 62) {
+            dispose();
+            onSlow?.(0);
+            throw new Error(`${Math.round(ms)} ms a frame is too slow`);
+        }
     }
 
     const api = {
         onframe: null,
         /** What the picture looks like, 32 by 18, from the top left. */
         seen,
+        get plain() { return plain; },
         camera, courier, screens, board, spots: plan.spots, stats, look, run, resize, dispose, renderer,
         point(x, y) { pointer.set(x, y); active = performance.now(); },
         wake() { active = performance.now(); },
