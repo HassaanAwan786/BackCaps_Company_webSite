@@ -104,7 +104,8 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
         h = Math.round(canvas.clientHeight * ratio);
         if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
     };
-    new ResizeObserver(size).observe(canvas);
+    const watcher = new ResizeObserver(size);
+    watcher.observe(canvas);
     size();
 
     const film = {
@@ -141,6 +142,12 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
             if (!on) { running.delete(film); return; }
             running.add(film);
             if (running.size === 1) requestAnimationFrame(loop);
+        },
+        dispose() {
+            film.run(false);
+            watcher.disconnect();
+            sun.shadow.dispose();
+            scene.traverse((o) => { o.geometry?.dispose(); if (o.isInstancedMesh) o.dispose(); });
         },
         get info() { return { ...gl.info.render, w, h }; },
     };

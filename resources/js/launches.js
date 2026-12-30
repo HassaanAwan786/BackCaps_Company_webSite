@@ -50,14 +50,27 @@ const film = (launch, build) => {
         show();
     };
     const jump = () => { now = goal; moving.delete(step); show(); };
-    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (!seen) jump(); }).observe(launch);
+    const watcher = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (!seen) jump(); });
+    watcher.observe(launch);
+    launch.undo = () => { watcher.disconnect(); moving.delete(step); };
     ScrollTrigger.create({
         trigger: launch, start: 'top top', end: 'bottom bottom',
         onUpdate(self) { goal = self.progress; if (seen) moving.add(step); else jump(); },
-        onRefresh(self) { timeline.invalidate(); goal = self.progress; jump(); },
+        onRefresh(self) {
+            // Measure again from the start: a timeline keeps its old numbers otherwise.
+            timeline.progress(0, true).invalidate();
+            goal = self.progress;
+            jump();
+        },
     });
     show();
     return timeline;
+};
+
+/** How far a logo has to move so that, once it has shrunk, it rests just above a text. */
+const above = (logo, text, scale) => {
+    const top = text.offsetTop - text.offsetHeight / 2;
+    return top - 22 - (logo.offsetHeight * scale) / 2 - (logo.offsetTop + logo.offsetHeight / 2);
 };
 
 const films = {
@@ -114,8 +127,9 @@ const films = {
     loaders(launch, wide) {
         const $ = (s) => launch.querySelector(s);
         film(launch, (t) => {
-            t.fromTo($('[data-logo]'), { y: 0, scale: 1 }, { y: () => (wide ? -innerHeight * 0.29 : 0), scale: wide ? 0.46 : 0.62, duration: 0.12, ease: 'power2.inOut' }, 0.02)
-                .fromTo($('.launch-text'), { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.07 }, 0.11)
+            t.fromTo($('[data-logo]'), { y: 0, scale: 1 }, { y: () => (wide ? above($('[data-logo]'), $('.launch-text'), 0.46) : 0), scale: wide ? 0.46 : 0.62, duration: 0.12, ease: 'power2.inOut' }, 0.02)
+                // Only a fade: moving it would take over the centring its style sheet does.
+                .fromTo($('.launch-text'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.07 }, 0.11)
                 .fromTo($('[data-device]'), { yPercent: 120, rotateY: -34 }, { yPercent: 0, rotateY: -13, duration: 0.2, ease: 'power3.out' }, 0.12)
                 .to($('[data-device]'), { rotateY: 4, duration: 0.32 }, 0.32)
                 .to($('[data-device]'), { yPercent: 30, rotateY: 20, autoAlpha: 0, duration: 0.11, ease: 'power2.in' }, 0.65)
@@ -158,30 +172,34 @@ function pictures(launch, wide) {
     launch.slides(Number(launch.dataset.beat ?? 0));
 }
 
-function animate(launch, wide) {
+// Phones and laptops frame the scenes differently, and a window can turn from one into the other.
+const roomy = matchMedia('(min-width: 900px)');
+
+function animate(launch) {
     const canvas = launch.querySelector('[data-scene]');
     if (!canvas) return;
-    const settle = () => {
-        launch.scene?.run(false);
+    let visible = false;
+    let wanted = false;
+    let turn = 0;
+    const gate = () => launch.scene?.run(visible && !document.hidden);
+    const clear = () => {
+        turn += 1;
+        launch.scene?.dispose();
         launch.scene = null;
         launch.classList.remove('drawn');
-        pictures(launch, wide);
     };
-    power.changed((level) => { if (!level) settle(); });
-    if (!able()) { settle(); return; }
-    let visible = false;
-    const gate = () => launch.scene?.run(visible && !document.hidden);
-    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; gate(); }).observe(launch);
-    document.addEventListener('visibilitychange', gate);
-    new IntersectionObserver(([entry], watcher) => {
-        if (!entry.isIntersecting) return;
-        watcher.disconnect();
+    const settle = () => {
+        clear();
+        pictures(launch, roomy.matches);
+    };
+    const make = () => {
+        const mine = (turn += 1);
         queue = queue.then(async () => {
-            if (!able()) return;
+            if (!able() || mine !== turn) return;
             const [{ stage }, part] = await Promise.all([import('./show/stage.js'), scenes[launch.dataset.launch]()]);
             await rest();
-            const scene = await stage(canvas, { ...part, wide });
-            if (!able()) return;
+            const scene = await stage(canvas, { ...part, wide: roomy.matches });
+            if (!able() || mine !== turn) { scene.dispose(); return; }
             launch.scene = scene;
             scene.goal = scene.progress = launch.at ?? 0;
             scene.draw(scene.progress, 0);
@@ -191,11 +209,29 @@ function animate(launch, wide) {
             console.info('This film stays a picture:', error.message);
             settle();
         });
+    };
+    power.changed((level) => { if (!level) settle(); });
+    roomy.addEventListener('change', () => {
+        if (launch.slides) {
+            launch.querySelectorAll('.launch-still img + img').forEach((image) => image.remove());
+            launch.slides = null;
+        }
+        if (!able()) { settle(); return; }
+        clear();
+        if (wanted) make();
+    });
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; gate(); }).observe(launch);
+    document.addEventListener('visibilitychange', gate);
+    if (!able()) { settle(); return; }
+    new IntersectionObserver(([entry], watcher) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        wanted = true;
+        make();
     }, { rootMargin: '160% 0px' }).observe(launch);
 }
 
 export function launches() {
-    const wide = matchMedia('(min-width: 900px)').matches;
     document.querySelectorAll('[data-launch]').forEach((launch) => {
         // Decode the pictures before they are needed, so nothing blinks half way through.
         new IntersectionObserver(([entry], watcher) => {
@@ -203,8 +239,17 @@ export function launches() {
             watcher.disconnect();
             launch.querySelectorAll('img').forEach((image) => { image.loading = 'eager'; image.decode?.().catch(() => {}); });
         }, { rootMargin: '900px' }).observe(launch);
-        films[launch.dataset.launch]?.(launch, wide);
-        animate(launch, wide);
+        // Everything a film sets belongs to one context, so it can be taken back and set again.
+        let context = null;
+        const play = () => { context = gsap.context(() => films[launch.dataset.launch]?.(launch, roomy.matches), launch); };
+        play();
+        roomy.addEventListener('change', () => {
+            launch.undo?.();
+            context.revert();
+            play();
+            ScrollTrigger.refresh();
+        });
+        animate(launch);
     });
     addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 }
