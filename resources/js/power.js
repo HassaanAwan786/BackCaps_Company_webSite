@@ -8,15 +8,18 @@
 // and crawls on the next, usually because its graphics chip is switched off and the processor
 // has to paint everything. Add ?power=0, 1 or 2 to an address to see a level.
 const KEY = 'power';
-const KEEP = 5 * 24 * 3600e3;
+// A good computer can be busy for a moment, so one slow result only counts for an hour.
+const HOUR = 3600e3;
+const DAYS = 5 * 24 * HOUR;
 const heard = new Set();
 const asked = new URLSearchParams(location.search).get('power');
 
+function memory() {
+    try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; }
+}
 function remembered() {
-    try {
-        const { level, at } = JSON.parse(localStorage.getItem(KEY)) ?? {};
-        return Date.now() - at < KEEP ? level : null;
-    } catch { return null; }
+    const { level = null, at = 0, times = 1 } = memory();
+    return Date.now() - at < (times > 1 ? DAYS : HOUR) ? level : null;
 }
 
 // A small picture that is a lot of arithmetic. A graphics chip needs a millisecond or two for
@@ -67,6 +70,8 @@ const mark = (level) => {
     document.documentElement.classList.toggle('still', level < 1);
 };
 
+const before = memory();
+
 export const power = {
     level: look(),
     /** Step down, tell everyone who draws, and remember it for the next pages. */
@@ -75,7 +80,7 @@ export const power = {
         this.level = level;
         mark(level);
         console.info(`Drawing less, level ${level}: ${why}`);
-        try { if (asked === null) localStorage.setItem(KEY, JSON.stringify({ level, at: Date.now() })); } catch { /* private window */ }
+        try { if (asked === null) localStorage.setItem(KEY, JSON.stringify({ level, at: Date.now(), times: (Date.now() - (before.at ?? 0) < DAYS ? before.times ?? 1 : 0) + 1 })); } catch { /* private window */ }
         for (const f of heard) f(level);
     },
     changed(f) { heard.add(f); },
