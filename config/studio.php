@@ -16,7 +16,6 @@ return [
         ['Yorkshire Chai', 'Online shop for a tea brand', 'Web', 'http://yorkshirechaii.co.uk/', 'panel-yorkshire-chai-640'],
         ['GXG Trade', 'Trading platform website with live market data and its own CRM', 'Web', 'https://gxgtrade.com', 'card-gxg-trade'],
         ['LifeKarts', 'Medicine ordering and doctor appointments', 'App design', null, 'card-lifekarts'],
-        ['KariGhar', 'Home services, booked by date and time', 'App design', null, 'own-karighar-560'],
         ['Krixsen Cowork', 'Website and room booking for a coworking space', 'Web', null, 'card-krixsen'],
         ['Document Organiser', 'File storage and sync across devices', 'API, mobile', null, 'card-document-organiser'],
         ['Material Scanner', 'Paper documents to clean PDFs with a phone camera', 'Mobile', null, 'card-material-scanner'],

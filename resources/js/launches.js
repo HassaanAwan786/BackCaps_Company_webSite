@@ -1,5 +1,5 @@
 // Product launches. Scrolling plays each one like a short film: a phone turns, a route is
-// driven, a parcel changes hands. Without motion they are simply laid out on the page.
+// driven, a truck is filled. Without motion they are simply laid out on the page.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -19,32 +19,11 @@ const beats = (launch) => {
     };
 };
 
-function streets(svg) {
-    // A drawn town: a bent grid with a park and a river, not a real place.
-    const g = svg.querySelector('.streets');
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const bend = (x, y) => [x + Math.sin(y / 190) * 26 + Math.sin(x / 260) * 14, y + Math.sin(x / 240) * 34];
-    let html = '<path class="water" d="M-20 830 C260 760 380 900 700 850 S1180 930 1640 800 V960 H-20Z"/>';
-    for (let i = 0; i < 26; i++) {
-        const y = -40 + i * 42;
-        const points = Array.from({ length: 34 }, (_, k) => bend(-60 + k * 52, y).map((v) => v.toFixed(1)).join(' '));
-        html += `<path class="${i % 5 === 2 ? 'wide' : ''}" d="M${points.join('L')}"/>`;
-    }
-    for (let i = 0; i < 40; i++) {
-        const x = -60 + i * 45;
-        const cut = rnd() < 0.3 ? 8 + Math.floor(rnd() * 8) : 22;
-        const points = Array.from({ length: cut }, (_, k) => bend(x + (k % 2) * 2, -40 + k * 46).map((v) => v.toFixed(1)).join(' '));
-        html += `<path class="${i % 7 === 3 ? 'wide' : ''}" d="M${points.join('L')}"/>`;
-    }
-    g.innerHTML = html;
-}
-
 const film = (launch, build, { scrub = 0.7 } = {}) => {
     const tell = beats(launch);
     const timeline = gsap.timeline({
         defaults: { ease: 'none' },
-        scrollTrigger: { trigger: launch, start: 'top top', end: 'bottom bottom', scrub, onUpdate: (self) => tell(self.progress), invalidateOnRefresh: true },
+        scrollTrigger: { trigger: launch, start: 'top top', end: 'bottom bottom', scrub, onUpdate: (self) => { tell(self.progress); if (launch.scene) launch.scene.goal = self.progress; launch.at = self.progress; }, invalidateOnRefresh: true },
     });
     build(timeline);
     tell(0);
@@ -52,87 +31,88 @@ const film = (launch, build, { scrub = 0.7 } = {}) => {
 };
 
 const films = {
-    hezzni(launch, wide) {
+    hezzni(launch) {
         const $ = (s) => launch.querySelector(s);
-        streets($('[data-map]'));
-        const route = $('[data-route]');
-        const car = $('[data-car]');
-        const length = route.getTotalLength();
-        const drive = { s: 0 };
-        const place = () => {
-            const a = route.getPointAtLength(drive.s * length);
-            const b = route.getPointAtLength(Math.min(length, drive.s * length + 2));
-            car.setAttribute('transform', `translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x || 0.01) * 57.3})`);
-            route.style.strokeDasharray = `${drive.s * length} ${length}`;
-        };
-        place();
         film(launch, (t) => {
-            t.fromTo($('[data-device]'), { rotateY: -46, rotateX: 12, rotateZ: 5, yPercent: 24, scale: 0.86 }, { rotateY: -14, rotateX: 4, rotateZ: 0, yPercent: 0, scale: 1, duration: 0.34, ease: 'power2.out' }, 0)
-                .to($('[data-device]'), { rotateY: 13, rotateX: 2, duration: 0.34 }, 0.34)
-                .to($('[data-device]'), wide ? { rotateY: 20, xPercent: -34, z: 60, duration: 0.3, ease: 'power2.inOut' } : { rotateY: 14, scale: 0.72, xPercent: -34, yPercent: 14, duration: 0.3, ease: 'power2.inOut' }, 0.68)
-                .fromTo($('[data-map]'), { scale: 1.34, rotate: -3 }, { scale: 1, rotate: 0, duration: 1 }, 0)
-                .to(drive, { s: 1, duration: 0.72, ease: 'power1.inOut', onUpdate: place }, 0.1)
-                .fromTo($('[data-slab]'), { xPercent: 70, rotateY: -38, autoAlpha: 0 }, { xPercent: 0, rotateY: -13, autoAlpha: 1, duration: 0.3, ease: 'power3.out' }, 0.67);
+            t.fromTo($('[data-device]'), { rotateY: -42, rotateZ: 4, yPercent: 26 }, { rotateY: -13, rotateZ: 0, yPercent: 0, duration: 0.18, ease: 'power2.out' }, 0)
+                .to($('[data-device]'), { rotateY: 6, duration: 0.46 }, 0.18)
+                .to($('[data-device]'), { yPercent: 30, rotateY: 20, autoAlpha: 0, duration: 0.11, ease: 'power2.in' }, 0.65)
+                .fromTo($('[data-slab]'), { xPercent: 60, rotateY: -34, autoAlpha: 0 }, { xPercent: 0, rotateY: -11, autoAlpha: 1, duration: 0.2, ease: 'power3.out' }, 0.7);
         });
     },
-    parcel(launch) {
+    parcel(launch, wide) {
         const $ = (s) => launch.querySelector(s);
-        const relay = $('[data-relay]');
-        const path = $('[data-relay-path]');
-        const parcel = $('[data-parcel]');
-        const go = { s: 0 };
-        let length = 1;
-        const stops = ['.relay-a', '.relay-b', '.relay-c'].map((s) => $(s));
-        const lay = () => {
-            const box = relay.getBoundingClientRect();
-            const p = stops.map((el) => [el.offsetLeft + el.offsetWidth / 2, el.offsetTop + el.offsetHeight]);
-            const low = Math.max(...p.map(([, y]) => y)) + Math.min(46, box.height * 0.07);
-            path.setAttribute('d', `M${-40} ${low} C${p[0][0] * 0.4} ${low} ${p[0][0] * 0.6} ${low} ${p[0][0]} ${low} S${p[1][0] - 60} ${low + 14} ${p[1][0]} ${low} S${p[2][0] - 60} ${low - 14} ${p[2][0]} ${low} S${box.width + 20} ${low} ${box.width + 60} ${low}`);
-            length = path.getTotalLength();
-            draw();
-        };
-        const draw = () => {
-            const a = path.getPointAtLength(go.s * length);
-            parcel.style.transform = `translate(${a.x}px, ${a.y}px)`;
-            path.style.strokeDasharray = `${go.s * length} ${length}`;
-        };
-        lay();
-        ScrollTrigger.addEventListener('refresh', lay);
+        const inn = (t, el, when) => t.fromTo(el, { yPercent: 70, rotateY: -34, autoAlpha: 0 }, { yPercent: 0, rotateY: -12, autoAlpha: 1, duration: 0.09, ease: 'power3.out', immediateRender: true }, when);
+        const out = (t, el, when) => t.to(el, { yPercent: -46, rotateY: 14, autoAlpha: 0, duration: 0.07, ease: 'power2.in' }, when);
         film(launch, (t) => {
-            t.to(go, { s: 0.98, duration: 1, onUpdate: draw, ease: 'sine.inOut' }, 0);
-            stops.forEach((el, i) => t.fromTo(el, { y: 70 + i * 26, rotateY: [26, -10, -26][i], opacity: 0.25 }, { y: 0, rotateY: [12, 0, -12][i], opacity: 1, duration: 0.24, ease: 'power2.out' }, i * 0.27));
-            t.to(stops, { rotateY: 0, duration: 0.2 }, 0.8);
+            t.fromTo($('.relay-a'), { rotateY: -30, yPercent: 26 }, { rotateY: -12, yPercent: 0, duration: 0.1, ease: 'power2.out' }, 0)
+                .to($('.relay-a'), { rotateY: -4, duration: 0.17 }, 0.1);
+            out(t, $('.relay-a'), 0.27);
+            inn(t, $('.relay-b'), 0.35);
+            out(t, $('.relay-b'), 0.61);
+            inn(t, $('.relay-c'), 0.69);
+            t.to($('.relay-c'), { rotateY: wide ? 4 : -4, duration: 0.22 }, 0.78);
         });
     },
-    order(launch, wide) {
-        const $ = (s) => launch.querySelector(s);
-        const bits = [...launch.querySelectorAll('.bit')];
+    order(launch) {
+        const device = launch.querySelector('[data-device]');
         film(launch, (t) => {
-            t.fromTo($('[data-dish]'), { rotate: -50, scale: 0.72, xPercent: wide ? 26 : 10 }, { rotate: 150, scale: wide ? 1.16 : 1, xPercent: wide ? -8 : 0, duration: 1 }, 0)
-                .fromTo($('[data-device]'), { rotateY: 34, yPercent: 30, rotateZ: -4 }, { rotateY: 10, yPercent: 0, rotateZ: 0, duration: 0.28, ease: 'power2.out' }, 0)
-                .to($('[data-device]'), { rotateY: -16, duration: 0.72 }, 0.28);
-            bits.forEach((bit, i) => {
-                const a = (i / bits.length) * Math.PI * 2 - 0.6;
-                t.fromTo(bit, { x: 0, y: 0, scale: 0.2, autoAlpha: 0 }, { x: Math.cos(a) * (wide ? 270 : 150), y: Math.sin(a) * (wide ? 270 : 150), scale: 1, autoAlpha: 1, duration: 0.2, ease: 'back.out(1.4)' }, 0.22 + i * 0.022)
-                    .to(bit, { x: 0, y: 0, scale: 0.25, autoAlpha: 0, duration: 0.16, ease: 'power2.in' }, 0.5 + i * 0.016)
-                    .to(bit, { rotate: -100, duration: 0.5 }, 0.2);
-            });
+            t.fromTo(device, { rotateY: -38, yPercent: 30, rotateZ: 4 }, { rotateY: -13, yPercent: 0, rotateZ: 0, duration: 0.16, ease: 'power2.out' }, 0)
+                .to(device, { rotateY: 10, duration: 0.84 }, 0.16);
+        });
+    },
+    agentcaps(launch) {
+        film(launch, (t) => t.to({}, { duration: 1 }));
+    },
+    karighar(launch) {
+        const device = launch.querySelector('[data-device]');
+        film(launch, (t) => {
+            t.fromTo(device, { rotateY: 34, yPercent: 30, rotateZ: -4 }, { rotateY: -11, yPercent: 0, rotateZ: 0, duration: 0.16, ease: 'power2.out' }, 0)
+                .to(device, { rotateY: 8, duration: 0.84 }, 0.16);
         });
     },
     loaders(launch, wide) {
         const $ = (s) => launch.querySelector(s);
-        const trucks = [...$('[data-road]').children];
         film(launch, (t) => {
-            t.fromTo($('[data-logo]'), { xPercent: 0, scale: 1 }, { xPercent: 0, y: () => (wide ? -innerHeight * 0.25 : 0), scale: wide ? 0.46 : 0.62, duration: 0.14, ease: 'power2.inOut' }, 0.03)
-                .fromTo($('.launch-text'), { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.08 }, 0.14)
-                .fromTo($('[data-road]'), { x: () => innerWidth * 1.02 }, { x: () => -$('[data-road]').scrollWidth, duration: 1 }, 0)
-                .fromTo($('[data-device]'), { yPercent: 120, rotateY: -30 }, { yPercent: 0, rotateY: -12, duration: 0.26, ease: 'power3.out' }, 0.14)
-                .to($('[data-device]'), wide ? { rotateY: 16, xPercent: -40, duration: 0.28, ease: 'power2.inOut' } : { rotateY: 12, scale: 0.74, xPercent: -32, duration: 0.28, ease: 'power2.inOut' }, 0.62)
-                .fromTo($('[data-slab]'), { xPercent: 60, rotateY: -34, autoAlpha: 0 }, { xPercent: 0, rotateY: -11, autoAlpha: 1, duration: 0.3, ease: 'power3.out' }, 0.64);
-            trucks.forEach((truck, i) => t.fromTo(truck, { y: 0 }, { y: i % 2 ? -3 : 3, duration: 0.12, repeat: 7, yoyo: true, ease: 'sine.inOut' }, 0));
+            t.fromTo($('[data-logo]'), { y: 0, scale: 1 }, { y: () => (wide ? -innerHeight * 0.25 : 0), scale: wide ? 0.46 : 0.62, duration: 0.12, ease: 'power2.inOut' }, 0.02)
+                .fromTo($('.launch-text'), { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.07 }, 0.11)
+                .fromTo($('[data-device]'), { yPercent: 120, rotateY: -34 }, { yPercent: 0, rotateY: -13, duration: 0.2, ease: 'power3.out' }, 0.12)
+                .to($('[data-device]'), { rotateY: 4, duration: 0.32 }, 0.32)
+                .to($('[data-device]'), { yPercent: 30, rotateY: 20, autoAlpha: 0, duration: 0.11, ease: 'power2.in' }, 0.65)
+                .fromTo($('[data-slab]'), { xPercent: 60, rotateY: -34, autoAlpha: 0 }, { xPercent: 0, rotateY: -11, autoAlpha: 1, duration: 0.2, ease: 'power3.out' }, 0.7);
         });
     },
 };
+
+// The three-dimensional part of a film. It is prepared while its project is still a screen or
+// two away, one project at a time, and only draws while it can be seen.
+const able = () => !navigator.connection?.saveData && 'WebGL2RenderingContext' in window && (navigator.deviceMemory ?? 8) >= 4;
+const scenes = { agentcaps: () => import('./show/agentcaps.js'), karighar: () => import('./show/karighar.js'), hezzni: () => import('./show/hezzni.js'), parcel: () => import('./show/parcel.js'), order: () => import('./show/order.js'), loaders: () => import('./show/loaders.js') };
+const rest = () => new Promise((done) => { if ('requestIdleCallback' in window) requestIdleCallback(done, { timeout: 500 }); else setTimeout(done, 60); });
+let queue = Promise.resolve();
+
+function animate(launch, wide) {
+    const canvas = launch.querySelector('[data-scene]');
+    if (!canvas || !able()) return;
+    let visible = false;
+    const gate = () => launch.scene?.run(visible && !document.hidden);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; gate(); }).observe(launch);
+    document.addEventListener('visibilitychange', gate);
+    new IntersectionObserver(([entry], watcher) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        queue = queue.then(async () => {
+            const [{ stage }, part] = await Promise.all([import('./show/stage.js'), scenes[launch.dataset.launch]()]);
+            await rest();
+            const scene = await stage(canvas, { ...part, wide });
+            launch.scene = scene;
+            scene.goal = scene.progress = launch.at ?? 0;
+            scene.draw(scene.progress, 0);
+            launch.classList.add('drawn');
+            gate();
+        }).catch((error) => console.info('This film stays a picture:', error.message));
+    }, { rootMargin: '160% 0px' }).observe(launch);
+}
 
 export function launches() {
     const wide = matchMedia('(min-width: 900px)').matches;
@@ -144,6 +124,7 @@ export function launches() {
             launch.querySelectorAll('img').forEach((image) => { image.loading = 'eager'; image.decode?.().catch(() => {}); });
         }, { rootMargin: '900px' }).observe(launch);
         films[launch.dataset.launch]?.(launch, wide);
+        animate(launch, wide);
     });
     addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
 }

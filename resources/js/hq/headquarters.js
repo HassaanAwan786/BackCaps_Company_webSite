@@ -15,6 +15,19 @@ import { createSurfaces, dress } from './surfaces.js';
 
 const SUN = new Vector3(0.42, 0.52, 0.86).normalize();
 const ROUND = ['director', 'intake', 'reception', 'scheduling', 'servers'];
+// The light arrives as steps between neighbouring points, six bits each, squeezed.
+async function unpack(response) {
+    const steps = new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const n = steps.length / 3;
+    const out = new Uint8Array(steps.length);
+    for (let c = 0, k = 0; c < 3; c++) {
+        for (let i = 0, v = 0; i < n; i++) {
+            v = (v + steps[k++]) & 255;
+            out[i * 3 + c] = Math.round((v * 255) / 63);
+        }
+    }
+    return out;
+}
 const breathe = () => new Promise((done) => setTimeout(done));
 
 export async function createHeadquarters(canvas, { assets = '/assets/', small = false, evening = 1, onLost, still = false } = {}) {
@@ -26,12 +39,12 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
 
     const [gltf, bin, info, floorPicture] = await Promise.all([
         new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${assets}office/office.glb`),
-        fetch(`${assets}hq/light.bin`).then((r) => { if (!r.ok) throw new Error('light'); return r.arrayBuffer(); }),
+        fetch(`${assets}hq/light.pack`).then((r) => { if (!r.ok) throw new Error('light'); return unpack(r); }),
         fetch(`${assets}hq/light.json`).then((r) => r.json()),
         new TextureLoader().loadAsync(`${assets}hq/floor.webp`),
     ]).catch((error) => { renderer.dispose(); throw error; });
     const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-    const baked = new Uint8Array(bin);
+    const baked = bin;
     const grid = bytes(info.grid);
     const light = { range: new Vector3(...info.scale) };
     floorPicture.flipY = false;
@@ -212,6 +225,32 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     probe.position.set(-1.5, 1.6, 0.2);
     const pmrem = new PMREMGenerator(renderer);
     let surroundings = null;
+    // Changing the time of day redraws the reflections one side per frame, so nothing stutters.
+    let side = -1;
+    function reflectSoon() {
+        if (side < 0) side = 0;
+    }
+    function reflectSide() {
+        if (side < 0) return;
+        if (side < 6) {
+            const hidden = [dust, steam, shafts, courier.group, courier.line, city.getObjectByName('traffic')];
+            hidden.forEach((o) => { o.visible = false; });
+            shared.uMirror.value = 0;
+            if (!side) probe.updateCoordinateSystem();
+            renderer.setRenderTarget(cube, side);
+            renderer.clear();
+            renderer.render(scene, probe.children[side]);
+            shared.uMirror.value = 1;
+            hidden.forEach((o) => { o.visible = true; });
+            side += 1;
+            return;
+        }
+        side = -1;
+        const next = pmrem.fromCubemap(cube.texture);
+        scene.environment = next.texture;
+        surroundings?.dispose();
+        surroundings = next;
+    }
     function reflect() {
         const hidden = [dust, steam, shafts, courier.group, courier.line, city.getObjectByName('traffic')];
         hidden.forEach((o) => { o.visible = false; });
@@ -261,7 +300,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     applyMood();
 
     // The eye. Goals arrive from the page; the camera follows with some weight.
-    const goal = { p: new Vector3(-10.6, 1.8, 1.2), t: new Vector3(3, 1.2, -0.2), fov: 42, focus: 8, blur: 0.4 };
+    const goal = { p: new Vector3(-10.6, 1.8, 1.2), t: new Vector3(3, 1.2, -0.2), fov: 42, focus: 8, blur: 0.22 };
     const now = { p: goal.p.clone(), t: goal.t.clone(), fov: goal.fov, focus: goal.focus, blur: goal.blur };
     const pointer = new Vector2();
     const drift = new Vector2();
@@ -273,7 +312,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         goal.t.set(...view.t);
         goal.fov = view.fov ?? 42;
         goal.focus = view.focus ?? goal.p.distanceTo(goal.t);
-        goal.blur = view.blur ?? 0.4;
+        goal.blur = view.blur ?? 0.22;
         ease = e;
         if (instant) {
             now.p.copy(goal.p);
@@ -300,7 +339,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
             mood += (moodTo - mood) * (1 - Math.exp(-dt * 1.7));
             if (Math.abs(mood - moodTo) <= 0.002) mood = moodTo;
             applyMood();
-            if (mood === moodTo) reflect();
+            if (mood === moodTo) reflectSoon();
         }
         shared.uRain.value += (rainTo - shared.uRain.value) * (1 - Math.exp(-dt * 1.2));
         // With nothing else to do, the courier keeps up its round.
@@ -334,6 +373,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     }
     function draw() {
         renderer.info.reset();
+        reflectSide();
         const lit = sun.intensity > 0.01;
         if (!mirrorDue || (lit && (!shadowed || courier.driving))) {
             renderer.shadowMap.needsUpdate = true;
@@ -358,6 +398,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     let skip = false;
     let active = performance.now();
     const stats = { frames: 0, ms: 0 };
+    const seen = new Uint8Array(32 * 18 * 4);
     function tick(at) {
         frame = requestAnimationFrame(tick);
         const dt = Math.max(0.001, Math.min(0.05, (at - last) / 1000 || 0.016));
@@ -369,6 +410,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         step(dt);
         api.onframe?.();
         draw();
+        if (!(shown % 14)) lens.peek(seen);
         shown += 1;
         stats.frames = shown;
         stats.ms += (gap - stats.ms) * 0.06;
@@ -422,6 +464,8 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
 
     const api = {
         onframe: null,
+        /** What the picture looks like, 32 by 18, from the top left. */
+        seen,
         camera, courier, screens, board, spots: plan.spots, stats, look, run, resize, dispose, renderer,
         point(x, y) { pointer.set(x, y); active = performance.now(); },
         wake() { active = performance.now(); },

@@ -47,9 +47,15 @@ Section links that already existed still work: `#work`, `#services`, `#own`, `#t
 | `headquarters.js` | The engine: light, reflections, camera, quality, clean-up |
 | `views.js` | Every camera position. Change the journey here |
 
-`world.js` ties it to scrolling, `simulator.js` holds the AI tasks and their words, `launches.js` the product films, `explorer.js` the services drawing.
+`world.js` ties it to scrolling, `simulator.js` holds the AI tasks and their words, `launches.js` the product films, `adapt.js` the light or dark ink of the bar, the logo and the words over the office, `explorer.js` the services drawing.
 
-**Light is baked.** `public/assets/hq/light.bin` stores path-traced light for every point of `plan.js`. After any change to the plan's geometry, bake again (about eight minutes) or the scene refuses to start and the still picture stays:
+**Project films.** `resources/js/show/` holds one scene per project (`loaders`, `hezzni`, `order`, `karighar`, `parcel`, `agentcaps`), built from code in `kit.js` and `town.js`, so there are no model files to download. `stage.js` is the one renderer they share; it prepares a scene when its project is about a screen and a half away and stops when it is off screen. The AgentCAPS scene is an illustration: never add the app's interface to it. After changing a scene, renew its still pictures:
+
+```bash
+node scripts/hq/render-scenes.mjs loaders
+```
+
+**Light is baked.** `public/assets/hq/light.pack` stores path-traced light for every point of `plan.js`. After any change to the plan's geometry, bake again (about eight minutes) or the scene refuses to start and the still picture stays:
 
 ```bash
 node scripts/hq/bake.mjs 700

@@ -1,6 +1,6 @@
 // Builds public/assets/office/office.glb from the private source GLBs.
 //
-//   node scripts/office/build-models.mjs <folder with desk.glb, chair.glb, ...>
+//   node scripts/hq/build-models.mjs <folder with desk.glb, chair.glb, ...>
 //
 // The source models stay out of this repository. All seven go into one file so the
 // textures they share are downloaded once, dense meshes are simplified, and the
@@ -18,8 +18,8 @@ if (!source) throw new Error('Pass the folder that holds the source GLBs.');
 const target = resolve(import.meta.dirname, '../../public/assets/office/office.glb');
 
 // Share of the triangles to keep. The chair and cart carry most of the geometry.
-const keep = { desk: 1, chair: 0.24, armchair: 0.9, coffeetable: 1, floorlamp: 0.7, cart: 0.2, printer: 0.5 };
-const pixels = { desk: 512, chair: 512, armchair: 1024, coffeetable: 1024, floorlamp: 256, cart: 512, printer: 256 };
+const keep = { chair: 0.24, armchair: 0.9, coffeetable: 1, floorlamp: 0.7, cart: 0.2, printer: 0.5 };
+const pixels = { chair: 384, armchair: 512, coffeetable: 512, floorlamp: 128, cart: 384, printer: 128 };
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
@@ -34,7 +34,7 @@ for (const [name, ratio] of Object.entries(keep)) {
         dedup(),
         weld(),
         ...(ratio < 1 ? [simplify({ simplifier: MeshoptSimplifier, ratio, error: 0.004 })] : []),
-        textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [pixels[name], pixels[name]], quality: 78 }),
+        textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [pixels[name], pixels[name]], quality: 72 }),
         joinMeshes(),
         prune(),
     );

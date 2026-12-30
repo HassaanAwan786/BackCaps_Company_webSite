@@ -26,8 +26,8 @@
         </picture>
     </div>
 
-    <section class="clear hero" id="top" data-view="hero" aria-labelledby="hero-title">
-        <div class="wrap">
+    <section class="clear hero" id="top" data-view="hero" data-adapt aria-labelledby="hero-title">
+        <div class="wrap"><div data-measure>
             <h1 id="hero-title" data-lines><span>Engineering digital products.</span> <span>Building intelligent systems.</span></h1>
             <p data-rise>We design and build mobile apps, web platforms and AI agents that work alongside your team, with people making the decisions that matter.</p>
             <div class="actions" data-rise>
@@ -35,26 +35,40 @@
                 <a class="btn btn-line" href="#agentic-ai" data-pull>Discover agentic AI</a>
                 <a class="more" href="#contact">Start a project</a>
             </div>
-        </div>
+        </div></div>
         <p class="hero-foot wrap" data-rise><span>Scroll to walk through the office</span></p>
     </section>
 
-    <section class="clear passage" data-view="desks">
-        <div class="wrap"><p class="statement" data-words>Products are designed, built and argued over at these desks. Here are four.</p></div>
+    <section class="clear passage" data-adapt data-view="desks">
+        <div class="wrap"><p class="statement" data-words data-measure>Products are designed, built and argued over at these desks. Here are six.</p></div>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
         <h2 id="work-title" class="sr">Selected work</h2>
 
+        <article class="launch launch-loaders" data-launch="loaders" style="--steps: 3">
+            <div class="launch-stage">
+                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-loaders-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-loaders') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
+                <img class="loaders-logo" src="{{ asset('assets/brand/loaders-white.svg') }}" alt="Loaders. The future where it begins" width="833" height="338" loading="lazy" data-logo>
+                <div class="slab" data-slab><img src="{{ $pic('loaders-desk') }}" srcset="{{ $pic('loaders-desk-760') }} 760w, {{ $pic('loaders-desk') }} 1440w" sizes="(min-width: 1000px) 56vw, 92vw" width="1440" height="830" alt="Loaders company workspace with deliveries, drivers and vehicles" loading="lazy" decoding="async"></div>
+                @include('partials.device', ['screens' => [['loaders-book', 1500, 'Choosing a pickup and a time'], ['loaders-load', 1500, 'Describing the load'], ['loaders-way', 1500, 'A driver on the way']]])
+                <div class="launch-text">
+                    <h3 class="sr">Loaders</h3>
+                    <p class="line">Goods transport for Pakistan, built in-house</p>
+                    <ol class="beats">
+                        <li><strong>Pick a vehicle by its picture.</strong> From a courier bike to a large truck.</li>
+                        <li><strong>Say what’s going in it.</strong> Appliances, furniture or boxes, with help to lift them.</li>
+                        <li><strong>Run the whole fleet.</strong> Orders, drivers and vehicles for transport companies.</li>
+                    </ol>
+                </div>
+            </div>
+        </article>
+
         <article class="launch launch-hezzni" data-launch="hezzni" style="--steps: 3">
             <div class="launch-stage">
-                <svg class="city-map" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-map>
-                    <g class="streets"></g>
-                    <path class="route-under" data-route-base d="M700 812 C760 800 760 690 850 670 S1010 690 1060 590 S1080 430 1190 410 S1330 420 1370 320 S1420 190 1500 170"/>
-                    <path class="route" data-route d="M700 812 C760 800 760 690 850 670 S1010 690 1060 590 S1080 430 1190 410 S1330 420 1370 320 S1420 190 1500 170"/>
-                    <circle class="pin" cx="700" cy="812" r="11"/><circle class="pin pin-end" cx="1500" cy="170" r="11"/>
-                    <g data-car><rect x="-20" y="-10" width="40" height="20" rx="8"/><rect class="cabin" x="-6" y="-8" width="15" height="16" rx="4"/></g>
-                </svg>
+                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-hezzni-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-hezzni') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
                 <div class="slab" data-slab><img src="{{ $pic('hezzni-desk') }}" srcset="{{ $pic('hezzni-desk-760') }} 760w, {{ $pic('hezzni-desk') }} 1438w" sizes="(min-width: 1000px) 58vw, 92vw" width="1438" height="909" alt="Hezzni operations dashboard with trips, drivers and regions" loading="lazy" decoding="async"></div>
                 @include('partials.device', ['screens' => [['hezzni-book', 1559, 'Booking a ride: the street map stays above the vehicle choices'], ['hezzni-pickup', 1021, 'Chat at pickup with quick replies and voice notes'], ['hezzni-arrived', 1559, 'Arrival summary with distance, time and price']]])
                 <div class="launch-text">
@@ -70,34 +84,10 @@
             </div>
         </article>
 
-        <article class="launch launch-parcel" data-launch="parcel" style="--steps: 3">
-            <div class="launch-stage">
-                <div class="launch-text">
-                    <h3>BackCAPS Logistics</h3>
-                    <p class="line">One parcel, three people</p>
-                    <ol class="beats">
-                        <li><strong>The customer describes it.</strong> Four drawn boxes are easier than centimetres.</li>
-                        <li><strong>The dispatcher assigns it.</strong> Route, vehicle and driver sit in one view.</li>
-                        <li><strong>The driver takes it.</strong> Each truck has a switch: available, or not.</li>
-                    </ol>
-                    <a class="more" href="{{ route('work.backcaps-logistics') }}">Follow the parcel</a>
-                </div>
-                <div class="relay" data-relay>
-                    @include('partials.device', ['class' => 'relay-a', 'screens' => [['parcel-send', 1558, 'Customer app: parcel size, count and weight']]])
-                    <div class="slab relay-b"><img src="{{ $pic('parcel-dispatch') }}" width="906" height="772" alt="Dispatch view on an iPad with a route, a vehicle and a driver" loading="lazy" decoding="async"></div>
-                    @include('partials.device', ['class' => 'relay-c', 'screens' => [['parcel-driver', 932, 'Driver app: a switch for each truck']]])
-                    <svg class="relay-line" aria-hidden="true"><path data-relay-path/></svg>
-                    <div class="parcel" data-parcel aria-hidden="true"><i></i><i></i><i></i></div>
-                </div>
-            </div>
-        </article>
-
         <article class="launch launch-order" data-launch="order" style="--steps: 4">
             <div class="launch-stage">
-                <div class="dish" data-dish aria-hidden="true">
-                    <img src="{{ $pic('pizza') }}" alt="" width="560" height="560" loading="lazy" decoding="async">
-                    @foreach (['tomato', 'pepper', 'onion', 'olives', 'broccoli'] as $bit)<span class="bit"><img src="{{ $pic("bit-{$bit}") }}" alt="" width="116" height="116" loading="lazy"></span>@endforeach
-                </div>
+                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-order-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-order') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
                 @include('partials.device', ['screens' => [['order-find', 1496, 'Search with suggested dishes'], ['order-build', 1561, 'One page for size, ingredients and toppings'], ['order-type', 1487, 'Choosing delivery, dine-in or takeaway'], ['order-track', 1561, 'Tracking the order on a map']]])
                 <div class="launch-text">
                     <h3>Delicacia Sphere</h3>
@@ -113,26 +103,64 @@
             </div>
         </article>
 
-        <article class="launch launch-loaders" data-launch="loaders" style="--steps: 3">
+        <article class="launch launch-karighar" data-launch="karighar" style="--steps: 3">
             <div class="launch-stage">
-                <img class="loaders-logo" src="{{ asset('assets/brand/loaders-white.svg') }}" alt="Loaders. The future where it begins" width="833" height="338" loading="lazy" data-logo>
-                <div class="road" data-road aria-hidden="true">
-                    @foreach ([['truck-bike', 507], ['truck-van', 522], ['truck-flat', 425], ['truck-pickup', 630], ['truck-large', 586]] as [$truck, $h])<img src="{{ $pic($truck) }}" alt="" width="900" height="{{ $h }}" loading="lazy" decoding="async">@endforeach
-                </div>
-                <div class="slab" data-slab><img src="{{ $pic('loaders-desk') }}" srcset="{{ $pic('loaders-desk-760') }} 760w, {{ $pic('loaders-desk') }} 1440w" sizes="(min-width: 1000px) 56vw, 92vw" width="1440" height="830" alt="Loaders company workspace with deliveries, drivers and vehicles" loading="lazy" decoding="async"></div>
-                @include('partials.device', ['screens' => [['loaders-book', 1500, 'Choosing a pickup and a time'], ['loaders-load', 1500, 'Describing the load'], ['loaders-way', 1500, 'A driver on the way']]])
+                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-karighar-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-karighar') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
+                @include('partials.device', ['screens' => [['karighar-home', 1500, 'Six kinds of home service to choose from'], ['karighar-time', 1500, 'Choosing a date and a time slot'], ['karighar-list', 1500, 'Scheduled bookings, one of them confirmed']]])
                 <div class="launch-text">
-                    <h3 class="sr">Loaders</h3>
-                    <p class="line">Goods transport for Pakistan, built in-house</p>
+                    <h3>KariGhar</h3>
+                    <p class="line">Home services, booked by date and time</p>
                     <ol class="beats">
-                        <li><strong>Pick a vehicle by its picture.</strong> From a courier bike to a large truck.</li>
-                        <li><strong>Say what’s going in it.</strong> Appliances, furniture or boxes, with help to lift them.</li>
-                        <li><strong>Run the whole fleet.</strong> Orders, drivers and vehicles for transport companies.</li>
+                        <li><strong>Choose the job.</strong> Plumbing, wiring, carpentry, cleaning, air conditioning or paint.</li>
+                        <li><strong>Pick a time.</strong> A date first, then a slot in the morning, afternoon or evening.</li>
+                        <li><strong>See who’s coming.</strong> Scheduled and past bookings sit in one list.</li>
                     </ol>
+                    <a class="more" href="{{ url('/zohaib/work/karighar') }}/">See the booking screens</a>
                 </div>
             </div>
         </article>
-        <p class="wrap samples">People, places and figures inside product screens are sample data.</p>
+
+        <article class="launch launch-parcel" data-launch="parcel" style="--steps: 3">
+            <div class="launch-stage">
+                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-parcel-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-parcel') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
+                <div class="launch-text">
+                    <h3>BackCAPS Logistics</h3>
+                    <p class="line">One parcel, three people</p>
+                    <ol class="beats">
+                        <li><strong>The customer describes it.</strong> Four drawn boxes are easier than centimetres.</li>
+                        <li><strong>The dispatcher assigns it.</strong> Route, vehicle and driver sit in one view.</li>
+                        <li><strong>The driver takes it.</strong> Each truck has a switch: available, or not.</li>
+                    </ol>
+                    <a class="more" href="{{ route('work.backcaps-logistics') }}">Follow the parcel</a>
+                </div>
+                <div class="relay" data-relay>
+                    @include('partials.device', ['class' => 'relay-a', 'screens' => [['parcel-send', 1558, 'Customer app: parcel size, count and weight']]])
+                    <div class="slab relay-b"><img src="{{ $pic('parcel-dispatch') }}" width="906" height="772" alt="Dispatch view on an iPad with a route, a vehicle and a driver" loading="lazy" decoding="async"></div>
+                    @include('partials.device', ['class' => 'relay-c', 'screens' => [['parcel-driver', 932, 'Driver app: a switch for each truck']]])
+                </div>
+            </div>
+        </article>
+
+        <article class="launch launch-agentcaps" data-launch="agentcaps" style="--steps: 4">
+            <div class="launch-stage">
+                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-agentcaps-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-agentcaps') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
+                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
+                <div class="launch-text">
+                    <h3>AgentCAPS</h3>
+                    <p class="line">A Mac workspace where AI agents share an office, with an iPhone companion</p>
+                    <ol class="beats">
+                        <li><strong>See who’s working.</strong> Every agent has a desk, so you know who is busy without opening a log.</li>
+                        <li><strong>Pass on only what’s needed.</strong> A handoff might carry an order number and a date. The rest stays put.</li>
+                        <li><strong>A person approves.</strong> Work that makes a promise stops at the table until someone says yes.</li>
+                        <li><strong>Think here or elsewhere.</strong> Models run on your own machine or through a hosted provider.</li>
+                    </ol>
+                    <a class="more" href="{{ url('/zohaib/work/agentcaps') }}/">Why it’s an office</a>
+                </div>
+            </div>
+        </article>
+        <p class="wrap samples">People, places and figures inside product screens are sample data. The AgentCAPS scene is an illustration of the idea and doesn’t show the app.</p>
     </section>
 
     <section class="archive" aria-labelledby="archive-title">
@@ -172,21 +200,21 @@
     </section>
 
     <section class="clear agents" id="agentic-ai" data-view="agents" aria-labelledby="agents-title">
-        <div class="wrap agents-lead">
+        <div class="wrap agents-lead" data-adapt>
             <h2 id="agents-title" data-lines><span>What if your business had</span> <span>an intelligent workforce?</span></h2>
             <p data-rise>AI agents that share out a task, work in parallel and stop when a person has to decide. Choose a job and watch it move through the building.</p>
         </div>
         <div class="agents-stage" data-stage>
             @include('partials.simulator')
         </div>
-        <div class="wrap agents-after">
+        <div class="wrap agents-after" data-adapt>
             <a class="btn btn-main" href="{{ route('services.agentic-ai') }}" data-pull>How we build this for you</a>
             <a class="more" href="{{ route('home') }}?service=ai#contact" data-service-link="AI &amp; Machine Learning">Discuss an AI workflow</a>
         </div>
     </section>
 
-    <section class="clear passage" data-view="back" id="studio">
-        <div class="wrap"><p class="statement" data-words>A small team. You talk to the people who do the work.</p></div>
+    <section class="clear passage" data-adapt data-view="back" id="studio">
+        <div class="wrap"><p class="statement" data-words data-measure>A small team. You talk to the people who do the work.</p></div>
     </section>
 
     <section class="people" id="team" aria-label="Team">
@@ -209,8 +237,8 @@
         </div>
     </section>
 
-    <section class="clear closing" data-view="reception">
-        <div class="wrap"><p class="statement" data-words>Come in. The door is open.</p></div>
+    <section class="clear closing" data-adapt data-view="reception">
+        <div class="wrap"><p class="statement" data-words data-measure>Come in. The door is open.</p></div>
     </section>
     @include('partials.inquiry')
 </x-studio>

@@ -4,7 +4,7 @@
 /* Same metrics as Instrument Sans, so text doesn't move when the font arrives. */
 @font-face { font-family: 'Instrument Fallback'; src: local('Arial'); size-adjust: 101%; ascent-override: 96%; descent-override: 24%; line-gap-override: 0%; }
 
-:root {
+:root, :root [data-tone=light] {
     color-scheme: dark;
     --paper: #070d1e;
     --white: #0e1732;
@@ -20,6 +20,8 @@
     --scrim: 5 10 24;
     --danger: #ff9d94;
 
+}
+:root {
     --sans: 'Instrument Sans', 'Instrument Fallback', 'Helvetica Neue', Arial, sans-serif;
     --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
     --gutter: clamp(1.25rem, 5vw, 5.5rem);
@@ -29,7 +31,7 @@
     --out: cubic-bezier(.2, .75, .2, 1);
     --both: cubic-bezier(.65, 0, .2, 1);
 }
-:root[data-time=day] {
+:root[data-time=day], :root [data-tone=dark] {
     color-scheme: light;
     --paper: #f5f7fb;
     --white: #fff;
@@ -44,3 +46,5 @@
     --scrim: 245 248 252;
     --danger: #a4231b;
 }
+/* Anything that adapts sets its own ink from the colours above. */
+:root [data-tone] { color: var(--ink); }

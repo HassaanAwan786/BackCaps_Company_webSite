@@ -7,6 +7,7 @@
 // playwright-core, sharp and Google Chrome.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
 import sharp from 'sharp';
 import { createServer } from 'vite';
@@ -38,7 +39,17 @@ const scale = [0, 1, 2].map((c) => {
     return Math.max(0.05, all[Math.floor(all.length * 0.992)] * 1.05);
 });
 const pack = (list) => Uint8Array.from(list, (v, i) => Math.round(255 * Math.sqrt(Math.min(1, v / scale[i % 3]))));
-writeFileSync(`${out}/light.bin`, pack(raw.points));
+// Six bits per value, stored as steps from one point to the next, then squeezed.
+const eight = pack(raw.points);
+const steps = new Uint8Array(eight.length);
+for (let c = 0, k = 0; c < 3; c++) {
+    for (let i = 0, last = 0; i < eight.length / 3; i++) {
+        const v = Math.round((eight[i * 3 + c] / 255) * 63);
+        steps[k++] = (v - last) & 255;
+        last = v;
+    }
+}
+writeFileSync(`${out}/light.pack`, gzipSync(steps, { level: 9 }));
 const w = 1536;
 await sharp(Buffer.from(pack(raw.floor)), { raw: { width: w, height: raw.floor.length / 3 / w, channels: 3 } }).median(3).blur(0.8).webp({ quality: 88, smartSubsample: true }).toFile(`${out}/floor.webp`);
 const open = {};

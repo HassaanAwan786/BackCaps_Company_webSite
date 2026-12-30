@@ -36,7 +36,7 @@ export function createLens(renderer, { samples }) {
         void main(){ vec3 c = texture2D(t, vUv).rgb * .25; for (int i = 0; i < 4; i++) { float a = float(i) * 1.5708 + .7854; c += texture2D(t, vUv + vec2(cos(a), sin(a)) * px * 1.5).rgb * .1875; } if (first > .5) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(.95, 2.6, l); } gl_FragColor = vec4(c, 1.); }`);
     const up = shader({ t: { value: null }, b: { value: null }, px: { value: new Vector2(1, 1) } }, `uniform sampler2D t, b; uniform vec2 px; varying vec2 vUv;
         void main(){ vec3 c = vec3(0.); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) c += texture2D(t, vUv + vec2(float(x), float(y)) * px).rgb * (x == 0 ? 2. : 1.) * (y == 0 ? 2. : 1.); gl_FragColor = vec4(c / 16. * .8 + texture2D(b, vUv).rgb, 1.); }`);
-    const develop = shader({ t: { value: scene.texture }, s: { value: soft.texture }, g: { value: back[0].texture }, px: size, time: { value: 0 }, exposure: { value: 1 }, grain: { value: 0.032 }, bloom: { value: 0.16 }, fade: { value: 0 }, blurOn: { value: 1 }, warmth: { value: 0 } }, `uniform sampler2D t, s, g; uniform vec2 px; uniform float time, exposure, grain, bloom, fade, blurOn, warmth; varying vec2 vUv;
+    const develop = shader({ t: { value: scene.texture }, s: { value: soft.texture }, g: { value: back[0].texture }, px: size, time: { value: 0 }, exposure: { value: 1 }, grain: { value: 0.013 }, bloom: { value: 0.16 }, fade: { value: 0 }, blurOn: { value: 1 }, warmth: { value: 0 } }, `uniform sampler2D t, s, g; uniform vec2 px; uniform float time, exposure, grain, bloom, fade, blurOn, warmth; varying vec2 vUv;
         float hash(vec2 p, float t){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973) + t); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
         vec3 film(vec3 x){ x *= .72; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
         void main(){ vec2 off = (vUv - .5) * .0011; vec3 c = texture2D(t, vUv).rgb; c.r = texture2D(t, vUv + off).r; c.b = texture2D(t, vUv - off).b;
@@ -46,6 +46,9 @@ export function createLens(renderer, { samples }) {
           // Grain sits mostly in the mid-tones, like film.
           float seed = floor(time * 24.); float n = hash(gl_FragCoord.xy, fract(seed * .731)) + hash(gl_FragCoord.xy + 71., fract(seed * .377)) - 1.; c += n * grain * (.35 + 1.3 * l * (1. - l) * 2.);
           gl_FragColor = vec4(c * (1. - fade), 1.); }`);
+    const small = new WebGLRenderTarget(32, 18, { depthBuffer: false });
+    const pixels = new Uint8Array(32 * 18 * 4);
+    let reading = false;
     const pass = (material, to) => {
         quad.material = material;
         renderer.setRenderTarget(to);
@@ -92,7 +95,20 @@ export function createLens(renderer, { samples }) {
             develop.uniforms.exposure.value = exposure;
             pass(develop, null);
         },
+        /** A tiny copy of the last picture, read back without making the page wait. */
+        async peek(out) {
+            if (reading) return;
+            reading = true;
+            pass(develop, small);
+            try {
+                await renderer.readRenderTargetPixelsAsync(small, 0, 0, 32, 18, pixels);
+                // Pictures start at the top, WebGL at the bottom.
+                for (let y = 0; y < 18; y++) out.set(pixels.subarray((17 - y) * 128, (18 - y) * 128), y * 128);
+            } catch { /* the context went away */ }
+            reading = false;
+        },
         dispose() {
+            small.dispose();
             scene.depthTexture.dispose();
             [scene, half, soft, ...glow, ...back].forEach((t) => t.dispose());
             [shrink, bokeh, down, up, develop].forEach((m) => m.dispose());

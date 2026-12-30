@@ -1,5 +1,6 @@
 // Enhancements only. Every page and the inquiry form also work with JavaScript off.
 import { bar, clock, pull, words } from './frame.js';
+import { adapt } from './adapt.js';
 import { inquiry } from './inquiry.js';
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,12 +12,15 @@ pull();
 const form = document.querySelector('[data-inquiry]');
 if (form) inquiry(form);
 
+let office = null;
+const relook = adapt({ grid: () => office?.grid });
+
 const root = document.querySelector('[data-world]');
 const sim = document.querySelector('[data-sim]');
 if (sim || root) {
     const [{ simulator }, { world }] = await Promise.all([import('./simulator.js'), import('./world.js')]);
     const play = sim ? simulator(sim, { calm }) : null;
-    if (root) world(root, { simulate: play });
+    if (root) office = world(root, { simulate: play, onlook: relook });
     if (play) new IntersectionObserver(([entry]) => play.near(entry.isIntersecting), { rootMargin: '-38% 0px -38%' }).observe(sim);
 }
 if (document.querySelector('[data-launch]')) {

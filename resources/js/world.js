@@ -5,7 +5,7 @@ import { between, VIEWS } from './hq/views.js';
 const canRun = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData
     && 'WebGL2RenderingContext' in window && (navigator.deviceMemory ?? 8) >= 4;
 
-export function world(root, { simulate, single } = {}) {
+export function world(root, { simulate, single, onlook } = {}) {
     const windows = [...document.querySelectorAll('[data-view]')];
     const { assets } = root.dataset;
     const doc = document.documentElement;
@@ -68,7 +68,11 @@ export function world(root, { simulate, single } = {}) {
                 onLost() { hq = null; simulate?.leave(); root.classList.remove('live'); canvas.remove(); },
             });
             hq = scene;
-            hq.onframe = () => simulate?.pin(innerWidth, innerHeight);
+            let beat = 0;
+            hq.onframe = () => {
+                simulate?.pin(innerWidth, innerHeight);
+                if (!(beat++ % 20)) onlook?.();
+            };
             window.__hq = scene;
             measure();
             direct({ instant: true });
@@ -110,5 +114,5 @@ export function world(root, { simulate, single } = {}) {
         if (document.readyState === 'complete') start();
         else addEventListener('load', start, { once: true });
     }
-    return { view, direct };
+    return { view, direct, get grid() { return root.classList.contains('live') && hq ? hq.seen : null; } };
 }
