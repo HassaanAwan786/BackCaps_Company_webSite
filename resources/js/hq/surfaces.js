@@ -3,154 +3,22 @@
 import {
     Color, DataTexture, DoubleSide, FrontSide, LinearFilter, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, RGBAFormat, SRGBColorSpace, Vector2, Vector3,
 } from 'three';
-import { random } from './shapes.js';
+import { SIZE } from './paint.js';
 
-const SIZE = 512;
-
-// Tiling value noise.
-function noise(seed) {
-    const rnd = random(seed);
-    const grid = Float32Array.from({ length: 65536 }, rnd);
-    return (x, y, period) => {
-        const [xi, yi] = [Math.floor(x), Math.floor(y)];
-        const [fx, fy] = [x - xi, y - yi];
-        const s = (t) => t * t * (3 - 2 * t);
-        const g = (a, b) => grid[((((a % period) + period) % period) + (((b % period) + period) % period) * 256) & 65535];
-        const [u, v] = [s(fx), s(fy)];
-        return (g(xi, yi) * (1 - u) + g(xi + 1, yi) * u) * (1 - v) + (g(xi, yi + 1) * (1 - u) + g(xi + 1, yi + 1) * u) * v;
-    };
-}
-
-/** paint(u, v) returns [red, green, blue, height, roughness], each 0 to 1. */
-function surface(paint, depth) {
-    const colour = new Uint8Array(SIZE * SIZE * 4);
-    const bump = new Uint8Array(SIZE * SIZE * 4);
-    const heights = new Float32Array(SIZE * SIZE);
-    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
-        const i = y * SIZE + x;
-        const [r, g, b, h, rough] = paint(x / SIZE, y / SIZE);
-        colour.set([r * 255, g * 255, b * 255, 255], i * 4);
-        heights[i] = h;
-        bump[i * 4 + 3] = rough * 255;
-    }
-    for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
-        const i = y * SIZE + x;
-        const dx = (heights[y * SIZE + ((x + 1) % SIZE)] - heights[y * SIZE + ((x + SIZE - 1) % SIZE)]) * depth;
-        const dy = (heights[((y + 1) % SIZE) * SIZE + x] - heights[((y + SIZE - 1) % SIZE) * SIZE + x]) * depth;
-        const l = Math.hypot(dx, dy, 1);
-        bump[i * 4] = (-dx / l * 0.5 + 0.5) * 255;
-        bump[i * 4 + 1] = (-dy / l * 0.5 + 0.5) * 255;
-        bump[i * 4 + 2] = (0.5 / l + 0.5) * 255;
-    }
-    const texture = (data, srgb) => {
-        const t = new DataTexture(data, SIZE, SIZE, RGBAFormat);
-        t.wrapS = t.wrapT = RepeatWrapping;
-        t.generateMipmaps = true;
-        t.minFilter = LinearMipmapLinearFilter;
-        t.magFilter = LinearFilter;
-        t.anisotropy = 8;
-        if (srgb) t.colorSpace = SRGBColorSpace;
-        t.needsUpdate = true;
-        return t;
-    };
-    return { map: texture(colour, true), detail: texture(bump) };
-}
-
-const mix = (a, b, t) => a + (b - a) * t;
-const tint = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
-
-const timber = (light, dark, seed, gloss) => {
-    const n = noise(seed);
-    return surface((u, v) => {
-        const wave = n(u * 2, v * 6, 256) * 0.5 + n(u * 4, v * 12, 256) * 0.25;
-        const ring = Math.abs(Math.sin((v * 9 + wave * 2.4) * Math.PI));
-        const pore = n(u * 12, v * 256, 256);
-        const t = Math.min(1, ring ** 0.7 * 0.62 + pore * 0.38);
-        const c = tint(dark, light, t);
-        return [...c, 0.5 + pore * 0.4 + ring * 0.1, gloss + (1 - pore) * 0.16];
-    }, 1.1);
-};
-const woven = (base, seed, threads) => {
-    const n = noise(seed);
-    return surface((u, v) => {
-        const [x, y] = [u * threads, v * threads];
-        const over = (Math.floor(x) + Math.floor(y)) % 2;
-        const h = over ? Math.sin((x % 1) * Math.PI) : Math.sin((y % 1) * Math.PI);
-        const k = 0.74 + h * 0.2 + n(u * 128, v * 128, 128) * 0.16;
-        return [base[0] * k, base[1] * k, base[2] * k, h, 0.95];
-    }, 2);
+const texture = (data, srgb) => {
+    const t = new DataTexture(data, SIZE, SIZE, RGBAFormat);
+    t.wrapS = t.wrapT = RepeatWrapping;
+    t.generateMipmaps = true;
+    t.minFilter = LinearMipmapLinearFilter;
+    t.magFilter = LinearFilter;
+    t.anisotropy = 8;
+    if (srgb) t.colorSpace = SRGBColorSpace;
+    t.needsUpdate = true;
+    return t;
 };
 
-export function createSurfaces(shared, light) {
-    const oak = timber([0.78, 0.62, 0.45], [0.6, 0.44, 0.3], 3, 0.42);
-    const walnut = timber([0.42, 0.27, 0.18], [0.22, 0.13, 0.085], 9, 0.36);
-    const cloth = woven([0.5, 0.53, 0.57], 5, 96);
-    const pile = (() => {
-        const n = noise(21);
-        return surface((u, v) => {
-            const f = n(u * 220, v * 220, 220);
-            const g = n(u * 64, v * 64, 64);
-            const k = 0.6 + f * 0.34 + g * 0.12;
-            return [0.31 * k, 0.345 * k, 0.4 * k, f, 0.98];
-        }, 2.4);
-    })();
-    const rug = (() => {
-        const n = noise(22);
-        return surface((u, v) => {
-            const f = n(u * 180, v * 60, 180);
-            const k = 0.72 + f * 0.3;
-            return [0.66 * k, 0.67 * k, 0.69 * k, f, 0.98];
-        }, 2.2);
-    })();
-    const stone = (() => {
-        const n = noise(31);
-        const turbulence = (u, v) => n(u * 4, v * 4, 4) * 0.5 + n(u * 8, v * 8, 8) * 0.25 + n(u * 16, v * 16, 16) * 0.125 + n(u * 32, v * 32, 32) * 0.06;
-        return surface((u, v) => {
-            const t = turbulence(u, v);
-            const vein = 1 - Math.min(1, Math.abs(Math.sin((u + v + t * 0.9) * Math.PI * 2)) * 6);
-            const k = 0.8 + t * 0.14;
-            const c = tint([k, k * 0.995, k * 0.98], [0.42, 0.45, 0.5], Math.max(0, vein) * 0.38);
-            return [...c, 0.5, 0.2 + t * 0.12];
-        }, 0.2);
-    })();
-    const plaster = (() => {
-        const n = noise(41);
-        return surface((u, v) => {
-            const f = n(u * 90, v * 90, 90) * 0.6 + n(u * 24, v * 24, 24) * 0.4;
-            const k = 0.95 + f * 0.05;
-            return [k, k, k, f, 0.9];
-        }, 0.7);
-    })();
-    const brushed = (() => {
-        const n = noise(51);
-        return surface((u, v) => {
-            const f = n(u * 6, v * 256, 256);
-            const k = 0.82 + f * 0.18;
-            return [k, k, k, f, 0.28 + f * 0.22];
-        }, 0.6);
-    })();
-    // Poured floor: large joints, fine aggregate, a worn polish.
-    const poured = (() => {
-        const n = noise(61);
-        const rnd = random(8);
-        const chips = Array.from({ length: 700 }, () => [rnd(), rnd(), 0.001 + rnd() * 0.0034, rnd()]);
-        const cells = new Map();
-        for (const c of chips) {
-            const key = `${Math.floor(c[0] * 32)}:${Math.floor(c[1] * 32)}`;
-            cells.set(key, [...(cells.get(key) ?? []), c]);
-        }
-        return surface((u, v) => {
-            const cloud = n(u * 5, v * 5, 5) * 0.6 + n(u * 14, v * 14, 14) * 0.4;
-            const grit = n(u * 200, v * 200, 200);
-            let k = 0.5 + cloud * 0.1 + grit * 0.035;
-            for (const [x, y, r, tone] of cells.get(`${Math.floor(u * 32)}:${Math.floor(v * 32)}`) ?? []) {
-                if (Math.hypot(u - x, v - y) < r) k = mix(k, 0.3 + tone * 0.6, 0.55);
-            }
-            const joint = Math.min(u, v) < 0.0022 ? 1 : 0;
-            k *= 1 - joint * 0.55;
-            return [k * 0.985, k, k * 1.025, 0.5 - joint * 0.5, 0.1 + cloud * 0.18 + joint * 0.5];
-        }, 0.5);
-    })();
+export function createSurfaces(shared, light, painted) {
+    const { oak, walnut, cloth, pile, rug, stone, plaster, brushed, poured } = Object.fromEntries(Object.entries(painted).map(([name, { colour, bump }]) => [name, { map: texture(colour, true), detail: texture(bump) }]));
 
     const v2 = (x, y = x) => new Vector2(x, y);
     const defs = {
@@ -161,7 +29,7 @@ export function createSurfaces(shared, light) {
         metal: { color: 0xb9c0c8, tex: brushed, scale: v2(0.5), roughness: 1, metalness: 1 },
         oak: { color: 0xffffff, tex: oak, scale: v2(1.1, 0.55), roughness: 1 },
         walnut: { color: 0xffffff, tex: walnut, scale: v2(1.3, 0.6), roughness: 1 },
-        slat: { color: 0xb8a493, tex: walnut, scale: v2(1.2, 0.5), roughness: 1.3 },
+        slat: { color: 0xb8a493, tex: walnut, scale: v2(1.2, 0.5), roughness: 1.3, fine: true },
         stone: { color: 0xffffff, tex: stone, scale: v2(1.9), roughness: 1 },
         carpet: { color: 0xffffff, tex: pile, scale: v2(0.55), roughness: 1 },
         rug: { color: 0xffffff, tex: rug, scale: v2(0.6), roughness: 1 },
@@ -207,7 +75,7 @@ export function dress(def, shared, light, how = 'point') {
         m.metalness = def.metalness ?? def.from.metalness;
         m.color.copy(def.color === undefined ? def.from.color : new Color(def.color));
     }
-    m.defines = { [`HQ_${how.toUpperCase()}`]: 1, ...(def.tex ? { HQ_TEX: 1 } : {}), ...(def.leaf ? { HQ_LEAF: 1 } : {}), ...(def.glow ? { HQ_GLOW: 1 } : {}) };
+    m.defines = { [`HQ_${how.toUpperCase()}`]: 1,  ...(def.tex ? { HQ_TEX: 1 } : {}), ...(def.leaf ? { HQ_LEAF: 1 } : {}), ...(def.glow ? { HQ_GLOW: 1 } : {}), ...(def.fine ? { HQ_FINE: 1 } : {}) };
     m.userData.own = { uGlow: { value: new Vector3(...(def.glow ?? [0, 0, 0])) }, ...(def.own ?? {}) };
     m.onBeforeCompile = (s) => {
         Object.assign(s.uniforms, shared, m.userData.own);
@@ -259,7 +127,6 @@ export function dress(def, shared, light, how = 'point') {
                 #endif
                 #ifdef HQ_FLOOR
                 uniform sampler2D tFloor, tMirror; uniform vec2 uView; uniform float uMirror;
-                float hqHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
                 #endif
                 float hqRough;`)
             .replace('#include <map_fragment>', `#include <map_fragment>
@@ -287,6 +154,10 @@ export function dress(def, shared, light, how = 'point') {
                 }
                 #endif`)
             .replace('#include <lights_fragment_maps>', `
+                #ifdef HQ_FINE
+                // The shadow map can't resolve gaps this narrow; the bake already knows them.
+                reflectedLight.directDiffuse *= 0.; reflectedLight.directSpecular *= 0.;
+                #endif
                 vec3 hqE = vBake;
                 #ifdef HQ_FLOOR
                 hqE = texture2D(tFloor, vec2(vWorld.x / 24. + .5, vWorld.z / 12. + .5)).rgb;
@@ -306,11 +177,12 @@ export function dress(def, shared, light, how = 'point') {
                 #endif
                 #ifdef HQ_FLOOR
                 {
-                    // A soft mirror: the further something is from the floor, the more it spreads.
-                    vec2 at = gl_FragCoord.xy / uView; vec3 sum = vec3(0.); float spread = .002 + hqRough * .026; float turn = hqHash(gl_FragCoord.xy + fract(uTime) * 61.) * 6.283;
-                    for (int i = 0; i < 8; i++) { float r = sqrt((float(i) + .5) / 8.) * spread, a = turn + float(i) * 2.4; sum += min(texture2D(tMirror, vec2(at.x, at.y) + vec2(cos(a) * .55, sin(a) * 1.5) * r + (normal.xy - normalize(vNormal).xy) * .02).rgb, 6.); }
+                    // A soft mirror: rougher places read a smaller copy of the reflection, so it is smooth without any noise.
+                    vec2 at = gl_FragCoord.xy / uView + (normal.xy - normalize(vNormal).xy) * .02; float spread = .002 + hqRough * .026;
+                    float lod = log2(max(1., spread * float(textureSize(tMirror, 0).y) * 1.1)); vec3 sum = vec3(0.);
+                    for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472 + .4; sum += min(textureLod(tMirror, at + vec2(cos(a) * .5, sin(a) * 1.3) * spread, lod).rgb, 6.); }
                     float f = .07 + .8 * pow(1. - max(0., dot(normalize(vViewPosition), normal)), 4.);
-                    outgoingLight = outgoingLight * (1. - f * .45 * uMirror) + sum / 8. * f * uMirror * (1. - hqRough * .8) * 1.9;
+                    outgoingLight = outgoingLight * (1. - f * .45 * uMirror) + sum / 6. * f * uMirror * (1. - hqRough * .8) * 1.9;
                 }
                 #endif
                 #include <opaque_fragment>`);

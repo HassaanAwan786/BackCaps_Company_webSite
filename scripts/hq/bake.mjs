@@ -49,7 +49,7 @@ for (let c = 0, k = 0; c < 3; c++) {
         last = v;
     }
 }
-writeFileSync(`${out}/light.pack`, gzipSync(steps, { level: 9 }));
+writeFileSync(`${out}/light.bin`, gzipSync(steps, { level: 9 }));
 const w = 1536;
 await sharp(Buffer.from(pack(raw.floor)), { raw: { width: w, height: raw.floor.length / 3 / w, channels: 3 } }).median(3).blur(0.8).webp({ quality: 88, smartSubsample: true }).toFile(`${out}/floor.webp`);
 const open = {};

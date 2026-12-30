@@ -37,4 +37,8 @@
     <If "%{REQUEST_URI} =~ m#^/(public/)?build/assets/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
+    # The office's files carry a version in their address.
+    <If "%{REQUEST_URI} =~ m#^/(public/)?assets/(hq|office)/# && %{QUERY_STRING} =~ /^v=[0-9]+$/">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
 </IfModule>

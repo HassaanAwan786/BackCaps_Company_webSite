@@ -1,7 +1,7 @@
 // A small set of things built from code: vehicles, buildings, parcels and food. No downloads.
 // Colour lives in the points, so a whole truck needs only two or three draws.
 import {
-    BufferAttribute, CapsuleGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, CatmullRomCurve3, Vector2, Vector3,
+    BufferAttribute, BufferGeometry, CapsuleGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial, Shape, SphereGeometry, TorusGeometry, TubeGeometry, CatmullRomCurve3, Vector2, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -17,12 +17,21 @@ export const looks = {
 
 const tint = new Color();
 /** Gather parts, then turn them into one mesh per look. */
+let since = 0;
+/** Let the page breathe whenever building has taken more than a few milliseconds. */
+export const breath = async () => {
+    if (performance.now() - since < 7) return;
+    await new Promise((next) => { setTimeout(next, 4); });
+    since = performance.now();
+};
+
 export class Parts {
     constructor() { this.bins = {}; }
 
     add(look, colour, geometry, matrix) {
-        const g = geometry.index ? geometry.toNonIndexed() : geometry.clone();
-        for (const name of Object.keys(g.attributes)) if (name !== 'position' && name !== 'normal') g.deleteAttribute(name);
+        const source = geometry.index ? geometry.toNonIndexed() : geometry;
+        const g = new BufferGeometry();
+        for (const name of ['position', 'normal']) g.setAttribute(name, new BufferAttribute(source.attributes[name].array.slice(), 3));
         if (matrix) g.applyMatrix4(matrix);
         const n = g.attributes.position.count;
         const c = new Float32Array(n * 3);
@@ -65,7 +74,28 @@ export class Parts {
     }
 }
 
-export const block = (w, h, d, r = 0.04, s = 2) => new RoundedBoxGeometry(w, h, d, s, Math.min(r, w / 2.05, h / 2.05, d / 2.05));
+// Thousands of boxes make a town. One rounded box is worked out per level of detail; every
+// other one only moves its eight corners apart.
+const moulds = {};
+export function block(w, h, d, r = 0.04, s = 2) {
+    const mould = moulds[s] ??= (() => {
+        const g = new RoundedBoxGeometry(1, 1, 1, s, 0.25);
+        const flat = g.index ? g.toNonIndexed() : g;
+        const normal = flat.attributes.normal.array;
+        const corner = flat.attributes.position.array.map((v) => Math.sign(v));
+        const ball = flat.attributes.position.array.map((v, i) => (v - corner[i] * 0.25) / 0.25);
+        return { normal, corner, ball };
+    })();
+    r = Math.min(r, w / 2.05, h / 2.05, d / 2.05);
+    const inner = [w / 2 - r, h / 2 - r, d / 2 - r];
+    const position = new Float32Array(mould.normal.length);
+    // At a corner a point sits on a small ball; its direction from the ball's centre is kept.
+    for (let i = 0; i < position.length; i++) position[i] = mould.corner[i] * inner[i % 3] + mould.ball[i] * r;
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(position, 3));
+    g.setAttribute('normal', new BufferAttribute(mould.normal.slice(), 3));
+    return g;
+}
 export const drum = (r1, r2, h, n = 28) => new CylinderGeometry(r1, r2, h, n);
 const pipe = (points, r, n = 18, k = 8) => new TubeGeometry(new CatmullRomCurve3(points.map((p) => new Vector3(...p))), n, r, k);
 

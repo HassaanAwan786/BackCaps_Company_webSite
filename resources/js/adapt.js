@@ -63,7 +63,7 @@ export function adapt({ grid = () => null, frozen = () => false } = {}) {
         return { low: all[Math.floor(all.length * 0.04)], high: all[Math.ceil((all.length - 1) * 0.96)], middle: all[all.length >> 1] };
     }
 
-    function dress(el, r, white = 1.6) {
+    function dress(el, r, white = 1.6, patient = false) {
         const forLight = (LIGHT + 0.05) / (r.high + 0.05);
         const forDark = (r.low + 0.05) / (DARK + 0.05);
         const now = el.dataset.tone;
@@ -73,7 +73,16 @@ export function adapt({ grid = () => null, frozen = () => false } = {}) {
         // The greater part of the picture decides; the extremes only ask for shade.
         const light = (LIGHT + 0.05) / (r.middle + 0.05) * lean('light') >= (r.middle + 0.05) / (DARK + 0.05) * lean('dark');
         const tone = light ? 'light' : 'dark';
-        if (now !== tone) el.dataset.tone = tone;
+        if (now !== tone) {
+            // Words wait until the picture has settled on its brightness, or they would blink
+            // while the camera travels.
+            if (now && patient) {
+                if (el.want !== tone) { el.want = tone; el.since = performance.now(); }
+                if (performance.now() - el.since < 160) { again(); return now; }
+            }
+            el.dataset.tone = tone;
+        }
+        el.want = null;
         let veil = 0;
         if (light && forLight < NEED) veil = 1 - gamma((LIGHT + 0.05) / NEED - 0.05) / gamma(r.high);
         if (!light && forDark < NEED) veil = (gamma(NEED * (DARK + 0.05) - 0.05) - gamma(r.low)) / (1 - gamma(r.low));
@@ -115,10 +124,12 @@ export function adapt({ grid = () => null, frozen = () => false } = {}) {
             const box = (el.querySelector('[data-measure]') ?? el).getBoundingClientRect();
             if (box.bottom < 0 || box.top > innerHeight || !box.width) continue;
             const r = range(box, data);
-            if (r) dress(el, r, 2.2);
+            if (r) dress(el, r, 2.2, true);
         }
     }
 
+    let later = 0;
+    const again = () => { clearTimeout(later); later = setTimeout(() => soon(), 120); };
     let queued = false;
     const soon = () => {
         if (queued) return;

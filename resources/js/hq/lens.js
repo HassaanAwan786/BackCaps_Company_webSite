@@ -1,9 +1,12 @@
-// The camera's glass and film: depth of field, bloom, tone and grain.
+// The camera's glass and film: a little depth of field, bloom, tone and grain.
 import { DepthTexture, HalfFloatType, LinearFilter, Mesh, NearestFilter, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, UnsignedIntType, Vector2, WebGLRenderTarget } from 'three';
 
 const VERTEX = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }';
 
-export function createLens(renderer, { samples }) {
+// Undoes the squeezing the surfaces do, see headquarters.js.
+const OPEN = 'vec3 open(vec3 c){ return c / max(.02, 1. - max(c.r, max(c.g, c.b))); }';
+
+export function createLens(renderer, { samples, small: phone = false }) {
     const target = (options = {}) => new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: false, ...options });
     const scene = target({ depthBuffer: true, samples });
     scene.depthTexture = new DepthTexture(4, 4, UnsignedIntType);
@@ -25,22 +28,25 @@ export function createLens(renderer, { samples }) {
         float coc(float m){ return clamp(blur * (m - focus) / m, -1., 1.); }`;
 
     // Half size, with the blur amount in alpha.
-    const shrink = shader({ t: { value: scene.texture }, d: { value: scene.depthTexture }, px: size, ...view }, `uniform sampler2D t, d; uniform vec2 px; varying vec2 vUv; ${COC}
-        void main(){ vec3 c = vec3(0.); float w = 0., k = 0.; for (int i = 0; i < 4; i++) { vec2 o = (vec2(float(i & 1), float(i >> 1)) - .5) / px; vec3 s = min(texture2D(t, vUv + o).rgb, vec3(24.)); float a = 1. / (1. + max(s.r, max(s.g, s.b))); c += s * a; w += a; float q = coc(metres(texture2D(d, vUv + o).x)); if (abs(q) > abs(k)) k = q; } gl_FragColor = vec4(c / w, k); }`);
+    const shrink = shader({ t: { value: scene.texture }, d: { value: scene.depthTexture }, px: size, ...view }, `uniform sampler2D t, d; uniform vec2 px; varying vec2 vUv; ${COC} ${OPEN}
+        void main(){ vec3 c = vec3(0.); float k = 0.; for (int i = 0; i < 4; i++) { vec2 o = (vec2(float(i & 1), float(i >> 1)) - .5) / px; c += texture2D(t, vUv + o).rgb * .25; if (blur > .01) { float q = coc(metres(texture2D(d, vUv + o).x)); if (abs(q) > abs(k)) k = q; } } gl_FragColor = vec4(min(open(c), vec3(24.)), k); }`);
     const bokeh = shader({ t: { value: half.texture }, px: { value: new Vector2(1, 1) }, turn: { value: 0 } }, `uniform sampler2D t; uniform vec2 px; uniform float turn; varying vec2 vUv;
         void main(){ vec4 mid = texture2D(t, vUv); vec3 c = mid.rgb; float w = 1., near = max(0., -mid.a); const float R = 13.; float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283;
-          for (int i = 1; i < 44; i++) { float r = sqrt(float(i) / 43.) * R, a = float(i) * 2.39996 + a0; vec4 s = texture2D(t, vUv + vec2(cos(a), sin(a)) * r * px);
+          for (int i = 1; i < ${phone ? 26 : 44}; i++) { float r = sqrt(float(i) / ${phone ? '25.' : '43.'}) * R, a = float(i) * 2.39996 + a0; vec4 s = texture2D(t, vUv + vec2(cos(a), sin(a)) * r * px);
             float reach = abs(s.a) * R; if (s.a > mid.a) reach = min(reach, abs(mid.a) * R * 1.6 + .4); float k = smoothstep(r - 1.2, r + 1.2, reach); float spark = 1. + min(4., max(s.r, max(s.g, s.b))) * .5; c += s.rgb * k * spark; w += k * spark; near = max(near, k * max(0., -s.a)); }
           gl_FragColor = vec4(c / w, max(abs(mid.a), near)); }`);
     const down = shader({ t: { value: null }, px: { value: new Vector2(1, 1) }, first: { value: 0 } }, `uniform sampler2D t; uniform vec2 px; uniform float first; varying vec2 vUv;
         void main(){ vec3 c = texture2D(t, vUv).rgb * .25; for (int i = 0; i < 4; i++) { float a = float(i) * 1.5708 + .7854; c += texture2D(t, vUv + vec2(cos(a), sin(a)) * px * 1.5).rgb * .1875; } if (first > .5) { float l = max(c.r, max(c.g, c.b)); c *= smoothstep(.95, 2.6, l); } gl_FragColor = vec4(c, 1.); }`);
     const up = shader({ t: { value: null }, b: { value: null }, px: { value: new Vector2(1, 1) } }, `uniform sampler2D t, b; uniform vec2 px; varying vec2 vUv;
         void main(){ vec3 c = vec3(0.); for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) c += texture2D(t, vUv + vec2(float(x), float(y)) * px).rgb * (x == 0 ? 2. : 1.) * (y == 0 ? 2. : 1.); gl_FragColor = vec4(c / 16. * .8 + texture2D(b, vUv).rgb, 1.); }`);
-    const develop = shader({ t: { value: scene.texture }, s: { value: soft.texture }, g: { value: back[0].texture }, px: size, time: { value: 0 }, exposure: { value: 1 }, grain: { value: 0.013 }, bloom: { value: 0.16 }, fade: { value: 0 }, blurOn: { value: 1 }, warmth: { value: 0 } }, `uniform sampler2D t, s, g; uniform vec2 px; uniform float time, exposure, grain, bloom, fade, blurOn, warmth; varying vec2 vUv;
+    const develop = shader({ t: { value: scene.texture }, s: { value: soft.texture }, g: { value: back[0].texture }, px: size, time: { value: 0 }, exposure: { value: 1 }, grain: { value: 0.006 }, bloom: { value: 0.16 }, fade: { value: 0 }, blurOn: { value: 1 }, warmth: { value: 0 } }, `uniform sampler2D t, s, g; uniform vec2 px; uniform float time, exposure, grain, bloom, fade, blurOn, warmth; varying vec2 vUv; ${OPEN}
         float hash(vec2 p, float t){ vec3 q = fract(vec3(p.xyx) * vec3(.1031, .1030, .0973) + t); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
         vec3 film(vec3 x){ x *= .72; return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
-        void main(){ vec2 off = (vUv - .5) * .0011; vec3 c = texture2D(t, vUv).rgb; c.r = texture2D(t, vUv + off).r; c.b = texture2D(t, vUv - off).b;
-          vec4 q = texture2D(s, vUv) * .28; for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; q += texture2D(s, vUv + vec2(cos(a), sin(a)) * 2.6 / px) * .12; } c = mix(c, q.rgb, smoothstep(.05, .32, q.a) * blurOn); c += texture2D(g, vUv).rgb * bloom;
+        void main(){ vec2 o = 1. / px; vec3 c = texture2D(t, vUv).rgb;
+          // Sharpen towards the neighbours' range and never past it, so edges get crisp without halos.
+          vec3 up = texture2D(t, vUv + vec2(0., o.y)).rgb, e = texture2D(t, vUv + vec2(o.x, 0.)).rgb, u = texture2D(t, vUv - vec2(0., o.y)).rgb, v = texture2D(t, vUv - vec2(o.x, 0.)).rgb;
+          c = open(clamp(c + (c - (up + e + u + v) * .25) * .55, min(c, min(min(up, e), min(u, v))), max(c, max(max(up, e), max(u, v)))));
+          if (blurOn > .5) { vec4 q = texture2D(s, vUv) * .28; for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; q += texture2D(s, vUv + vec2(cos(a), sin(a)) * 2.6 / px) * .12; } c = mix(c, q.rgb, smoothstep(.06, .34, q.a)); } c += texture2D(g, vUv).rgb * bloom;
           float r = length((vUv - .5) * vec2(1.05, .9)); c *= mix(1., .62, smoothstep(.38, .86, r)); c *= mix(vec3(1.), vec3(1.03, 1., .95), warmth);
           c = film(c * exposure); float l = dot(c, vec3(.2126, .7152, .0722)); c = mix(vec3(l), c, 1.06); c = pow(c, vec3(1. / 2.2));
           // Grain sits mostly in the mid-tones, like film.

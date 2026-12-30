@@ -29,8 +29,8 @@
     description="BackCAPS designs AI agent workflows around your own process, with assigned roles, limited tool access and a person approving what matters.">
 
     <div class="world" data-world data-assets="{{ asset('assets') }}/" aria-hidden="true">
-        <picture class="world-still" data-still="evening"><img src="{{ asset('assets/hq/hero-evening.webp') }}" alt="" width="1920" height="1080" loading="lazy"></picture>
-        <picture class="world-still" data-still="day"><img src="{{ asset('assets/hq/hero-day.webp') }}" alt="" width="1920" height="1080" loading="lazy"></picture>
+        <picture class="world-still" data-still="evening"><img src="{{ asset('assets/hq/hero-evening.webp?v=5') }}" alt="" width="1920" height="1080" loading="lazy"></picture>
+        <picture class="world-still" data-still="day"><img src="{{ asset('assets/hq/hero-day.webp?v=5') }}" alt="" width="1920" height="1080" loading="lazy"></picture>
     </div>
 
     <section class="page-head">

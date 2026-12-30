@@ -1,4 +1,4 @@
-// Builds public/assets/office/office.glb from the private source GLBs.
+// Builds public/assets/office/office.bin from the private source GLBs.
 //
 //   node scripts/hq/build-models.mjs <folder with desk.glb, chair.glb, ...>
 //
@@ -15,7 +15,7 @@ import sharp from 'sharp';
 
 const source = process.argv[2];
 if (!source) throw new Error('Pass the folder that holds the source GLBs.');
-const target = resolve(import.meta.dirname, '../../public/assets/office/office.glb');
+const target = resolve(import.meta.dirname, '../../public/assets/office/office.bin');
 
 // Share of the triangles to keep. The chair and cart carry most of the geometry.
 const keep = { chair: 0.24, armchair: 0.9, coffeetable: 1, floorlamp: 0.7, cart: 0.2, printer: 0.5 };
@@ -53,4 +53,4 @@ for (const [name, ratio] of Object.entries(keep)) {
 all.getRoot().setDefaultScene(scene);
 await all.transform(dedup(), prune(), unpartition(), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
 await io.write(target, all);
-console.log('office.glb', Math.round(statSync(target).size / 1024), 'KB');
+console.log('office.bin', Math.round(statSync(target).size / 1024), 'KB');

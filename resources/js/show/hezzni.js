@@ -2,7 +2,7 @@
 // the whole city comes into view.
 import { BoxGeometry, BufferAttribute, BufferGeometry, CurvePath, DoubleSide, Group, InstancedMesh, LatheGeometry, LineCurve3, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, QuadraticBezierCurve3, Shape, ShapeGeometry, SphereGeometry, Vector2, Vector3 } from 'three';
 import { at, random } from '../hq/shapes.js';
-import { Parts, block, car, drum, looks, palm, person } from './kit.js';
+import { Parts, block, breath, car, drum, looks, palm, person } from './kit.js';
 import { mix, part, pause, track } from './stage.js';
 import { footing, ground } from './town.js';
 
@@ -18,7 +18,7 @@ function arch(w, h) {
     return new ShapeGeometry(s, 8);
 }
 
-function town() {
+async function town() {
     const p = new Parts();
     const rnd = random(17);
     const palms = [];
@@ -31,6 +31,7 @@ function town() {
         const square = i === -1 && j === 1;
         const garden = (i === 1 && j === -1) || (i === -4 && j === -2) || (i === 3 && j === 1);
         p.add('matt', square ? 0xf3e6d3 : garden ? 0x93c08e : 0xb9cdc0, block(BX - 4.2, 0.2, BZ - 4.2, 0.09), at(cx, 0.1, cz));
+        await breath();
         if (square) continue;
         if (garden) {
             p.add('matt', 0xf3e6d3, block(BX - 4.4, 0.03, 1, 0.01, 1), at(cx, 0.21, cz)).add('matt', 0xf3e6d3, block(1, 0.03, BZ - 4.4, 0.01, 1), at(cx, 0.21, cz));
@@ -119,7 +120,7 @@ function pin(tone) {
 
 export async function build({ scene, camera, view, wide }) {
     scene.add(ground(0xe9efea, 420));
-    const { p, palms } = town();
+    const { p, palms } = await town();
     await pause();
     scene.add(p.build());
     await pause();

@@ -2,15 +2,7 @@
 // the same vertices in the same order, because the baked light is stored per vertex.
 import { BufferAttribute, BufferGeometry, Euler, Matrix4, Quaternion, Vector3 } from 'three';
 
-export function random(seed) {
-    let a = seed;
-    return () => {
-        a = (a + 0x6d2b79f5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
-}
+export { random } from './random.js';
 
 // Rows of positions along one side: tight at the rounded edge, then no wider than `step`.
 function marks(half, r, step) {

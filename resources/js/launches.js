@@ -89,7 +89,12 @@ const films = {
 const able = () => !navigator.connection?.saveData && 'WebGL2RenderingContext' in window && (navigator.deviceMemory ?? 8) >= 4;
 const scenes = { agentcaps: () => import('./show/agentcaps.js'), karighar: () => import('./show/karighar.js'), hezzni: () => import('./show/hezzni.js'), parcel: () => import('./show/parcel.js'), order: () => import('./show/order.js'), loaders: () => import('./show/loaders.js') };
 const rest = () => new Promise((done) => { if ('requestIdleCallback' in window) requestIdleCallback(done, { timeout: 500 }); else setTimeout(done, 60); });
-let queue = Promise.resolve();
+// The office at the top of the page goes first.
+const first = document.querySelector('[data-world]') && able() ? new Promise((done) => {
+    document.documentElement.addEventListener('office', () => setTimeout(done, 400), { once: true });
+    setTimeout(done, 9000);
+}) : Promise.resolve();
+let queue = first;
 
 function animate(launch, wide) {
     const canvas = launch.querySelector('[data-scene]');

@@ -1,7 +1,7 @@
 // Streets that can roll past for ever: one stretch of road, repeated three times.
 import { Group, PlaneGeometry, Mesh, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture } from 'three';
 import { at, random } from '../hq/shapes.js';
-import { Parts, block, drum, tree } from './kit.js';
+import { Parts, block, breath, drum, tree } from './kit.js';
 
 const PI = Math.PI;
 const pane = (w, h) => new PlaneGeometry(w, h);
@@ -32,12 +32,13 @@ function building(p, rnd, c, x, z, w, h, d) {
 }
 
 /** Everything beside and on the road, `period` metres long. */
-export function street(c, { period = 48, seed = 3, tall = 1, far = -8.6 } = {}) {
+export async function street(c, { period = 48, seed = 3, tall = 1, far = -8.6 } = {}) {
     const rnd = random(seed);
     const p = new Parts();
     let x = -period / 2;
     while (x < period / 2 - 3) {
         const w = Math.min(5 + rnd() * 3.4, period / 2 - x);
+        await breath();
         building(p, rnd, c, x + w / 2, far, w - 0.3, (5.6 + rnd() * 5) * tall, 5);
         x += w;
     }
@@ -54,7 +55,9 @@ export function street(c, { period = 48, seed = 3, tall = 1, far = -8.6 } = {}) 
         for (const s of [-1, 1]) p.add('matt', c.post, block(0.07, 0.45, 0.36, 0.02), at(lx + 2.6 + s * 0.6, 0.36, -3.7));
     }
     const piece = new Group();
+    await breath();
     piece.add(p.build());
+    await breath();
     const green = tree(c.leaf, c.trunk, seed);
     piece.add(green.repeat(Array.from({ length: 6 }, (_, i) => at(-period / 2 + 5.5 + i * 8 + rnd() * 1.6, 0.12, -3.75, 0, rnd() * 6))));
 

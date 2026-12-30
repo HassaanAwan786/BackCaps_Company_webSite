@@ -445,19 +445,16 @@ function walkway(k, list) {
     plant(k, { x: -11.3, z: 5.1, h: 1.7, kind: 'fig', seed: 71, pot: 0.25 });
 }
 
-export function build() {
+const turn = () => new Promise((next) => { setTimeout(next); });
+export async function build() {
     const k = new Kit();
     const list = [];
     const glass = [];
     LAMPS.length = 0;
-    shell(k);
-    glassRooms(k, glass);
-    workspace(k, list);
-    meetingRoom(k, list);
-    directorsOffice(k, list);
-    servers(k);
-    lounge(k, list);
-    reception(k, list);
-    walkway(k, list);
+    // Room by room, with a pause after each, so the page stays responsive meanwhile.
+    for (const room of [() => shell(k), () => glassRooms(k, glass), () => workspace(k, list), () => meetingRoom(k, list), () => directorsOffice(k, list), () => servers(k), () => lounge(k, list), () => reception(k, list), () => walkway(k, list)]) {
+        room();
+        await turn();
+    }
     return { parts: k.parts, spots: k.spots, list, glass, lamps: LAMPS.slice() };
 }

@@ -5,10 +5,16 @@ import { build } from './plan.js';
 export const FLOOR = { w: 1536, h: 768 };
 export const GRID = { w: 25, h: 13 };
 
-export function assemble() {
-    const plan = build();
+export async function assemble() {
+    const plan = await build();
     let start = 0;
-    const meshes = [...plan.parts].map(([material, parts]) => {
+    let since = performance.now();
+    const meshes = [];
+    for (const [material, parts] of plan.parts) {
+        if (performance.now() - since > 8) {
+            await new Promise((next) => { setTimeout(next); });
+            since = performance.now();
+        }
         let points = 0;
         let corners = 0;
         for (const part of parts) {
@@ -38,7 +44,7 @@ export function assemble() {
         geometry.setIndex(new BufferAttribute(index, 1));
         const mesh = { material, geometry, start, count: points };
         start += points;
-        return mesh;
-    });
+        meshes.push(mesh);
+    }
     return { ...plan, parts: null, meshes, points: start };
 }

@@ -167,7 +167,7 @@ export async function build({ scene, camera, view, wide }) {
 
     await pause();
     const palette = { walls: [0xfff0cf, 0xf7b98f, 0xffe0a1, 0xf4977a], edge: 0xffffff, frame: 0xffffff, glass: 0x8a5a3a, glow: 0xfff6dc, door: 0x9c3b2c, accents: [0xe8543f, 0x2f8f83], path: 0xffe6b0, paint: 0xfff6e2, post: 0x6b4631, leaf: 0x86b257, trunk: 0x7a5238 };
-    const town = street(palette, { seed: 23, period: 48 });
+    const town = await street(palette, { seed: 23, period: 48 });
     await pause();
     const way = tarmac(0x8b6a4c);
     const outside = new Group();

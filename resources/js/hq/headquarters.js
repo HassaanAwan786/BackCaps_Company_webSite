@@ -1,7 +1,7 @@
 // The live headquarters. It is lit by the bake, so a frame is mostly drawing.
 import {
-    BufferAttribute, Color, CubeCamera, DirectionalLight, HalfFloatType, InstancedBufferAttribute, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshStandardMaterial,
-    PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, PMREMGenerator, PointLight, Points, Quaternion, Scene, ShaderMaterial, TextureLoader, Vector2, Vector3, Vector4,
+    BufferAttribute, Color, CubeCamera, DirectionalLight, HalfFloatType, InstancedBufferAttribute, InstancedMesh, LinearFilter, LinearMipmapLinearFilter, Matrix4, Mesh, MeshStandardMaterial,
+    PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, PMREMGenerator, PointLight, Points, Quaternion, Scene, ShaderMaterial, Texture, Vector2, Vector3, Vector4,
     WebGLCubeRenderTarget, WebGLRenderer, WebGLRenderTarget, AdditiveBlending, BufferGeometry, DoubleSide,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -9,25 +9,13 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { assemble, GRID } from './assemble.js';
 import { createCity, createDust, createShafts } from './city.js';
 import { createCourier } from './courier.js';
+import { gather } from './files.js';
 import { createLens } from './lens.js';
 import { createScreens } from './screens.js';
 import { createSurfaces, dress } from './surfaces.js';
 
 const SUN = new Vector3(0.42, 0.52, 0.86).normalize();
 const ROUND = ['director', 'intake', 'reception', 'scheduling', 'servers'];
-// The light arrives as steps between neighbouring points, six bits each, squeezed.
-async function unpack(response) {
-    const steps = new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-    const n = steps.length / 3;
-    const out = new Uint8Array(steps.length);
-    for (let c = 0, k = 0; c < 3; c++) {
-        for (let i = 0, v = 0; i < n; i++) {
-            v = (v + steps[k++]) & 255;
-            out[i * 3 + c] = Math.round((v * 255) / 63);
-        }
-    }
-    return out;
-}
 const breathe = () => new Promise((done) => setTimeout(done));
 
 export async function createHeadquarters(canvas, { assets = '/assets/', small = false, evening = 1, onLost, still = false } = {}) {
@@ -37,12 +25,10 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     renderer.shadowMap.autoUpdate = false;
     renderer.info.autoReset = false;
 
-    const [gltf, bin, info, floorPicture] = await Promise.all([
-        new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${assets}office/office.glb`),
-        fetch(`${assets}hq/light.pack`).then((r) => { if (!r.ok) throw new Error('light'); return unpack(r); }),
-        fetch(`${assets}hq/light.json`).then((r) => r.json()),
-        new TextureLoader().loadAsync(`${assets}hq/floor.webp`),
-    ]).catch((error) => { renderer.dispose(); throw error; });
+    const [furniture, bin, info, floorImage, painted] = await gather(assets).catch((error) => { renderer.dispose(); throw error; });
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(furniture.slice(0), '');
+    const floorPicture = new Texture(floorImage);
+    floorPicture.needsUpdate = true;
     const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
     const baked = bin;
     const grid = bytes(info.grid);
@@ -52,14 +38,15 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     await breathe();
 
     const shared = {
+        small, uSqueeze: { value: 1 },
         uTime: { value: 0 }, uEvening: { value: evening }, uRain: { value: 0 }, uPixel: { value: 1 }, uGlowPower: { value: 1 },
         uSky: { value: new Vector3() }, uLamp: { value: new Vector3() }, uSun: { value: new Vector3() },
         tFloor: { value: floorPicture }, tMirror: { value: null }, uView: { value: new Vector2(1, 1) }, uMirror: { value: 1 },
     };
     const scene = new Scene();
-    const surfaces = createSurfaces(shared, light);
+    const surfaces = createSurfaces(shared, light, painted);
     await breathe();
-    const plan = assemble();
+    const plan = await assemble();
     if (plan.points * 3 !== baked.length) { renderer.dispose(); throw new Error('The baked light belongs to another version of the plan.'); }
     await breathe();
 
@@ -139,8 +126,8 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
             if (node.name === 'chair') chairs.push({ mesh, items });
             scene.add(mesh);
         });
+        await breathe();
     }
-    await breathe();
 
     const glass = new MeshStandardMaterial({ color: 0xa9bfd2, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.07, depthWrite: false, side: DoubleSide });
     glass.onBeforeCompile = (s) => {
@@ -184,10 +171,20 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     scene.add(beacon);
 
     const camera = new PerspectiveCamera(40, 1, 0.12, 900);
-    const lens = createLens(renderer, { samples: small ? 2 : 4 });
+    const lens = createLens(renderer, { samples: 4, small });
+    squeeze(scene, shared);
+
+    // Things too small to matter in a floor that is only half a mirror.
+    const minor = [];
+    scene.traverse((o) => { if (o.isMesh && ['leaf', 'book1', 'book2', 'book3', 'paper', 'ceramic', 'soil', 'bark', 'brass', 'art'].some((name) => o.material === surfaces.made[name])) minor.push(o); });
+    if (small) {
+        // On a phone the courier has its painted shade; the sun's shadows are drawn once.
+        courier.group.traverse((o) => { o.castShadow = false; });
+        minor.push(...chairs.map(({ mesh }) => mesh));
+    }
 
     // A flipped camera draws what the floor reflects.
-    const mirror = new WebGLRenderTarget(4, 4, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, samples: 0 });
+    const mirror = new WebGLRenderTarget(4, 4, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter, samples: 0 });
     shared.tMirror.value = mirror.texture;
     const below = new PerspectiveCamera();
     const clip = new Plane(new Vector3(0, 1, 0), 0);
@@ -211,11 +208,13 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         m[6] = c.y;
         m[10] = c.z + 1;
         m[14] = c.w;
-        const hidden = [floor, courier.line, dust, steam, shafts];
+        const hidden = [floor, courier.line, dust, steam, shafts, ...minor];
         hidden.forEach((o) => { o.visible = false; });
+        shared.uSqueeze.value = 0;
         renderer.setRenderTarget(mirror);
         renderer.clear();
         renderer.render(scene, below);
+        shared.uSqueeze.value = 1;
         hidden.forEach((o) => { o.visible = true; });
     }
 
@@ -236,11 +235,17 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
             const hidden = [dust, steam, shafts, courier.group, courier.line, city.getObjectByName('traffic')];
             hidden.forEach((o) => { o.visible = false; });
             shared.uMirror.value = 0;
-            if (!side) probe.updateCoordinateSystem();
+            shared.uSqueeze.value = 0;
+            if (!side) {
+                probe.coordinateSystem = renderer.coordinateSystem;
+                probe.updateCoordinateSystem();
+                probe.updateMatrixWorld();
+            }
             renderer.setRenderTarget(cube, side);
             renderer.clear();
             renderer.render(scene, probe.children[side]);
             shared.uMirror.value = 1;
+            shared.uSqueeze.value = 1;
             hidden.forEach((o) => { o.visible = true; });
             side += 1;
             return;
@@ -255,8 +260,10 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         const hidden = [dust, steam, shafts, courier.group, courier.line, city.getObjectByName('traffic')];
         hidden.forEach((o) => { o.visible = false; });
         shared.uMirror.value = 0;
+        shared.uSqueeze.value = 0;
         probe.update(renderer, scene);
         shared.uMirror.value = 1;
+        shared.uSqueeze.value = 1;
         hidden.forEach((o) => { o.visible = true; });
         const next = pmrem.fromCubemap(cube.texture);
         scene.environment = next.texture;
@@ -268,7 +275,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     let scale = 1;
     function resize(w = canvas.clientWidth, h = canvas.clientHeight, ratio) {
         if (!w || !h) return;
-        const dpr = ratio ?? Math.min(devicePixelRatio, small ? 1.4 : 1.5, Math.sqrt((small ? 1.1e6 : 2.6e6) / (w * h))) * scale;
+        const dpr = ratio ?? Math.min(devicePixelRatio, 2, Math.sqrt((small ? 1.35e6 : 4.2e6) / (w * h))) * scale;
         const [W, HH] = [Math.max(2, Math.round(w * dpr)), Math.max(2, Math.round(h * dpr))];
         if (W === size.x && HH === size.y) return;
         size.set(W, HH);
@@ -300,7 +307,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     applyMood();
 
     // The eye. Goals arrive from the page; the camera follows with some weight.
-    const goal = { p: new Vector3(-10.6, 1.8, 1.2), t: new Vector3(3, 1.2, -0.2), fov: 42, focus: 8, blur: 0.22 };
+    const goal = { p: new Vector3(-10.6, 1.8, 1.2), t: new Vector3(3, 1.2, -0.2), fov: 42, focus: 8, blur: 0 };
     const now = { p: goal.p.clone(), t: goal.t.clone(), fov: goal.fov, focus: goal.focus, blur: goal.blur };
     const pointer = new Vector2();
     const drift = new Vector2();
@@ -312,7 +319,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         goal.t.set(...view.t);
         goal.fov = view.fov ?? 42;
         goal.focus = view.focus ?? goal.p.distanceTo(goal.t);
-        goal.blur = view.blur ?? 0.22;
+        goal.blur = view.blur ?? 0;
         ease = e;
         if (instant) {
             now.p.copy(goal.p);
@@ -375,7 +382,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         renderer.info.reset();
         reflectSide();
         const lit = sun.intensity > 0.01;
-        if (!mirrorDue || (lit && (!shadowed || courier.driving))) {
+        if (!mirrorDue || (lit && (!shadowed || (!small && courier.driving && !(mirrorDue % 2))))) {
             renderer.shadowMap.needsUpdate = true;
             shadowed = true;
         }
@@ -384,10 +391,11 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         renderer.setRenderTarget(lens.scene);
         renderer.clear();
         renderer.render(scene, camera);
-        lens.draw(camera, { time, focus: now.focus, blur: now.blur * (small ? 0.8 : 1), exposure: exposure * (1.02 + mood * 0.12) });
+        lens.draw(camera, { time, focus: now.focus, blur: now.blur, exposure: exposure * (1.02 + mood * 0.12) });
     }
 
-    // Slower computers get fewer pixels before they get fewer frames.
+    // Slower computers get fewer pixels before they get fewer frames. A phone that saves power
+    // shows 30 frames a second whatever we do, so if fewer pixels don't help, they come back.
     let frame = 0;
     let last = 0;
     let running = false;
@@ -396,13 +404,15 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     let slow = 0;
     let quick = 0;
     let skip = false;
+    let capped = 0;
+    let before = 0;
     let active = performance.now();
     const stats = { frames: 0, ms: 0 };
     const seen = new Uint8Array(32 * 18 * 4);
     function tick(at) {
         frame = requestAnimationFrame(tick);
         const dt = Math.max(0.001, Math.min(0.05, (at - last) / 1000 || 0.016));
-        const calm = at - active > 3500 && !courier.driving && Math.abs(mood - moodTo) < 0.002;
+        const calm = at - active > (small ? 700 : 3500) && (small || !courier.driving) && Math.abs(mood - moodTo) < 0.002;
         // At rest, half the frames are enough for rain and dust.
         if (calm && (skip = !skip)) return;
         const gap = at - last;
@@ -410,15 +420,28 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         step(dt);
         api.onframe?.();
         draw();
-        if (!(shown % 14)) lens.peek(seen);
+        if (!(shown % 8)) lens.peek(seen);
         shown += 1;
         stats.frames = shown;
         stats.ms += (gap - stats.ms) * 0.06;
-        if (shown > 20 && !calm && !still) {
-            slow = gap > 24 ? slow + 1 : Math.max(0, slow - 1);
-            quick = gap < 17.5 ? quick + 1 : 0;
-            if (slow > 24 && scale > 0.5) { scale *= 0.84; slow = 0; resize(); }
-            if (quick > 600 && scale < 1) { scale = Math.min(1, scale * 1.08); quick = 0; resize(); }
+        if (shown > 40 && !calm && !still && gap < 200) {
+            const limit = Math.max(24, capped * 1.4);
+            slow = gap > limit ? slow + 1 : Math.max(0, slow - 1);
+            quick = gap < Math.max(17.5, capped * 1.1) ? quick + 1 : 0;
+            if (slow > 45) {
+                slow = 0;
+                if (before && stats.ms > before * 0.88) {
+                    capped = stats.ms;
+                    scale = 1;
+                    before = 0;
+                    resize();
+                } else if (scale > 0.62) {
+                    before = stats.ms;
+                    scale *= 0.8;
+                    resize();
+                }
+            }
+            if (quick > 600 && scale < 1) { scale = Math.min(1, scale * 1.12); quick = 0; before = 0; resize(); }
         }
     }
     function run(on) {
@@ -459,8 +482,22 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     resize(still ? 1280 : undefined, still ? 720 : undefined, still ? 1 : undefined);
     step(0.016);
     renderer.shadowMap.needsUpdate = true;
+    // An empty reflection first, so that every shader is prepared once, in its final form.
+    renderer.setRenderTarget(cube);
+    renderer.clear();
+    surroundings = pmrem.fromCubemap(cube.texture);
+    scene.environment = surroundings.texture;
+    renderer.setRenderTarget(lens.scene);
     await renderer.compileAsync(scene, camera).catch(() => {});
-    reflect();
+    await breathe();
+    if (still) reflect();
+    else {
+        // Then the real one, a side at a time.
+        side = 0;
+        while (side >= 0) { reflectSide(); await breathe(); }
+        draw();
+        await breathe();
+    }
 
     const api = {
         onframe: null,
@@ -487,6 +524,30 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
         get info() { return { ...renderer.info.render, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, scale, width: size.x, height: size.y }; },
     };
     return api;
+}
+
+// Bright lights next to dark walls make jagged edges when their pixels are averaged. Every
+// surface therefore hands over its brightness squeezed below one, and the lens lets it out again.
+function squeeze(scene, shared) {
+    const last = ' gl_FragColor.rgb /= 1. + uSqueeze * max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b)); }';
+    const wrap = (code) => `uniform float uSqueeze;\n${code.slice(0, code.lastIndexOf('}'))}${last}`;
+    const seen = new Set();
+    scene.traverse(({ material: m }) => {
+        if (!m || seen.has(m)) return;
+        seen.add(m);
+        if (m.isShaderMaterial) {
+            m.uniforms.uSqueeze = shared.uSqueeze;
+            m.fragmentShader = wrap(m.fragmentShader);
+            return;
+        }
+        const [inner, key] = [m.onBeforeCompile, m.customProgramCacheKey()];
+        m.onBeforeCompile = (s, r) => {
+            inner.call(m, s, r);
+            s.uniforms.uSqueeze = shared.uSqueeze;
+            s.fragmentShader = wrap(s.fragmentShader);
+        };
+        m.customProgramCacheKey = () => `${key}+squeeze`;
+    });
 }
 
 const [spot, spinner, sizes, axis] = [new Vector3(), new Quaternion(), new Vector3(), new Vector3(0, 1, 0)];

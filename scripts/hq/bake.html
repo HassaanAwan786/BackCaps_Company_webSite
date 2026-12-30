@@ -7,9 +7,9 @@ import { MeshBVH, MeshBVHUniformStruct, FloatVertexAttributeTexture, BVHShaderGL
 import { assemble, FLOOR, GRID } from '/resources/js/hq/assemble.js';
 import { ALBEDO, ROOM } from '/resources/js/hq/plan.js';
 
-const plan = assemble();
+const plan = await assemble();
 const renderer = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), powerPreference: 'high-performance' });
-const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/office/office.glb');
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/office/office.bin');
 gltf.scene.updateMatrixWorld(true);
 
 // Models as plain world-space geometry, one unit high.

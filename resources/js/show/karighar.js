@@ -107,7 +107,7 @@ function calendar() {
 }
 
 export async function build({ scene, camera, view, wide }) {
-    const behind = street(palette, { seed: 31, period: 48 });
+    const behind = await street(palette, { seed: 31, period: 48 });
     behind.position.z = -13;
     const road = tarmac(0x0a4722);
     road.position.z = 10.2;

@@ -55,7 +55,9 @@ Section links that already existed still work: `#work`, `#services`, `#own`, `#t
 node scripts/hq/render-scenes.mjs loaders
 ```
 
-**Light is baked.** `public/assets/hq/light.pack` stores path-traced light for every point of `plan.js`. After any change to the plan's geometry, bake again (about eight minutes) or the scene refuses to start and the still picture stays:
+**Loading.** `hq/files.js` asks for the office's files as soon as the page's script runs and paints the wood, stone and cloth in workers (`hq/paint.js`). Building happens in short slices. When `office.bin`, `light.bin`, `light.json`, `floor.webp` or a still picture changes, raise `VERSION` there and the `?v=` in the views, because browsers keep these files for a year.
+
+**Light is baked.** `public/assets/hq/light.bin` stores path-traced light for every point of `plan.js`. After any change to the plan's geometry, bake again (about eight minutes) or the scene refuses to start and the still picture stays:
 
 ```bash
 node scripts/hq/bake.mjs 700

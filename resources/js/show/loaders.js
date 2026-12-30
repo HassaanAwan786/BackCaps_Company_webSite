@@ -44,7 +44,7 @@ export const colour = BLUE;
 export const light = { sky: 0xdfeaff, floor: 0x2f6fe0, fill: 1.5, sun: 0xfff0d8, power: 2.7, room: 0.55 };
 
 export async function build({ scene, camera, view, wide }) {
-    const town = street(palette, { seed: 11, period: 48 });
+    const town = await street(palette, { seed: 11, period: 48 });
     scene.add(ground(0x1c5cd6), tarmac(0x0a3b9e), town);
     await pause();
 
