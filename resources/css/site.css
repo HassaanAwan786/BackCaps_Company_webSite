@@ -1,4 +1,4 @@
-/* Homepage styles. Colours come from the BackCaps logo. */
+/* Used by Ibnay's portfolio; the company pages use studio.css. Colours come from the BackCaps logo. */
 @font-face { font-family: Gabarito; src: url('../fonts/gabarito.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
 
@@ -95,8 +95,6 @@ h1 { max-width: 11ch; font-size: clamp(2.9rem, 6.1vw, 5.9rem); font-weight: 700;
 .btn-white { margin-top: 1.5rem; background: #fff; color: var(--ink); }
 .btn-white:hover { background: var(--ink); color: #fff; }
 .hezzni { --ground: #14763f; }
-.spoken-buddy { --ground: #5a3fc0; }
-.curevio { --ground: #0b5c5a; }
 .yorkshire-chai { --ground: #a8500f; }
 .gxg-trade { --ground: #efb52f; --on: var(--ink); }
 .lifekarts { --ground: #2350c9; }

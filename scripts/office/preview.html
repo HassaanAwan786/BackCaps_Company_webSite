@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Office stills</title>
+<style>body{margin:0;background:#f6f4ef}canvas{width:1200px;height:800px;display:block}</style>
+<canvas></canvas>
+<script type="module">
+import { createOffice } from '/resources/js/office/office.js';
+window.make = async (set) => {
+  const old = document.querySelector('canvas'); const canvas = old.cloneNode(); old.replaceWith(canvas);
+  window.office?.dispose();
+  window.office = await createOffice(canvas, { set, assets: '/assets/office/' });
+  return true;
+};
+window.shoot = (step, options) => { office.picture(step, options); return document.querySelector('canvas').toDataURL('image/png'); };
+window.ready = true;
+</script>

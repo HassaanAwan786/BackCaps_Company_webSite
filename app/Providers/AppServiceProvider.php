@@ -2,9 +2,10 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\Vite;
-use Illuminate\Support\ServiceProvider;
+use App\Models\TimeSlot;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -21,7 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Vite::prefetch(concurrency: 3);
         Schema::defaultStringLength(191);
+
+        // The inquiry form appears on more than one page and always offers the open slots.
+        View::composer('partials.inquiry', fn ($view) => $view->with(
+            'timeSlots', TimeSlot::where('is_available', true)->pluck('time'),
+        ));
     }
 }

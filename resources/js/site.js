@@ -1,4 +1,4 @@
-// Homepage enhancements. The page and its form also work with JavaScript off.
+// Used by Ibnay's portfolio. The company pages use studio.js.
 import { animateSections } from './motion.js';
 
 const menu = document.querySelector('.nav-small');
@@ -6,27 +6,7 @@ menu?.addEventListener('click', (e) => {
     if (e.target.closest('a')) menu.open = false;
 });
 
-// Swap the hero picture for the live 3D scene, but only once everything else is done
-// and only for visitors whose browser and settings welcome it.
-const stage = document.querySelector('.stage');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-if (stage && !calm && !navigator.connection?.saveData && window.WebGL2RenderingContext) {
-    const idle = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
-
-    const wake = () => idle(async () => {
-        try {
-            const { start } = await import('./hero.js');
-            await start(stage);
-            stage.classList.add('live');
-        } catch {
-            // No 3D here. The picture stays.
-        }
-    });
-
-    if (document.readyState === 'complete') wake();
-    else addEventListener('load', wake, { once: true });
-}
 
 // Services: fetch every picture as the list comes near, so opening one shows it at once.
 const takes = document.querySelector('.takes');

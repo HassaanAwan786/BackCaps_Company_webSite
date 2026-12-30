@@ -1,5 +1,21 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Zohaib's portfolio has one address: /zohaib/. Send older ones there.
+    RewriteRule ^zohaib/src/ZOHAIB\sResume\.pdf$ /zohaib/Zohaib_Ahmed_CV.pdf [R=301,L]
+    # Deploys never delete files on the server, so retired files have to be refused here.
+    # Requests that begin with /public/ are answered by public/.htaccess, which repeats these rules.
+    RewriteRule ^zohaib/(?:src/|Web\.zip$|script\.js$|style\.css$) - [G,L]
+    RewriteRule ^assets/site/(?:panel-(?:curevio|spoken-buddy)|take-ai)(?:-640)?\.webp$ - [G,L]
+    # Add the missing slash before the rewrite, or Apache would redirect to /public/zohaib/.
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -d
+    RewriteRule ^(zohaib(?:/.*[^/])?)$ /$1/ [R=301,L]
+
+    # Drop a stray slash here too, for the same reason.
+    RewriteCond %{REQUEST_URI} !^/(?:loaders(?:-live)?|public)(?:/|$)
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 !-d
+    RewriteRule ^(.+)/$ /$1 [R=301,L]
+
     # /loaders and /loaders-live are separate apps on the same server. Leave their requests alone.
     RewriteCond %{REQUEST_URI} !^/loaders(-live)?(/|$)
     RewriteCond %{REQUEST_URI} !^/public/

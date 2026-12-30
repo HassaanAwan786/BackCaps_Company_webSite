@@ -1,350 +1,178 @@
 @php
-    $img = fn (string $file) => asset("assets/site/{$file}");
-
-    $featured = [
-        ['hezzni', 'Hezzni', 'Ride-hailing for Morocco. Passengers book cars, motorcycles and airport rides, and the company runs drivers and rentals from one dashboard.', 'iOS, Android, Web dashboard'],
-        ['spoken-buddy', 'Spoken Buddy', 'Speaking practice for language learners. They talk with an AI partner and get a pronunciation score after each session.', 'Web, Mobile'],
-        ['curevio', 'CureVio', 'An online pharmacy where patients upload a prescription, order from a pharmacy nearby or talk to a doctor.', 'Web, Mobile'],
-        ['yorkshire-chai', 'Yorkshire Chai', 'Online shop for a tea brand. Customers browse the teas and spices, add them to the cart and order.', 'Web', 'http://yorkshirechaii.co.uk/'],
+    $studio = config('studio');
+    $schema = [
+        '@type' => 'Organization',
+        'name' => 'BackCaps',
+        'legalName' => $studio['legal_name'],
+        'url' => route('home'),
+        'logo' => asset('assets/site/touch-icon.png'),
+        'email' => $studio['email'],
+        'founder' => ['@type' => 'Person', 'name' => 'Zohaib Ahmed', 'url' => url('/zohaib').'/'],
     ];
-
-    $more = [
-        ['gxg-trade', 'GXG Trade', 'Trading platform with live market data and its own CRM', 'Web', 'https://gxgtrade.com'],
-        ['lifekarts', 'LifeKarts', 'Medicine ordering and doctor appointments', 'App design'],
-        ['krixsen', 'Krixsen Cowork', 'Website and room booking for a coworking space', 'Web'],
-        ['document-organiser', 'Document Organiser', 'File storage and sync across devices', 'API, Mobile'],
-        ['material-scanner', 'Material Scanner', 'Scan paper documents to clean PDFs with a phone camera', 'Mobile'],
-        ['car-listings', 'Car listings site', 'Search cars by make, model, year and price, or list your own', 'Web'],
-        ['sunnis4marriage', 'Sunnis4Marriage', 'Faster database and cleaner code for a matchmaking app', 'Backend'],
-    ];
-
-    $products = [
-        ['delicacia', 'Delicacia Sphere', 'Food ordering for delivery, dine-in and takeaway, with separate apps for customers, riders and the restaurant.'],
-        ['logistics', 'BackCaps Logistics', 'Send a parcel, register a truck or hire a driver. Customers, drivers and dispatchers all work in the same system.'],
-        ['karighar', 'KariGhar', 'Book a plumber, electrician, mechanic, cleaner, carpenter or AC technician, and pick the time that suits you.'],
-        ['loaders', 'Loaders', 'Freight for heavy vehicles. Companies register their fleet, dispatch orders in bulk, hire drivers and track cargo live.', 'Loaders logo', 900, 460],
-        ['print', '3D printing lab', 'Custom prints on Bambu Lab machines, from toys to medical devices and industrial parts.', 'A 3D printer in the dark', 710, 600],
-    ];
-
-    $services = [
-        ['mobile', 'Mobile apps', 'Native iOS and Android, or one cross-platform codebase when that suits the budget better.'],
-        ['web', 'Websites and web apps', 'Business sites, online shops, booking portals and the admin panels behind them.'],
-        ['design', 'Product design', 'User research, wireframes, clickable prototypes and finished interface design in Figma.'],
-        ['ai', 'AI features', 'Chatbots, automation and predictions, added to a product you already have or built into a new one.'],
-    ];
-
-    $extras = [
-        ['Cloud hosting and DevOps', 'Servers, deployments and backups, set up and looked after.', 'M7 18.5a4.5 4.5 0 0 1-.6-8.96 6 6 0 0 1 11.5 1.02A4 4 0 0 1 17.5 18.5H7Z'],
-        ['Security reviews', 'A check of your app and server, with a list of what to fix.', 'M12 3l7.5 2.8v5.4c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.8L12 3Zm-3.2 9 2.3 2.3 4.2-4.4'],
-        ['Digital marketing', 'Search, social media and ads that bring people to your product.', 'M4 10v4h3.5L18 19V5L7.5 10H4Zm4 4 1.2 5.5h2.6L10.7 15.4M21 10v4'],
-        ['Technical consulting', 'Advice on what to build, how to build it and what it takes.', 'M4 5h16v11h-8.5L7 20v-4H4V5Zm4.5 4h7m-7 3h4.5'],
-    ];
-
-    $team = [
-        ['zohaib', 'Zohaib Ahmed', 'CEO and founder', 'Builds iOS and cross-platform apps, and cares as much about how they feel as how they work.', 'team.zohaib-ahmed'],
-        ['hassaan', 'Muhammad Hassaan', 'COO and co-founder', 'Plans the architecture, from database schema to the finished screen.', 'team.muhammad-hassaan'],
-        ['ibnay', 'Syed Ibnay Hussain', 'Full-stack web lead', 'Leads web projects in Laravel and React from first idea to deployment.', 'team.ibnay-hussain'],
-        ['uzair', 'Uzair Ahmed', 'Product designer', 'Designs the interfaces, with a software engineering background to keep them buildable.', null],
-        ['waqar', 'Waqar Ahmed', 'Mobile team lead', 'Runs the mobile team and keeps the apps fast and maintainable.', null],
-    ];
-
-    $description = 'BackCaps designs and builds mobile apps, websites and the systems behind them. See our work, meet the team and book a call.';
 @endphp
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>BackCaps | Mobile apps, websites and the systems behind them</title>
-    <meta name="description" content="{{ $description }}">
-    <meta name="theme-color" content="#ffffff">
-    <link rel="canonical" href="{{ route('home') }}">
+<x-studio title="BackCaps | Software and AI agents that work together" :schema="$schema"
+    description="BackCaps designs and builds mobile apps, web platforms and AI agent workflows, with people in control of key decisions.">
 
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ route('home') }}">
-    <meta property="og:title" content="BackCaps | Mobile apps, websites and the systems behind them">
-    <meta property="og:description" content="{{ $description }}">
-    <meta property="og:image" content="{{ $img('share.jpg') }}">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <link rel="icon" type="image/svg+xml" href="{{ $img('mark.svg') }}">
-    <link rel="apple-touch-icon" href="{{ $img('touch-icon.png') }}">
-
-    <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset('resources/fonts/gabarito.woff2') }}" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset('resources/fonts/instrument-sans.woff2') }}" crossorigin>
-    @vite(['resources/css/site.css', 'resources/js/site.js'])
-</head>
-<body>
-    <a class="skip" href="#main">Skip to content</a>
-
-    <header class="site-header">
+    <section class="hero" id="top">
         <div class="wrap">
-            <a class="brand" href="#top">
-                <img src="{{ $img('mark-dark.svg') }}" alt="" width="40" height="35">
-                BackCaps
-            </a>
-            <nav class="nav-wide" aria-label="Main">
-                <a href="#work">Work</a>
-                <a href="#services">Services</a>
-                <a href="#team">Team</a>
-                <a class="btn btn-ink" href="#contact">Book a call</a>
-            </nav>
-            <details class="nav-small">
-                <summary>Menu</summary>
-                <nav aria-label="Main">
-                    <a href="#work">Work</a>
-                    <a href="#services">Services</a>
-                    <a href="#team">Team</a>
-                    <a href="#contact">Book a call</a>
-                </nav>
-            </details>
+            <div class="hero-text">
+                <h1>We build software and AI agents that work together.</h1>
+                <p>BackCaps designs mobile apps, web platforms and the workflows behind them. We connect AI agents to the tools your team uses and put people in control of key decisions.</p>
+                <div class="actions">
+                    <a class="btn btn-main" href="#contact">Start a project</a>
+                    <a class="btn btn-line" href="{{ route('services.agentic-ai') }}#office">See the AI office</a>
+                </div>
+            </div>
+            @include('partials.office', ['variant' => 'hero'])
         </div>
-    </header>
+        <div class="wrap">
+            <p class="proof"><span>Recent work</span> <a href="{{ route('work.hezzni') }}">Ride booking in Morocco</a> <a href="{{ route('work.backcaps-logistics') }}">Parcels and fleet dispatch</a> <a href="{{ route('work.delicacia-sphere') }}">Restaurant orders</a></p>
+        </div>
+    </section>
 
-    <main id="main">
-        <section class="hero" id="top">
-            <div class="wrap">
-                <div class="hero-text">
-                    <h1>Mobile apps, websites and the systems behind them.</h1>
-                    <p>BackCaps is a small team of designers and engineers. Tell us what you need and we’ll design it, build it and get it live.</p>
-                    <div class="actions">
-                        <a class="btn btn-ink" href="#contact">Book a call</a>
-                        <a class="btn btn-line" href="#work">See our work</a>
+    <section class="work" id="work" aria-labelledby="work-title">
+        <div class="wrap">
+            <h2 id="work-title">Selected work</h2>
+
+            <article class="story story-hezzni">
+                <div class="story-art">
+                    @include('partials.screen', ['kind' => 'tablet', 'file' => 'hezzni-desk', 'w' => 1438, 'h' => 909, 'alt' => 'Hezzni operations dashboard with trips, drivers and regions. All figures are sample data.'])
+                    @include('partials.screen', ['file' => 'hezzni-book', 'w' => 720, 'h' => 1559, 'alt' => 'Hezzni booking screen: a street map stays in view above the choice of car, motorcycle or airport ride.'])
+                </div>
+                <div class="story-text">
+                    <h3><a href="{{ route('work.hezzni') }}">Hezzni</a></h3>
+                    <p class="lead">Ride booking for Morocco, where the map stays on screen while every choice changes around it.</p>
+                    <div>
+                        <p>A passenger picking a ride still needs to see where they are. Booking happens in a sheet over the map, so changing the vehicle or the time never hides the street.</p>
+                        <p class="scope">iOS, Android and an operations dashboard</p>
+                        <a class="more" href="{{ route('work.hezzni') }}">Read the Hezzni story</a>
                     </div>
                 </div>
-                <div class="showcase">
-                    <div class="stage" role="img" aria-label="Phones showing apps we have built, circling the BackCaps peak: ride-hailing, parcel delivery, food ordering and truck registration" data-screens="{{ $img('hero-screens.webp') }}">
-                        <img src="{{ $img('hero.webp') }}" srcset="{{ $img('hero-640.webp') }} 640w, {{ $img('hero.webp') }} 1320w" sizes="(min-width: 1000px) 54vw, 100vw" alt="" width="1320" height="1200" fetchpriority="high">
+            </article>
+
+            <article class="story story-parcel">
+                <div class="story-text">
+                    <h3><a href="{{ route('work.backcaps-logistics') }}">BackCAPS Logistics</a></h3>
+                    <p class="lead">One parcel, seen by the person sending it, the person driving it and the person dispatching it.</p>
+                    <div>
+                        <p>Three roles usually means three disconnected tools. Here the shipment is one record, and each role gets only the part of it they act on.</p>
+                        <p class="scope">In-house project. Customer app, driver app and iPad dispatch</p>
+                        <a class="more" href="{{ route('work.backcaps-logistics') }}">Follow the parcel</a>
                     </div>
                 </div>
-            </div>
-        </section>
+                <ol class="relay">
+                    <li>@include('partials.screen', ['file' => 'parcel-send', 'w' => 720, 'h' => 1558, 'sizes' => '(min-width: 1000px) 15rem, 45vw', 'alt' => 'Customer app: parcel size, number of packages and weight.'])<p>The customer describes the parcel</p></li>
+                    <li>@include('partials.screen', ['kind' => 'tablet', 'file' => 'parcel-dispatch', 'w' => 906, 'h' => 772, 'alt' => 'iPad dispatch view: route on a map, a vehicle and driver, and buttons to reject or assign. Names are sample data.'])<p>The dispatcher assigns a vehicle and driver</p></li>
+                    <li>@include('partials.screen', ['file' => 'parcel-driver', 'w' => 430, 'h' => 932, 'sizes' => '(min-width: 1000px) 15rem, 45vw', 'alt' => 'Driver app: a map and a switch to set each truck as available.'])<p>The driver takes the job</p></li>
+                </ol>
+            </article>
 
-        <section class="section wrap" id="work">
-            <h2>Some of what we’ve built</h2>
-            <div class="featured">
-                @foreach ($featured as $project)
-                    @php([$file, $name, $text, $platforms] = $project)
-                    <article class="{{ $file }}">
-                        <div>
-                            <h3>{{ $name }}</h3>
-                            <p>{{ $text }}</p>
-                            <p class="kind">{{ $platforms }}</p>
-                            @isset($project[4])
-                                <a class="btn btn-white" href="{{ $project[4] }}" target="_blank" rel="noopener" aria-label="Visit the {{ $name }} website">Visit the website</a>
-                            @endisset
-                        </div>
-                        <img src="{{ $img("panel-{$file}.webp") }}"
-                             srcset="{{ $img("panel-{$file}-640.webp") }} 640w, {{ $img("panel-{$file}.webp") }} 1200w"
-                             sizes="(min-width: 700px) 52vw, 92vw"
-                             alt="{{ $name }} screens" width="1200" height="1000" loading="lazy" decoding="async">
-                    </article>
-                @endforeach
-            </div>
-
-            <div class="more-head">
-                <h3 id="more-title">Also from the team</h3>
-                <div class="more-nav" hidden>
-                    <button type="button" data-step="-1" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
-                    <button type="button" data-step="1" aria-label="Next project"><svg class="ring" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26.5" pathLength="1"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+            <article class="story story-order">
+                <div class="story-text">
+                    <h3><a href="{{ route('work.delicacia-sphere') }}">Delicacia Sphere</a></h3>
+                    <p class="lead">Food ordering from the first search to the door.</p>
+                    <p>Size, ingredients and toppings sit on one page, so a customer sees what they are building before it reaches the basket.</p>
+                    <p class="scope">In-house product. Customer, restaurant and rider views</p>
+                    <a class="more" href="{{ route('work.delicacia-sphere') }}">See the ordering journey</a>
                 </div>
-            </div>
-            <ul class="more" tabindex="0" aria-labelledby="more-title">
-                @foreach ($more as $item)
-                    @php([$file, $name, $text, $platforms] = $item)
-                    <li class="{{ $file }}">
-                        <div>
-                            <h4>@isset($item[4])<a href="{{ $item[4] }}" target="_blank" rel="noopener">{{ $name }}</a>@else{{ $name }}@endisset</h4>
-                            <p>{{ $text }}</p>
-                            <p class="kind">{{ $platforms }}</p>
-                        </div>
-                        <img src="{{ $img("card-{$file}.webp") }}" alt="" width="1000" height="620" loading="lazy" decoding="async">
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-
-        <section class="peach" id="services">
-            <div class="wrap section">
-                <h2>What we take on</h2>
-                <div class="takes">
-                    @foreach ($services as [$file, $name, $text])
-                        <div @class(['take', 'open' => $loop->first])>
-                            <h3><button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="take-{{ $file }}">{{ $name }}</button></h3>
-                            <div class="fold" id="take-{{ $file }}"><div>
-                                <p>{{ $text }}</p>
-                                <div class="art">
-                                    <img src="{{ $img("take-{$file}.webp") }}"
-                                         srcset="{{ $img("take-{$file}-640.webp") }} 640w, {{ $img("take-{$file}.webp") }} 1200w"
-                                         sizes="(min-width: 640px) 48vw, 92vw"
-                                         alt="" width="1200" height="1060" loading="lazy" decoding="async">
-                                </div>
-                            </div></div>
-                        </div>
+                <div class="story-art">
+                    @foreach ([['order-find', 1496, 'Search with recent keywords and suggested dishes.'], ['order-build', 1561, 'A pizza with size, ingredient and topping choices on one page.'], ['order-track', 1561, 'Order tracking on a map with an estimated time.']] as [$file, $h, $alt])
+                        @include('partials.screen', ['file' => $file, 'w' => 720, 'h' => $h, 'alt' => $alt, 'sizes' => '(min-width: 1000px) 14rem, 45vw'])
                     @endforeach
                 </div>
-                <div class="also">
-                    <h3>We also handle these, on their own or alongside a build</h3>
-                    <ul>
-                        @foreach ($extras as [$name, $text, $icon])
-                            <li>
-                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $icon }}"/></svg>
-                                <h4>{{ $name }}</h4>
-                                <p>{{ $text }}</p>
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            </div>
-        </section>
+            </article>
 
-        <section class="section wrap" id="own">
-            <h2>Our own products</h2>
-            <p class="lede">A few things we build and run ourselves.</p>
-            <div class="own-row">
-                @foreach ($products as $product)
-                    @php([$file, $name, $text] = $product)
-                    <article @class(["own-{$file}", 'open' => $loop->first])>
-                        <button type="button" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="own-{{ $file }}"><span>{{ $name }}</span></button>
-                        <div class="own-body" id="own-{{ $file }}">
-                            <div>
-                                <h3>{{ $name }}</h3>
-                                <p>{{ $text }}</p>
-                            </div>
-                            @if (isset($product[3]))
-                                <img src="{{ $img("own-{$file}.webp") }}" alt="{{ $product[3] }}" width="{{ $product[4] }}" height="{{ $product[5] }}" loading="lazy" decoding="async">
-                            @else
-                                <img src="{{ $img("own-{$file}.webp") }}"
-                                     srcset="{{ $img("own-{$file}-560.webp") }} 560w, {{ $img("own-{$file}.webp") }} 1000w"
-                                     sizes="(min-width: 640px) 34vw, 92vw"
-                                     alt="{{ $name }} app screens" width="1000" height="1080" loading="lazy" decoding="async">
-                            @endif
-                        </div>
-                    </article>
-                @endforeach
-            </div>
-        </section>
-
-        <section class="peach" id="team">
-            <div class="wrap section">
-                <h2>Who you’ll work with</h2>
-                <ul class="team">
-                    @foreach ($team as [$file, $name, $role, $text, $page])
-                        <li @class(['mono' => in_array($file, ['ibnay', 'uzair'])])>
-                            <div class="photo">
-                                <img src="{{ $img("person-{$file}.webp") }}"
-                                     srcset="{{ $img("person-{$file}-480.webp") }} 480w, {{ $img("person-{$file}.webp") }} 900w"
-                                     sizes="(min-width: 1000px) 32vw, (min-width: 640px) 40vw, 60vw"
-                                     alt="{{ $name }}" width="900" height="900" loading="lazy" decoding="async">
-                            </div>
-                            <div class="about">
-                                <h3>{{ $name }}</h3>
-                                <p class="role">{{ $role }}</p>
-                                <p>{{ $text }}</p>
-                                @if ($page)
-                                    <a class="btn btn-ink" href="{{ route($page) }}" aria-label="View portfolio of {{ $name }}">View portfolio</a>
-                                @endif
-                            </div>
+            <div class="index">
+                <h3 id="index-title">More from the team</h3>
+                <ul aria-labelledby="index-title">
+                    @foreach ($studio['more_work'] as [$name, $text, $type, $link])
+                        <li>
+                            <span class="name">@if ($link)<a href="{{ $link }}" target="_blank" rel="noopener">{{ $name }}<span class="sr"> (opens in a new tab)</span></a>@else{{ $name }}@endif</span>
+                            <span>{{ $text }}</span>
+                            <span class="type">{{ $type }}</span>
                         </li>
                     @endforeach
                 </ul>
             </div>
-        </section>
+        </div>
+    </section>
 
-        <section class="wrap section" id="contact">
-            <div class="contact">
-                <div class="contact-text">
-                    <h2>Tell us what you need</h2>
-                    <p>A few sentences is enough. Pick a time if you’d like to talk it through, or leave it blank and we’ll reply by email within 24 hours.</p>
-                    <a href="mailto:hello@backcaps.com">hello@backcaps.com</a>
-                </div>
-
-                <div class="panel">
-                    <div class="sent" tabindex="-1" @if (! session('success')) hidden @endif>
-                        <h3>Thanks, we’ve got it.</h3>
-                        <p>We’ll read it and reply by email within 24 hours.</p>
-                    </div>
-
-                    @unless (session('success'))
-                        <form method="post" action="{{ route('inquiry.store') }}">
-                            @csrf
-                            <p class="form-error" role="alert" @if (! $errors->any()) hidden @endif>{{ $errors->first() }}</p>
-
-                            <div class="form-project">
-                                <div class="pair">
-                                    <label>Your name
-                                        <input name="name" autocomplete="name" maxlength="255" value="{{ old('name') }}" required>
-                                    </label>
-                                    <label>Email
-                                        <input type="email" name="email" autocomplete="email" maxlength="255" value="{{ old('email') }}" required>
-                                    </label>
-                                </div>
-                                <label>What do you want to build?
-                                    <textarea name="message" rows="4">{{ old('message') }}</textarea>
-                                </label>
-                                <div class="pair">
-                                    <label>Service
-                                        <select name="service">
-                                            @foreach (['Mobile App Development', 'Web Development', 'UI/UX Design', 'AI & Machine Learning', 'Cloud Infrastructure', 'Something else'] as $option)
-                                                <option @selected(old('service') === $option)>{{ $option }}</option>
-                                            @endforeach
-                                        </select>
-                                    </label>
-                                    <label>Budget
-                                        <select name="budget">
-                                            @foreach (['Not sure yet', 'Under $25k', '$25k - $50k', '$50k - $100k', '$100k+'] as $option)
-                                                <option @selected(old('budget') === $option)>{{ $option }}</option>
-                                            @endforeach
-                                        </select>
-                                    </label>
-                                </div>
-                                <label>Company <small>(optional)</small>
-                                    <input name="company" autocomplete="organization" maxlength="255" value="{{ old('company') }}">
-                                </label>
-                            </div>
-
-                            <div class="form-call">
-                                @if ($timeSlots->isNotEmpty())
-                                    <fieldset>
-                                        <legend>Book a call <small>(optional)</small></legend>
-                                        <p class="hint">Times are in Pakistan time (UTC+5).</p>
-                                        <label>Date
-                                            <input type="date" name="meeting_date" min="{{ now('Asia/Karachi')->toDateString() }}" value="{{ old('meeting_date') }}">
-                                        </label>
-                                        <div class="slots">
-                                            @foreach ($timeSlots as $slot)
-                                                <label><input type="radio" name="meeting_time" value="{{ $slot }}" @checked(old('meeting_time') === $slot)><span>{{ $slot }}</span></label>
-                                            @endforeach
-                                        </div>
-                                        <p class="local-time" aria-live="polite"></p>
-                                    </fieldset>
-                                @endif
-                                <button class="btn btn-ink" type="submit">Send</button>
-                            </div>
-                        </form>
-                    @endunless
+    <section class="agents" id="agentic-ai" aria-labelledby="agents-title">
+        <div class="wrap grid">
+            <div class="agents-art">
+                <img src="{{ asset('assets/office/wide-review.webp') }}" srcset="{{ asset('assets/office/wide-review-small.webp') }} 800w, {{ asset('assets/office/wide-review.webp') }} 1600w" sizes="(min-width: 1000px) 56vw, 100vw" width="1600" height="1060" loading="lazy" decoding="async"
+                     alt="A review table in warm light. An open copper folder holds a drafted reply with an empty signature line, beside a small card for the proposed time.">
+            </div>
+            <div class="agents-text">
+                <h2 id="agents-title"><span class="say">One request.</span> <span class="say">A team of AI agents.</span> <span class="say">Your approval.</span></h2>
+                <p>A customer wants to move a delivery. One agent identifies the order. Another checks the schedule and drafts a reply. Your dispatcher sees the proposed change before anyone makes a promise.</p>
+                <p>We design that kind of workflow around your own process, connect it to your tools and support it once it runs.</p>
+                <div class="actions">
+                    <a class="btn btn-light" href="{{ route('services.agentic-ai') }}">How agentic AI works here</a>
+                    <a class="more" href="{{ route('home') }}?service=ai#contact" data-service="AI &amp; Machine Learning">Discuss an AI workflow</a>
                 </div>
             </div>
-        </section>
-    </main>
-
-    <footer class="site-footer">
-        <div class="wrap">
-            <a class="brand" href="#top">
-                <img src="{{ $img('mark-dark.svg') }}" alt="" width="40" height="35" loading="lazy">
-                BackCaps
-            </a>
-            <nav aria-label="Footer">
-                <a href="#work">Work</a>
-                <a href="#services">Services</a>
-                <a href="#own">Products</a>
-                <a href="#team">Team</a>
-                <a href="#contact">Contact</a>
-            </nav>
-            <a class="mail" href="mailto:hello@backcaps.com">hello@backcaps.com</a>
-            <p>© {{ date('Y') }} BackCaps Software Solutions</p>
-            <div class="wordmark" aria-hidden="true"><span>BackCaps</span></div>
         </div>
-    </footer>
-</body>
-</html>
+    </section>
+
+    <section class="services" id="services" aria-labelledby="services-title">
+        <div class="wrap">
+            <h2 id="services-title">What you can hand to us</h2>
+            <ul class="service-list">
+                @foreach ($studio['services'] as [$name, $text, $see, $route])
+                    <li>
+                        <h3>{{ $name }}</h3>
+                        <p>{{ $text }}</p>
+                        <a class="more" href="{{ route($route) }}"><span class="sr">{{ $name }}: </span>{{ $see }}</a>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="also">We also take on {{ Str::of(collect($studio['also'])->map(fn ($name) => Str::startsWith($name, 'Dev') ? $name : lcfirst($name))->join(', ', ' and ')) }}, on their own or alongside a build.</p>
+        </div>
+    </section>
+
+    <section class="studio" id="studio" aria-labelledby="studio-title">
+        <div class="wrap">
+            <div class="grid studio-head">
+                <h2 id="studio-title">A small team that also builds for itself</h2>
+                <p>You talk to the people who do the work. We test our habits on products of our own before we bring them to yours.</p>
+            </div>
+
+            <ul class="team" id="team" aria-label="Team">
+                @foreach ($studio['team'] as [$file, $name, $role, $text, $page])
+                    <li>
+                        <img src="{{ asset("assets/site/person-{$file}-480.webp") }}" srcset="{{ asset("assets/site/person-{$file}-480.webp") }} 480w, {{ asset("assets/site/person-{$file}.webp") }} 900w" sizes="(min-width: 1000px) 17vw, 42vw" alt="Portrait of {{ $name }}" width="900" height="900" loading="lazy" decoding="async">
+                        <h3>{{ $name }}</h3>
+                        <p class="role">{{ $role }}</p>
+                        <p>{{ $text }}</p>
+                        @if ($page)<a class="more" href="{{ $page }}">Portfolio<span class="sr"> of {{ $name }}</span></a>@endif
+                    </li>
+                @endforeach
+            </ul>
+
+            <div class="own" id="own">
+                <h3>Our own products</h3>
+                <ul>
+                    <li>
+                        <div class="thumb"><img src="{{ asset('assets/site/own-karighar-560.webp') }}" alt="KariGhar booking screens" width="560" height="605" loading="lazy" decoding="async"></div>
+                        <h4>KariGhar</h4>
+                        <p>Book a plumber, electrician, mechanic, cleaner, carpenter or AC technician for a time that suits you.</p>
+                    </li>
+                    <li>
+                        <div class="thumb thumb-phone"><img src="{{ asset('assets/site/work/loaders-360.webp') }}" alt="Loaders app: choosing a pickup truck for a delivery" width="360" height="792" loading="lazy" decoding="async"></div>
+                        <h4>Loaders</h4>
+                        <p>Goods transport in Pakistan. Set a route, choose a vehicle and schedule the delivery.</p>
+                    </li>
+                    <li>
+                        <div class="thumb thumb-dark"><img src="{{ asset('assets/site/own-print.webp') }}" alt="A 3D printer lit from inside" width="710" height="600" loading="lazy" decoding="async"></div>
+                        <h4>3D printing lab</h4>
+                        <p>Custom prints on Bambu Lab machines, from models to working parts.</p>
+                    </li>
+                </ul>
+                <p class="also"><a class="link" href="{{ route('work.delicacia-sphere') }}">Delicacia Sphere</a> and <a class="link" href="{{ route('work.backcaps-logistics') }}">BackCAPS Logistics</a> are ours too.</p>
+            </div>
+        </div>
+    </section>
+
+    @include('partials.inquiry')
+</x-studio>

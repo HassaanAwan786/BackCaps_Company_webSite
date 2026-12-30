@@ -1,0 +1,70 @@
+---
+import Screen from '../../components/Screen.astro';
+import { projects, type Project } from '../../data/projects';
+import Base from '../../layouts/Base.astro';
+import { url, work } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: projects[i + 1] ?? { slug: 'agentcaps', title: 'AgentCAPS' } },
+  }));
+}
+
+interface Props {
+  project: Project;
+  next: { slug: string; title: string };
+}
+const { project, next } = Astro.props;
+const shown = project.decisions.some((decision) => decision.shot);
+// The decisions carry their own screens, so only add pictures that aren't among them.
+const used = project.decisions.map(({ shot }) => shot?.src.src);
+const hero = shown ? project.hero.filter((shot) => shot.kind === 'tablet' && !used.includes(shot.src.src)) : project.hero;
+const schema = {
+  '@type': 'CreativeWork',
+  name: project.title,
+  description: project.summary,
+  url: new URL(work(project.slug), Astro.site).href,
+  creator: { '@type': 'Person', name: 'Zohaib Ahmed' },
+};
+---
+
+<Base title={`${project.title} | Zohaib Ahmed`} description={project.summary} schema={schema}>
+  <article class={`case case-${project.slug}`}>
+    <header class="wrap case-head">
+      <a class="back" href={url(`/#work-${project.slug}`)}>All work</a>
+      <h1>{project.title}</h1>
+      <p class="say">{project.summary}</p>
+      <dl>
+        {Object.entries(project.facts).map(([term, value]) => (<div><dt>{term}</dt><dd>{value}</dd></div>))}
+      </dl>
+    </header>
+
+    {hero.length > 0 && <div class:list={['wrap', 'shots', `shots-${hero.length}`]}>
+      {hero.map((shot) => <Screen shot={shot} eager sizes={shot.kind === 'tablet' ? '(min-width: 1000px) 46vw, 92vw' : '(min-width: 1000px) 19rem, 44vw'} />)}
+    </div>}
+
+    {hero.length > 0 && project.constraint && (<section class="wrap pair"><h2>The constraint</h2><p class="say">{project.constraint}</p></section>)}
+
+    <section class:list={['wrap', { shown: shown && !hero.length }]}>
+      <h2 class={shown ? 'sr' : ''}>{project.decisions.length > 1 ? 'What I decided' : 'One decision'}</h2>
+      <div class={shown ? 'decisions' : 'notes'}>
+        {project.decisions.map(({ title, text, shot }) => (
+          <div>
+            {shot && <Screen shot={shot} />}
+            <div><h3>{title}</h3><p>{text}</p></div>
+          </div>
+        ))}
+      </div>
+      <p class="small samples">Names, places and figures in these screens are sample data.</p>
+    </section>
+
+    {!hero.length && project.constraint && (<section class="wrap pair"><h2>The constraint</h2><p class="say">{project.constraint}</p></section>)}
+
+    <section class="wrap pair"><h2>What I made</h2><p>{project.made}</p></section>
+    {project.reflection && (<section class="wrap pair"><h2>Looking back</h2><p>{project.reflection}</p></section>)}
+    {project.studio && (<p class="wrap small">BackCaps tells the <a class="link" href={project.studio}>studio’s side of this project</a>.</p>)}
+
+    <footer class="wrap next"><a href={work(next.slug)}><span>Next</span>{next.title}</a></footer>
+  </article>
+</Base>

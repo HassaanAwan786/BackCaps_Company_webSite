@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import Desk from '../components/Desk.astro';
+import Screen from '../components/Screen.astro';
+import { archive, features } from '../data/projects';
+import { experience, site } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { url, work } from '../lib/url';
+
+const schema = {
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: new URL(url('/'), Astro.site).href,
+  image: new URL(url('/og.jpg'), Astro.site).href,
+  worksFor: { '@type': 'Organization', name: 'BackCaps', url: 'https://backcaps.com/' },
+  sameAs: [site.linkedin, site.github],
+};
+---
+
+<Base schema={schema}>
+  <section class="intro wrap">
+    <h1>Zohaib <br />Ahmed</h1>
+    <div class="intro-text">
+      <p class="say">I design mobile products and build them in SwiftUI and Flutter.</p>
+      <p>
+        I founded <a class="link" href="/">BackCaps</a> and created <a class="link" href={work('agentcaps')}>AgentCAPS</a>, a workspace for coordinating AI agents. My work ranges from a rider’s pickup screen to the tools a dispatcher uses to manage a fleet.
+      </p>
+      <p class="ways">
+        <a class="btn" href="#work">Explore my work</a>
+        <a class="link" href={url(site.cv)} download>Download CV</a>
+        <a class="link" href={`mailto:${site.email}`}>Email me</a>
+      </p>
+    </div>
+    <div class="portrait">
+      <Image src={portrait} alt="Portrait of Zohaib Ahmed looking to one side, hand at his chin" widths={[480, 760, 1024]} sizes="(min-width: 1000px) 36vw, 100vw" loading="eager" fetchpriority="high" quality={82} />
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <span id="projects"></span>
+    <div class="wrap">
+      <h2 id="work-title">Four things I’ve made, and one decision from each</h2>
+
+      <article class="feature feature-agents" id="work-agentcaps">
+        <header>
+          <h3><a href={work('agentcaps')}>AgentCAPS</a></h3>
+          <p class="line">Creator, design and engineering</p>
+          <p>When several AI agents share a job, the hard part is knowing who is working and when to step in. I gave them an office, because people already know how to read one.</p>
+          <a class="more" href={work('agentcaps')}>How I designed AgentCAPS</a>
+        </header>
+        <Desk />
+      </article>
+
+      {
+        features.map((project) => (
+          <article class={`feature feature-${project.slug}`} id={`work-${project.slug}`}>
+            <div class="shots">
+              {project.hero.map((shot) => (
+                <Screen shot={shot} sizes={shot.kind === 'tablet' ? '(min-width: 1000px) 44vw, 92vw' : '(min-width: 1000px) 18rem, 44vw'} />
+              ))}
+            </div>
+            <header>
+              <h3><a href={work(project.slug)}>{project.title}</a></h3>
+              <p class="line">{project.line}</p>
+              <p>{project.summary}</p>
+              <a class="more" href={work(project.slug)}>Read about {project.title}</a>
+            </header>
+          </article>
+        ))
+      }
+
+      <div class="archive">
+        <h3 id="archive-title">Also mine</h3>
+        <ul aria-labelledby="archive-title">
+          {
+            archive.map((project) => (
+              <li id={`work-${project.slug}`}>
+                <a href={work(project.slug)}>{project.title}</a>
+                <span>{project.line}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <h2 id="about-title">Drawing it and building it are <span class="serif">the same job</span></h2>
+      <div class="about-text">
+        <p>I started on the visual side, with 3D and graphic design, and moved into software because I wanted the things I drew to work. Now I do both. When I place a control in Figma I already have an idea of the view and the state behind it, and when I’m in Xcode I keep the design file open.</p>
+        <p>Teaching has made me better at this. Explaining state management or a database join to a room of students shows you quickly which parts you only thought you understood. I try to hold my interfaces to that standard: if a screen needs explaining, I look at the screen first.</p>
+        <p>What holds my attention at the moment is how people and AI agents share work. That is a design question as much as a technical one, and AgentCAPS is where I try out answers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="past" id="experience" aria-labelledby="past-title">
+    <div class="wrap">
+      <h2 id="past-title">Where I’ve worked and studied</h2>
+      <ul>
+        {
+          experience.map(({ role, org, dates, text }) => (
+            <li>
+              <span class="dates">{dates}</span>
+              <div>
+                <h3>{role}, {org}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a class="link" href={url(site.cv)} download>Download the one-page CV</a></p>
+    </div>
+  </section>
+</Base>

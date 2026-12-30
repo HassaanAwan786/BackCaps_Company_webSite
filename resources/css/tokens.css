@@ -1,0 +1,26 @@
+/* Shared by the BackCaps site and Zohaib's portfolio. */
+@font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('../fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* Same metrics as Instrument Sans, so text doesn't move when the font arrives. */
+@font-face { font-family: 'Instrument Fallback'; src: local('Arial'); size-adjust: 101%; ascent-override: 96%; descent-override: 24%; line-gap-override: 0%; }
+
+:root {
+    --paper: #f6f4ef;
+    --white: #fff;
+    --ink: #101b25;
+    --slate: #465560;
+    --line: #d6d8d5;
+    --edge: #7c868c; /* control borders: 3:1 on paper */
+    --night: #101c22;
+    --copper: #a44122;
+    --copper-deep: #8a3419;
+    --amber: #f19c57;
+
+    --sans: 'Instrument Sans', 'Instrument Fallback', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+
+    --gutter: clamp(1.25rem, 5.6vw, 6rem);
+    --gap: clamp(1rem, 2vw, 2rem);
+    --section: clamp(3.75rem, 9.5vw, 9rem);
+    --round: 6px;
+}

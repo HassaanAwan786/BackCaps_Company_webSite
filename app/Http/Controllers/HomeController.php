@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\TimeSlot;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -19,8 +18,6 @@ class HomeController extends Controller
             return Inertia::location(route('home'));
         }
 
-        return view('home', [
-            'timeSlots' => TimeSlot::where('is_available', true)->pluck('time'),
-        ]);
+        return view('home');
     }
 }

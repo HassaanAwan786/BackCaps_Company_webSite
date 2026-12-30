@@ -37,6 +37,9 @@
         @endif
 
         <!-- Scripts -->
+        @if ($admin)
+            @php(Vite::prefetch(concurrency: 3))
+        @endif
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])

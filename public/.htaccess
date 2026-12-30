@@ -5,6 +5,14 @@
 
     RewriteEngine On
 
+    # The root .htaccess has the same rules for addresses without /public.
+    RewriteRule ^zohaib/src/ZOHAIB\sResume\.pdf$ /zohaib/Zohaib_Ahmed_CV.pdf [R=301,L]
+    RewriteRule ^zohaib/(?:src/|Web\.zip$|script\.js$|style\.css$) - [G,L]
+    RewriteRule ^assets/site/(?:panel-(?:curevio|spoken-buddy)|take-ai)(?:-640)?\.webp$ - [G,L]
+    # THE_REQUEST is what the browser asked for, never our own rewrite, so this can't loop.
+    RewriteCond %{THE_REQUEST} \s/public/zohaib[/?\s]
+    RewriteRule ^zohaib(?:/(.*))?$ /zohaib/$1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
