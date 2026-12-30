@@ -31,8 +31,11 @@ export function bar() {
     const move = () => {
         const y = scrollY;
         header.classList.toggle('low', y > 40);
-        header.classList.toggle('away', y > 500 && y > last + 4 && !sheet.open);
-        if (Math.abs(y - last) > 4) last = y;
+        if (y <= 500) header.classList.remove('away');
+        // Small steps add up before the bar decides, so slow scrolling doesn't make it flutter.
+        if (Math.abs(y - last) < 12) return;
+        header.classList.toggle('away', y > 500 && y > last && !sheet.open);
+        last = y;
     };
     addEventListener('scroll', move, { passive: true });
     move();

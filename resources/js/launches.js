@@ -74,7 +74,7 @@ const films = {
     loaders(launch, wide) {
         const $ = (s) => launch.querySelector(s);
         film(launch, (t) => {
-            t.fromTo($('[data-logo]'), { y: 0, scale: 1 }, { y: () => (wide ? -innerHeight * 0.25 : 0), scale: wide ? 0.46 : 0.62, duration: 0.12, ease: 'power2.inOut' }, 0.02)
+            t.fromTo($('[data-logo]'), { y: 0, scale: 1 }, { y: () => (wide ? -innerHeight * 0.29 : 0), scale: wide ? 0.46 : 0.62, duration: 0.12, ease: 'power2.inOut' }, 0.02)
                 .fromTo($('.launch-text'), { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.07 }, 0.11)
                 .fromTo($('[data-device]'), { yPercent: 120, rotateY: -34 }, { yPercent: 0, rotateY: -13, duration: 0.2, ease: 'power3.out' }, 0.12)
                 .to($('[data-device]'), { rotateY: 4, duration: 0.32 }, 0.32)
