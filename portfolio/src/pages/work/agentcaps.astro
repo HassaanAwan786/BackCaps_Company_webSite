@@ -1,0 +1,71 @@
+---
+import Office from '../../components/Office.astro';
+import Base from '../../layouts/Base.astro';
+import { url, work } from '../../lib/url';
+
+const summary = 'AgentCAPS is a native workspace where AI agents work in a shared office and a person approves what matters. I designed and engineered it.';
+const schema = {
+  '@type': 'CreativeWork',
+  name: 'AgentCAPS',
+  description: summary,
+  url: new URL(work('agentcaps'), Astro.site).href,
+  creator: { '@type': 'Person', name: 'Zohaib Ahmed' },
+};
+---
+
+<Base title="AgentCAPS | Zohaib Ahmed" description={summary} schema={schema}>
+  <article class="case case-agentcaps">
+    <header class="wrap case-head">
+      <a class="back" href={url('/#agentcaps')}>All work</a>
+      <h1>AgentCAPS</h1>
+      <p class="say">One AI agent is a conversation. Several of them are a workplace, so I built one you can look into.</p>
+      <dl>
+        <div><dt>Role</dt><dd>Creator, design and engineering</dd></div>
+        <div><dt>Built</dt><dd>Swift, SwiftUI, SceneKit</dd></div>
+        <div><dt>Runs on</dt><dd>macOS, with an iPhone companion</dd></div>
+      </dl>
+    </header>
+
+    <div class="wrap"><Office /></div>
+
+    <section class="wrap pair">
+      <h2>The problem</h2>
+      <div>
+        <p>Give several agents a shared job and the output arrives as text in many places. You can read all of it and still not know who is doing what, or which of them is about to do something you’d want to stop.</p>
+        <p>I wanted to answer the four questions above without opening a log.</p>
+      </div>
+    </section>
+
+    <section class="wrap pair">
+      <h2>Why an office</h2>
+      <div>
+        <p>People read rooms well. Someone at a desk is working, a folder on a table is waiting, and a closed room is private. I used those habits so that the state of the system has a place, and places are easier to remember than statuses.</p>
+        <p>The risk is decoration. Everything in the room has to stand for something, or it is only scenery.</p>
+      </div>
+    </section>
+
+    <section class="wrap pair">
+      <h2>A handoff, plainly</h2>
+      <div>
+        <p>Say a customer asks to move a delivery. The first agent finds the order. It hands over the order number and the requested date, and keeps the customer’s other messages to itself. The second agent checks the schedule and writes a reply. Then it stops, because sending that reply is a promise, and a person makes those.</p>
+        <p>If the day is full, the agent doesn’t pick another one by itself. It brings two options to the same table.</p>
+      </div>
+    </section>
+
+    <section class="wrap pair">
+      <h2>What I built</h2>
+      <div>
+        <p>The Mac app is written in Swift and SwiftUI, and the office is rendered natively with SceneKit. There is an iPhone companion for when you’re away from the desk. Models can run on the machine or through a hosted provider, depending on the task.</p>
+        <p>The scene on this page is something else: a web interpretation of the office in Three.js, made to explain the idea. It runs no agents, and the app’s own interface isn’t shown here.</p>
+      </div>
+    </section>
+
+    <section class="wrap pair">
+      <h2>Looking back</h2>
+      <p>The office makes activity easy to see, but seeing isn’t the same as judging. The harder design problem is the review step: what to show someone so that approving takes thought and not just a click.</p>
+    </section>
+
+    <p class="wrap small">BackCAPS offers this way of working as a service. <a class="link" href="/services/agentic-ai">Read about agentic AI for teams.</a></p>
+    <footer class="wrap next"><a href={work('hezzni')}><span>Next</span>Hezzni</a></footer>
+  </article>
+</Base>

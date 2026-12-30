@@ -1,0 +1,50 @@
+/* Shared by the BackCAPS site and Zohaib's portfolio. Colours follow the time of day. */
+@font-face { font-family: 'Instrument Sans'; src: url('../fonts/instrument-sans.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('../fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+/* Same metrics as Instrument Sans, so text doesn't move when the font arrives. */
+@font-face { font-family: 'Instrument Fallback'; src: local('Arial'); size-adjust: 101%; ascent-override: 96%; descent-override: 24%; line-gap-override: 0%; }
+
+:root, :root [data-tone=light] {
+    color-scheme: dark;
+    --paper: #070d1e;
+    --white: #0e1732;
+    --tint: #0b132a;
+    --ink: #f2f5fb;
+    --slate: #abb7d0;
+    --line: #202c4d;
+    --edge: #6f80a6;
+    --night: #050a18;
+    --blue: #2563f0;
+    --blue-deep: #1b50cc;
+    --accent: #8db2ff;
+    --scrim: 5 10 24;
+    --danger: #ff9d94;
+
+}
+:root {
+    --sans: 'Instrument Sans', 'Instrument Fallback', 'Helvetica Neue', Arial, sans-serif;
+    --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    --gutter: clamp(1.25rem, 5vw, 5.5rem);
+    --gap: clamp(1rem, 2vw, 2rem);
+    --section: clamp(4rem, 9vw, 9rem);
+    --round: 8px;
+    --out: cubic-bezier(.2, .75, .2, 1);
+    --both: cubic-bezier(.65, 0, .2, 1);
+}
+:root[data-time=day], :root [data-tone=dark] {
+    color-scheme: light;
+    --paper: #f5f7fb;
+    --white: #fff;
+    --tint: #e9eef7;
+    --ink: #0a1430;
+    --slate: #4a5874;
+    --line: #d7dfeb;
+    --edge: #73829c;
+    --blue: #1450d2;
+    --blue-deep: #0f3fa9;
+    --accent: #1450d2;
+    --scrim: 245 248 252;
+    --danger: #a4231b;
+}
+/* Anything that adapts sets its own ink from the colours above. */
+:root [data-tone] { color: var(--ink); }

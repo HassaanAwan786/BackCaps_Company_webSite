@@ -1,0 +1,183 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait.jpg';
+import Build from '../components/Build.astro';
+import Office from '../components/Office.astro';
+import Screen from '../components/Screen.astro';
+import { archive, features } from '../data/projects';
+import { experience, site } from '../data/site';
+import Base from '../layouts/Base.astro';
+import { url, work } from '../lib/url';
+
+const schema = {
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: new URL(url('/'), Astro.site).href,
+  image: new URL(url('/og.jpg'), Astro.site).href,
+  worksFor: { '@type': 'Organization', name: 'BackCAPS', url: 'https://backcaps.com/' },
+  sameAs: [site.linkedin, site.github],
+};
+---
+
+<Base schema={schema} over>
+  <section class="intro" data-intro>
+    <div class="portrait">
+      <Image src={portrait} alt="Portrait of Zohaib Ahmed looking to one side, hand at his chin" widths={[480, 760, 1024]} sizes="(min-width: 1000px) 58vw, 100vw" loading="eager" fetchpriority="high" quality={84} />
+      <i class="lamp" aria-hidden="true"></i>
+    </div>
+    <div class="wrap">
+      <h1><span>Zohaib</span> <span>Ahmed</span></h1>
+      <div class="intro-text">
+        <p class="say">I design digital experiences. I engineer the systems behind them.</p>
+        <p>Founder of <a class="link" href="/">BackCAPS</a>, product designer, mobile engineer and creator of <a class="link" href="#agentcaps">AgentCAPS</a>.</p>
+        <p class="ways">
+          <a class="btn btn-main" href="#work" data-pull>Explore my work</a>
+          <a class="more" href={url(site.cv)} download>Download CV</a>
+          <a class="more" href={`mailto:${site.email}`}>Email me</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="making" id="making" aria-labelledby="making-title">
+    <div class="wrap">
+      <h2 id="making-title" data-lines><span>From the first wireframe</span> <span>to <em class="serif">the final build</em></span></h2>
+      <p class="lead" data-rise>One screen from Hezzni, a ride-booking app. Drag across the phone to see how it gets from an idea to SwiftUI.</p>
+      <Build />
+    </div>
+  </section>
+
+  <section class="work" id="work" aria-labelledby="work-title">
+    <span id="projects"></span>
+    <div class="wrap">
+      <h2 id="work-title" data-lines><span>Three products,</span> <span><em class="serif">one decision</em> from each</span></h2>
+      {
+        features.map((project) => (
+          <article class={`feature feature-${project.slug}`} id={`work-${project.slug}`}>
+            <a class="shots" href={work(project.slug)} tabindex="-1" aria-hidden="true" data-turn>
+              {project.hero.map((shot, i) => (
+                <div class="turn" style={`--i:${i - 1}`}><Screen shot={shot} sizes={shot.kind === 'tablet' ? '(min-width: 1000px) 40vw, 92vw' : '(min-width: 1000px) 18rem, 44vw'} /></div>
+              ))}
+            </a>
+            <header>
+              <h3><a href={work(project.slug)}>{project.title}</a></h3>
+              <p class="line">{project.line}</p>
+              <p>{project.summary}</p>
+              <a class="more" href={work(project.slug)}>Read about {project.title}</a>
+            </header>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="agents" id="agentcaps" aria-labelledby="agents-title">
+    <div class="wrap">
+      <span id="work-agentcaps"></span>
+      <h2 id="agents-title" data-lines><span>An office where</span> <span>AI agents <em class="serif">work together</em></span></h2>
+      <p class="lead" data-rise>When several agents share a job, the hard part isn’t the AI. It’s knowing who is working and when to step in. I built AgentCAPS around four questions.</p>
+      <Office />
+      <p class="agents-more"><a class="btn btn-main" href={work('agentcaps')} data-pull>How I designed AgentCAPS</a> <span class="small">This room is a web interpretation made for this site. It runs no agents and isn’t the app’s interface.</span></p>
+    </div>
+  </section>
+
+  <section class="archive-list" aria-labelledby="archive-title">
+    <div class="wrap">
+      <h2 id="archive-title">Also mine</h2>
+      <ul>
+        {
+          archive.map((project) => (
+            <li id={`work-${project.slug}`}>
+              <a href={work(project.slug)}>{project.title}</a>
+              <span>{project.line}</span>
+              <span class="peek" aria-hidden="true"><Image src={project.hero[0].src} alt="" width={260} loading="lazy" /></span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="wrap">
+      <h2 id="about-title" data-lines><span>Drawing it and building it</span> <span>are <em class="serif">the same job</em></span></h2>
+      <div class="about-text" data-rise>
+        <p>I started on the visual side, with 3D and graphic design, and moved into software because I wanted the things I drew to work. Now I do both. When I place a control in Figma I already have an idea of the view and the state behind it, and when I’m in Xcode I keep the design file open.</p>
+        <p>Teaching has made me better at this. Explaining state management or a database join to a room of students shows you quickly which parts you only thought you understood. I try to hold my interfaces to that standard: if a screen needs explaining, I look at the screen first.</p>
+        <p>What holds my attention at the moment is how people and AI agents share work. That is a design question as much as a technical one, and AgentCAPS is where I try out answers.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="past" id="experience" aria-labelledby="past-title">
+    <div class="wrap">
+      <h2 id="past-title">Where I’ve worked and studied</h2>
+      <ul>
+        {
+          experience.map(({ role, org, dates, text }) => (
+            <li>
+              <span class="dates">{dates}</span>
+              <div>
+                <h3>{role}, {org}</h3>
+                <p>{text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p><a class="more" href={url(site.cv)} download>Download the one-page CV</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // The portrait answers the pointer; the light on it moves like someone walking past with a lamp.
+  const intro = document.querySelector<HTMLElement>('[data-intro]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (intro && !calm) {
+    const at = { x: 0, y: 0, tx: 0, ty: 0 };
+    let seen = true;
+    let held = 0;
+    let born = performance.now();
+    const loop = (now: number) => {
+      if (!seen) return;
+      const idle = now - held > 2600;
+      if (idle) { const t = (now - born) / 1000; at.tx = Math.sin(t * 0.42) * 0.62; at.ty = Math.cos(t * 0.31) * 0.4 - 0.1; }
+      at.x += (at.tx - at.x) * 0.045;
+      at.y += (at.ty - at.y) * 0.045;
+      intro.style.setProperty('--x', at.x.toFixed(4));
+      intro.style.setProperty('--y', at.y.toFixed(4));
+      requestAnimationFrame(loop);
+    };
+    new IntersectionObserver(([entry]) => {
+      const was = seen;
+      seen = entry.isIntersecting;
+      if (seen && !was) requestAnimationFrame(loop);
+    }).observe(intro);
+    requestAnimationFrame(loop);
+    intro.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      held = performance.now();
+      at.tx = (event.clientX / innerWidth) * 2 - 1;
+      at.ty = (event.clientY / innerHeight) * 2 - 1;
+    });
+    addEventListener('scroll', () => { if (seen) intro.style.setProperty('--s', String(Math.min(1, scrollY / innerHeight))); }, { passive: true });
+  }
+  // Devices turn towards you as they come up the page.
+  const turns = [...document.querySelectorAll<HTMLElement>('[data-turn]')];
+  if (turns.length && !calm) {
+    const live = new Set<HTMLElement>();
+    const paint = () => {
+      for (const turn of live) {
+        const box = turn.getBoundingClientRect();
+        const t = Math.max(0, Math.min(1, (innerHeight - box.top) / (innerHeight * 0.5 + box.height * 0.6)));
+        turn.style.setProperty('--t', (1 - (1 - t) ** 2).toFixed(4));
+      }
+    };
+    const watch = new IntersectionObserver((entries) => { for (const e of entries) live[e.isIntersecting ? 'add' : 'delete'](e.target as HTMLElement); paint(); }, { rootMargin: '10%' });
+    turns.forEach((turn) => { turn.style.setProperty('--t', '0'); watch.observe(turn); });
+    addEventListener('scroll', paint, { passive: true });
+    addEventListener('resize', paint);
+  }
+</script>

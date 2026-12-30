@@ -1,0 +1,80 @@
+# The BackCaps site and /zohaib
+
+Pushing to `develop` deploys to production (`.github/workflows/deploy.yml`). Work on a branch.
+
+## Run it
+
+```bash
+composer install && npm install
+cp .env.example .env && php artisan key:generate
+touch database/database.sqlite && php artisan migrate && php artisan db:seed --class=TimeSlotSeeder
+npm run build && php artisan serve
+```
+
+The company pages are at `/`. The portfolio is at `/zohaib/`, already built into `public/zohaib`.
+
+## Routes
+
+| Address | Source |
+| --- | --- |
+| `/` | `resources/views/home.blade.php` |
+| `/services/agentic-ai` | `resources/views/services/agentic-ai.blade.php` |
+| `/work/{hezzni, backcaps-logistics, delicacia-sphere}` | `resources/views/work/` |
+| `/sitemap.xml`, 404 | `resources/views/sitemap.blade.php`, `resources/views/errors/404.blade.php` |
+| `POST /inquiry` | `LeadController`, same fields and values as before |
+| `/team/zohaib-ahmed` | 301 to `/zohaib/` |
+| `/team/muhammad-hassaan`, `/team/ibnay-hussain`, `/admin/*` | unchanged |
+| `/zohaib/`, `/zohaib/work/{slug}/` | `portfolio/` (Astro), built to `public/zohaib` |
+
+Section links that already existed still work: `#work`, `#services`, `#own`, `#team`, `#contact`, and `#projects`, `#about`, `#contact` on the portfolio.
+
+## Change something
+
+- **Work, services, team, form options:** `config/studio.php`. The server stores the form values as text, so the dashboard shows whatever is listed there.
+- **Styles:** `resources/css/tokens.css` is shared by both sites, `studio.css`, `frame.css` and `journey.css` are the company site. Day and evening are two sets of the same tokens. `site.css`, `site.js` and `motion.js` now only serve Ibnay's portfolio.
+- **Portfolio:** edit `portfolio/src`, then `cd portfolio && npm install && npm run build` and commit `public/zohaib`. CI does not build it.
+
+## The headquarters
+
+`resources/js/hq/` is the 3D office behind the homepage, the agentic AI page and part of the portfolio.
+
+| File | What it does |
+| --- | --- |
+| `plan.js` | The building and everything fixed in it, in metres |
+| `surfaces.js`, `screens.js`, `city.js` | Materials, monitors, and the view with traffic, rain and dust |
+| `courier.js` | The delivery robot and its folder |
+| `lens.js` | Depth of field, bloom, tone and grain |
+| `headquarters.js` | The engine: light, reflections, camera, quality, clean-up |
+| `views.js` | Every camera position. Change the journey here |
+
+`world.js` ties it to scrolling, `simulator.js` holds the AI tasks and their words, `launches.js` the product films, `adapt.js` the light or dark ink of the bar, the logo and the words over the office, `explorer.js` the services drawing.
+
+**Project films.** `resources/js/show/` holds one scene per project (`loaders`, `hezzni`, `order`, `karighar`, `parcel`, `agentcaps`), built from code in `kit.js` and `town.js`, so there are no model files to download. `stage.js` is the one renderer they share; it prepares a scene when its project is about a screen and a half away and stops when it is off screen. The AgentCAPS scene is an illustration: never add the app's interface to it. After changing a scene, renew its still pictures:
+
+```bash
+node scripts/hq/render-scenes.mjs loaders
+```
+
+**Light is baked.** `public/assets/hq/light.pack` stores path-traced light for every point of `plan.js`. After any change to the plan's geometry, bake again (about eight minutes) or the scene refuses to start and the still picture stays:
+
+```bash
+node scripts/hq/bake.mjs 700
+```
+
+```bash
+node scripts/hq/render-stills.mjs
+```
+
+Both need `three-mesh-bvh`, `playwright-core`, `sharp` and Google Chrome. `scripts/hq/build-models.mjs` rebuilds the furniture file from the source models.
+
+The live scene starts after the page has loaded. It is skipped with reduced motion, data saving, little memory or no WebGL 2; a still takes its place and the simulation works by hand. It stops drawing whenever a section covers it, and lowers its resolution on slower computers.
+
+## Server notes
+
+- Root and `public/.htaccess` keep `/zohaib/` as the one address and refuse retired files. Deploys never delete files on the server, so remove `public/zohaib/Web.zip`, `public/zohaib/src/`, `script.js` and `style.css` there by hand.
+- The rules were tested on Apache 2.4. If the host runs LiteSpeed, check `/zohaib`, `/public/zohaib/` and `/loaders/` straight after deploying.
+- No migrations and no new environment variables.
+
+## Roll back
+
+Revert the merge commit on `develop` and push. The database is untouched, so nothing else needs undoing.

@@ -1,0 +1,142 @@
+// One small renderer shared by the project films. It draws a scene, copies it onto that
+// project's own canvas, and does nothing at all while no film is on screen.
+import { Color, DirectionalLight, Fog, HemisphereLight, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, Vector3, WebGLRenderer } from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+export const ease = (v) => { const t = clamp(v); return t * t * (3 - 2 * t); };
+export const part = (p, a, b) => ease((p - a) / (b - a));
+export const mix = (a, b, t) => a + (b - a) * t;
+
+/** Give the page a turn, so building a scene is never felt while scrolling. */
+export const pause = () => new Promise((done) => { setTimeout(done, 12); });
+
+/** Follow a list of camera stops: [when, position, target, field of view]. */
+export function track(camera, stops, p) {
+    let i = 0;
+    while (i < stops.length - 2 && p > stops[i + 1][0]) i++;
+    const [a, b] = [stops[i], stops[i + 1]];
+    const t = part(p, a[0], b[0]);
+    camera.position.set(...a[1].map((v, k) => mix(v, b[1][k], t)));
+    aim.set(...a[2].map((v, k) => mix(v, b[2][k], t)));
+    camera.fov = mix(a[3], b[3], t);
+    return aim;
+}
+const aim = new Vector3();
+
+let shared = null;
+async function renderer() {
+    if (shared) return shared;
+    const gl = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    gl.toneMapping = NeutralToneMapping;
+    gl.shadowMap.enabled = true;
+    gl.shadowMap.type = PCFShadowMap;
+    await pause();
+    const generator = new PMREMGenerator(gl);
+    const room = new RoomEnvironment();
+    await gl.compileAsync(room, new PerspectiveCamera()).catch(() => {});
+    await pause();
+    const surroundings = generator.fromScene(room, 0.03).texture;
+    room.dispose?.();
+    generator.dispose();
+    shared = { gl, surroundings, lost: false, w: 0, h: 0 };
+    gl.domElement.addEventListener('webglcontextlost', () => { shared.lost = true; });
+    return shared;
+}
+
+const running = new Set();
+let clock = 0;
+let odd = false;
+function loop(now) {
+    if (!running.size) { clock = 0; return; }
+    requestAnimationFrame(loop);
+    const dt = clamp((now - (clock || now - 16)) / 1000, 0.001, 0.05);
+    odd = !odd;
+    // Full speed while scrolling, half speed while someone reads.
+    const busy = [...running].some((s) => Math.abs(s.goal - s.progress) > 0.0004);
+    if (!busy && odd) return;
+    clock = now;
+    for (const s of running) s.frame(dt);
+}
+
+/** @param {HTMLCanvasElement} canvas  @param build (ctx) => update(progress, seconds, dt) */
+export async function stage(canvas, { colour, build, wide, light = {} }) {
+    const { gl, surroundings } = await renderer();
+    await pause();
+    const scene = new Scene();
+    scene.background = new Color(colour);
+    scene.environment = surroundings;
+    scene.environmentIntensity = light.room ?? 0.5;
+    const camera = new PerspectiveCamera(30, 1, 0.3, 160);
+    const sky = new HemisphereLight(light.sky ?? 0xffffff, light.floor ?? colour, light.fill ?? 1.1);
+    const sun = new DirectionalLight(light.sun ?? 0xfff1dc, light.power ?? 2.6);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(wide ? 2048 : 1024, wide ? 2048 : 1024);
+    sun.shadow.radius = 3;
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.03;
+    const reach = light.reach ?? 17;
+    Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: light.deep ?? 80 });
+    scene.add(sky, sun, sun.target);
+    const from = new Vector3(...(light.from ?? [-9, 15, 10]));
+    const view = { centre: [0.5, 0.5], aim: new Vector3(), near: 18, far: 60 };
+    scene.fog = new Fog(colour, view.near, view.far);
+    const update = await build({ scene, camera, view, wide });
+
+    const pen = canvas.getContext('2d', { alpha: false });
+    let time = 0;
+    let [w, h] = [0, 0];
+    const size = () => {
+        const ratio = Math.min(devicePixelRatio, wide ? 1.6 : 1.75) * (wide ? Math.min(1, 1500 / innerWidth + 0.15) : 1);
+        w = Math.round(canvas.clientWidth * ratio);
+        h = Math.round(canvas.clientHeight * ratio);
+        if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
+    };
+    new ResizeObserver(size).observe(canvas);
+    size();
+
+    const film = {
+        goal: 0, progress: 0, scene,
+        draw(p, seconds, dt = 0) {
+            if (shared.lost || !w || !h) return;
+            update(p, seconds, dt);
+            camera.aspect = w / h;
+            camera.lookAt(view.aim);
+            const [cx, cy] = view.centre;
+            camera.setViewOffset(w, h, (0.5 - cx) * w, (0.5 - cy) * h, w, h);
+            Object.assign(scene.fog, { near: view.near, far: view.far });
+            sun.target.position.copy(view.aim).setY(0);
+            sun.position.copy(sun.target.position).add(from);
+            // One drawing buffer that only ever grows, so changing films costs nothing.
+            if (shared.w < w || shared.h < h) {
+                shared.w = Math.max(shared.w, w);
+                shared.h = Math.max(shared.h, h);
+                gl.setSize(shared.w, shared.h, false);
+            }
+            gl.setViewport(0, 0, w, h);
+            gl.setScissor(0, 0, w, h);
+            gl.setScissorTest(true);
+            gl.render(scene, camera);
+            pen.drawImage(gl.domElement, 0, shared.h - h, w, h, 0, 0, w, h);
+        },
+        frame(dt) {
+            time += dt;
+            film.progress += (film.goal - film.progress) * (1 - Math.exp(-dt * 9));
+            film.draw(film.progress, time, dt);
+        },
+        run(on) {
+            if (on === running.has(film)) return;
+            if (!on) { running.delete(film); return; }
+            running.add(film);
+            if (running.size === 1) requestAnimationFrame(loop);
+        },
+        get info() { return { ...gl.info.render, w, h }; },
+    };
+    // Prepare the shaders without holding up the page.
+    await pause();
+    await gl.compileAsync(scene, camera).catch(() => {});
+    await pause();
+    film.draw(0, 0);
+    if (shared.lost) throw new Error('no picture');
+    return film;
+}

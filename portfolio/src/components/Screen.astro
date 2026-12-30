@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import type { Shot } from '../data/projects';
+
+interface Props {
+  shot: Shot;
+  sizes?: string;
+  eager?: boolean;
+}
+const { shot, sizes = '(min-width: 1000px) 19rem, 60vw', eager = false } = Astro.props;
+const widths = [360, 560, 760, 1438].filter((width) => width <= shot.src.width);
+if (!widths.length) widths.push(shot.src.width);
+---
+
+<div class={shot.kind}>
+  <Image src={shot.src} alt={shot.alt} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} quality={80} />
+</div>

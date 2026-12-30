@@ -5,7 +5,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title inertia>{{ config('app.name', 'BackCaps') }}</title>
+        <title inertia>{{ config('app.name', 'BackCAPS') }}</title>
         @if ($admin)
             <meta name="robots" content="noindex">
             <link rel="icon" type="image/svg+xml" href="{{ asset('assets/site/mark.svg') }}">
@@ -15,14 +15,14 @@
         <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:title" content="BackCaps | Premium Product Engineering Agency">
+        <meta property="og:title" content="BackCAPS | Premium Product Engineering Agency">
         <meta property="og:description" content="A tight-knit team of engineers and designers who obsess over product quality. We build applications that ship.">
         <meta property="og:image" content="{{ asset('assets/images/who_1.png') }}">
 
         <!-- Twitter -->
         <meta property="twitter:card" content="summary_large_image">
         <meta property="twitter:url" content="{{ url()->current() }}">
-        <meta property="twitter:title" content="BackCaps | Premium Product Engineering Agency">
+        <meta property="twitter:title" content="BackCAPS | Premium Product Engineering Agency">
         <meta property="twitter:description" content="A tight-knit team of engineers and designers who obsess over product quality. We build applications that ship.">
         <meta property="twitter:image" content="{{ asset('assets/images/who_1.png') }}">
 
@@ -37,6 +37,9 @@
         @endif
 
         <!-- Scripts -->
+        @if ($admin)
+            @php(Vite::prefetch(concurrency: 3))
+        @endif
         @routes
         @viteReactRefresh
         @vite(['resources/js/app.jsx', "resources/js/Pages/{$page['component']}.jsx"])

@@ -1,0 +1,100 @@
+/* The bar, the opening and the change of light. */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: leave .26s var(--both) both; }
+::view-transition-new(root) { animation: enter .5s var(--out) both; }
+@keyframes leave { to { opacity: 0; translate: 0 -14px; } }
+@keyframes enter { from { opacity: 0; translate: 0 22px; } }
+.bar { view-transition-name: bar; }
+
+.dusk, .dusk *:not(canvas) { transition: background-color 1.1s var(--both), color 1.1s var(--both), border-color 1.1s var(--both), fill 1.1s var(--both) !important; }
+.held { overflow: hidden; }
+.clear, .clear .btn-line { --ring: 1; }
+
+.logo { display: inline-flex; align-items: center; min-height: 2.75rem; color: inherit; }
+.logo svg { display: block; height: 2.25rem; width: auto; }
+.bar { position: sticky; z-index: 40; top: 0; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(16px) saturate(1.3); transition: translate .45s var(--out), background-color .35s; }
+.bar-over:not(.low):not(.tuned) { background: none; backdrop-filter: none; }
+.bar.tuned { background: rgb(var(--ground) / .84); }
+.bar.glass { background: none; backdrop-filter: none; }
+.bar [data-tone] { transition: color .35s; }
+/* Shade appears behind a part of the bar only when the picture there calls for it. */
+.bar.glass [data-tone]::before { content: ''; position: absolute; z-index: -1; inset: -.125rem -1.25rem; border-radius: 2rem; background: rgb(var(--scrim) / var(--veil, 0)); filter: blur(12px); transition: background-color .35s; pointer-events: none; }
+.bar .logo, .bar .clock, .sheet summary { position: relative; }
+.bar.glass .bar-links [data-tone]::before { inset: .125rem -.125rem; }
+.bar .swap { background: #fff; color: #0a1430; }
+.bar .swap::before { background: #d9e4fb; }
+.bar .wrap { display: flex; align-items: center; gap: clamp(.5rem, 1.6vw, 1.5rem); min-height: 4.75rem; transition: min-height .4s var(--out); }
+.bar.low .wrap { min-height: 3.875rem; }
+.bar.away { translate: 0 -101%; }
+.bar .logo { margin-right: auto; }
+.bar-over { position: fixed; left: 0; right: 0; }
+.bar-links { display: none; gap: .25rem; }
+.bar-links a { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .875rem; font-size: 1.0625rem; font-weight: 560; letter-spacing: -.005em; text-decoration: none; }
+.bar-links a::after { content: ''; position: absolute; left: .875rem; right: .875rem; bottom: .5rem; height: 2px; background: var(--accent); scale: 0 1; transform-origin: left; transition: scale .35s var(--out); }
+.bar-links a:hover::after, .bar-links a[aria-current]::after, .bar-links a.on::after { scale: 1; }
+.clock { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background-color .2s; }
+.clock:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.clock svg { width: 1.375rem; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.clock .disc { fill: currentColor; stroke: none; transition: r .5s var(--out); }
+.clock .rays { transform-origin: 50% 50%; transition: rotate .7s var(--out), scale .5s var(--out), opacity .3s; }
+.clock[aria-pressed=true] .disc { r: 7.5px; }
+.clock[aria-pressed=true] .rays { rotate: 70deg; scale: .3; opacity: 0; }
+
+.sheet summary { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; list-style: none; cursor: pointer; }
+.sheet summary::-webkit-details-marker { display: none; }
+.sheet summary span { grid-area: 1 / 1; width: 1.5rem; height: 2px; background: currentColor; transition: translate .3s var(--out), rotate .3s var(--out); }
+.sheet summary span:first-child { translate: 0 -4px; }
+.sheet summary span:last-child { translate: 0 4px; }
+.sheet[open] summary { z-index: 2; }
+.sheet[open] summary span { translate: 0; rotate: 45deg; }
+.sheet[open] summary span:last-child { rotate: -45deg; }
+.sheet nav { position: absolute; z-index: -1; top: 0; left: 0; right: 0; display: flex; flex-direction: column; justify-content: center; height: 100dvh; padding: 5rem var(--gutter) 2rem; background: var(--paper); }
+.sheet nav a { display: flex; align-items: center; min-height: 3.5rem; font-size: clamp(2rem, 9vw, 3rem); font-weight: 560; letter-spacing: -.035em; line-height: 1.25; text-decoration: none; animation: enter .5s var(--out) both; }
+.sheet nav a:nth-child(2) { animation-delay: .05s; } .sheet nav a:nth-child(3) { animation-delay: .1s; } .sheet nav a:nth-child(4) { animation-delay: .15s; } .sheet nav a:nth-child(5) { animation-delay: .2s; }
+.sheet nav .sheet-mail { margin-top: 1.5rem; font-size: 1.125rem; font-weight: 500; letter-spacing: 0; color: var(--slate); }
+.sheet nav a[aria-current] { color: var(--accent); }
+.bar:has(.sheet[open]) { background: var(--paper); backdrop-filter: none; }
+@media (min-width: 960px) { .bar-links { display: flex; } .sheet { display: none; } }
+@media (max-width: 480px) { .bar .btn { display: none; } .logo svg { height: 2rem; } }
+
+/* Buttons fill from the left, and answer to a press. */
+.btn { position: relative; overflow: hidden; isolation: isolate; transition: background-color .25s, border-color .25s, color .25s, translate .3s var(--out), scale .15s; }
+.btn::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--blue-deep); translate: -101% 0; transition: translate .34s var(--both); }
+@media (hover: hover) { .btn:hover::before { translate: 0; } }
+.btn:active { scale: .975; }
+.btn-main:hover { background: var(--blue); }
+.btn-line::before { background: var(--ink); }
+@media (hover: hover) { .btn-line:hover { color: var(--paper); transition: background-color .25s, color .12s .1s, translate .3s var(--out), scale .15s; } }
+.more::after { content: ''; width: .4375rem; height: .4375rem; margin-left: .625rem; border: solid currentColor; border-width: 1.6px 1.6px 0 0; rotate: 45deg; transition: translate .25s var(--out); }
+.more:hover::after { translate: .25rem 0; }
+.more { text-decoration: none; }
+.more:hover { text-decoration: underline; }
+
+/* The opening: the mark is drawn, its long edge runs out across the room, and the room appears. */
+.opening { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; background: #050a18; color: #fff; pointer-events: none; animation: lift .7s 1.25s var(--both) forwards; }
+.opening svg { width: clamp(7rem, 13vw, 11rem); overflow: visible; }
+.opening path { fill: #fff; fill-opacity: 0; stroke: #fff; stroke-width: 16; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .8s var(--both) forwards, fill .35s .72s forwards; }
+.opening::before { content: ''; position: absolute; top: -20vh; bottom: -20vh; left: 50%; width: 1px; background: linear-gradient(transparent, #8db2ff 40%, #8db2ff 60%, transparent); rotate: 30deg; translate: -2.6rem 0; scale: 1 0; animation: line .8s .35s var(--both) forwards; }
+.opening.short { animation: lift .4s .1s var(--both) forwards; }
+.opening.short path, .opening.short::before { animation-duration: .01s; animation-delay: 0s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes fill { to { fill-opacity: 1; } }
+@keyframes line { to { scale: 1 1; } }
+@keyframes lift { to { opacity: 0; visibility: hidden; } }
+
+/* Words and blocks that wait for their turn */
+[data-lines] > span { display: block; }
+.wait { opacity: 0; translate: 0 2.25rem; }
+.wait.in { opacity: 1; translate: 0; transition: opacity .7s var(--out), translate .9s var(--out); }
+.wait[data-lines] { opacity: 1; translate: 0; }
+.wait[data-lines] > span { clip-path: inset(0 0 100%); translate: 0 .6em; }
+.wait.in[data-lines] > span { clip-path: inset(-.1em -.1em -.2em); translate: 0; transition: clip-path .9s var(--out), translate .9s var(--out); }
+.wait.in[data-lines] > span:nth-child(2) { transition-delay: .11s; }
+li.wait.in:nth-child(5n + 2) { transition-delay: .06s; } li.wait.in:nth-child(5n + 3) { transition-delay: .12s; } li.wait.in:nth-child(5n + 4) { transition-delay: .18s; } li.wait.in:nth-child(5n) { transition-delay: .24s; }
+.counted span { opacity: .28; transition: opacity .45s; }
+.counted span.lit { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+    .opening { display: none; }
+    @view-transition { navigation: none; }
+}
