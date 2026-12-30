@@ -38,6 +38,6 @@ return [
         ['hassaan', 'Muhammad Hassaan', 'COO and co-founder', 'Plans the architecture, from database schema to finished screen.', '/team/muhammad-hassaan'],
         ['ibnay', 'Syed Ibnay Hussain', 'Full-stack web lead', 'Leads Laravel and React projects through to deployment.', '/team/ibnay-hussain'],
         ['uzair', 'Uzair Ahmed', 'Product designer', 'Designs interfaces with an engineer’s eye for what is buildable.', null],
-        ['waqar', 'Waqar Ahmed', 'Mobile team lead', 'Runs the mobile team and keeps the apps fast and maintainable.', null],
+        ['waqar-ahmed', 'Waqar Ahmed', 'Mobile team lead', 'Runs the mobile team and keeps the apps fast and maintainable.', null],
     ],
 ];
