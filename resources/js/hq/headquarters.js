@@ -4,12 +4,11 @@ import {
     PCFShadowMap, PerspectiveCamera, Plane, PlaneGeometry, PMREMGenerator, PointLight, Points, Quaternion, Scene, ShaderMaterial, Texture, Vector2, Vector3, Vector4,
     WebGLCubeRenderTarget, WebGLRenderer, WebGLRenderTarget, AdditiveBlending, BufferGeometry, DoubleSide,
 } from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { assemble, GRID } from './assemble.js';
 import { createCity, createDust, createShafts } from './city.js';
 import { createCourier } from './courier.js';
 import { gather } from './files.js';
+import { furnish } from './furniture.js';
 import { createLens } from './lens.js';
 import { createScreens } from './screens.js';
 import { createSurfaces, dress } from './surfaces.js';
@@ -25,8 +24,7 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     renderer.shadowMap.autoUpdate = false;
     renderer.info.autoReset = false;
 
-    const [furniture, bin, info, floorImage, painted] = await gather(assets).catch((error) => { renderer.dispose(); throw error; });
-    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(furniture.slice(0), '');
+    const [bin, info, floorImage, painted] = await gather(assets).catch((error) => { renderer.dispose(); throw error; });
     const floorPicture = new Texture(floorImage);
     floorPicture.needsUpdate = true;
     const bytes = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
@@ -82,16 +80,13 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
     };
 
     // Furniture that appears more than once is drawn in one go.
-    gltf.scene.updateMatrixWorld(true);
     const chairs = [];
-    const looks = {
-        chair: { color: 0x9aa5b4, roughness: 0.85 }, armchair: { color: 0x8f9db0, roughness: 0.75, metalness: 0 }, coffeetable: {}, floorlamp: {}, cart: {}, printer: {},
-    };
-    for (const node of gltf.scene.children) {
-        const items = plan.list.filter((item) => item.model === node.name);
-        if (!items.length) continue;
-        const open = bytes(info.open[node.name]);
-        const inverse = node.matrixWorld.clone().invert();
+    const furniture = furnish();
+    await breathe();
+    for (const [name, parts] of Object.entries(furniture)) {
+        const items = plan.list.filter((item) => item.model === name);
+        const open = bytes(info.open[name]);
+        if (open.length !== parts.reduce((sum, { geometry }) => sum + geometry.attributes.position.count, 0)) { renderer.dispose(); throw new Error(`The baked light belongs to another ${name}.`); }
         const [up, side] = [new Float32Array(items.length * 3), new Float32Array(items.length * 3)];
         const [a, b] = [new Vector3(), new Vector3()];
         items.forEach((item, i) => {
@@ -100,32 +95,19 @@ export async function createHeadquarters(canvas, { assets = '/assets/', small = 
             b.toArray(side, i * 3);
         });
         let first = 0;
-        node.traverse((o) => {
-            if (!o.isMesh) return;
-            const g = o.geometry.clone();
-            const m = inverse.clone().multiply(o.matrixWorld);
+        for (const { look, geometry: g } of parts) {
             const n = g.attributes.position.count;
-            const [position, normal] = [new Float32Array(n * 3), new Float32Array(n * 3)];
-            const v = new Vector3();
-            for (let i = 0; i < n; i++) {
-                v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(m).toArray(position, i * 3);
-                v.fromBufferAttribute(g.attributes.normal, i).transformDirection(m).toArray(normal, i * 3);
-            }
-            g.setAttribute('position', new BufferAttribute(position, 3));
-            g.setAttribute('normal', new BufferAttribute(normal, 3));
             g.setAttribute('open', new BufferAttribute(open.slice(first, first + n), 1, true));
             first += n;
             g.setAttribute('bakeUp', new InstancedBufferAttribute(up, 3));
             g.setAttribute('bakeSide', new InstancedBufferAttribute(side, 3));
-            const material = dress({ ...looks[node.name], from: o.material }, shared, light, 'copy');
-            tune(node.name, material);
-            const mesh = new InstancedMesh(g, material, items.length);
+            const mesh = new InstancedMesh(g, surfaces.copy(look), items.length);
             items.forEach((item, i) => mesh.setMatrixAt(i, stand(item)));
             mesh.castShadow = mesh.receiveShadow = true;
             mesh.frustumCulled = false;
-            if (node.name === 'chair') chairs.push({ mesh, items });
+            if (name === 'chair') chairs.push({ mesh, items });
             scene.add(mesh);
-        });
+        }
         await breathe();
     }
 
@@ -552,23 +534,6 @@ function squeeze(scene, shared) {
 
 const [spot, spinner, sizes, axis] = [new Vector3(), new Quaternion(), new Vector3(), new Vector3(0, 1, 0)];
 const stand = (item, extra = 0) => new Matrix4().compose(spot.set(item.x, item.y, item.z), spinner.setFromAxisAngle(axis, item.turn + extra), sizes.setScalar(item.s));
-
-// The task chair is recoloured by its cloth, the armchairs from brown hide to a cool grey.
-function tune(name, material) {
-    const extra = {
-        chair: 'float cloth = smoothstep(.02, .16, diffuseColor.b - diffuseColor.r); diffuseColor.rgb = mix(diffuseColor.rgb * 1.1, vec3(.13, .19, .31) * (diffuseColor.b * 1.6 + .25), cloth);',
-        armchair: 'float tone = dot(diffuseColor.rgb, vec3(.5, .4, .1)); diffuseColor.rgb = vec3(.36, .4, .46) * (.4 + .75 * smoothstep(0., .5, pow(tone, .42)));',
-    }[name];
-    if (!extra) return;
-    material.color.set(0xffffff);
-    const before = material.onBeforeCompile;
-    material.onBeforeCompile = (shader, renderer) => {
-        before(shader, renderer);
-        shader.fragmentShader = shader.fragmentShader.replace('#ifdef HQ_LEAF\n                float vein', `${extra}\n#ifdef HQ_LEAF\n                float vein`);
-    };
-    const key = material.customProgramCacheKey();
-    material.customProgramCacheKey = () => `${key}${name}`;
-}
 
 // Status lights in the server room. They blink like real ones: rarely, and out of step.
 function createLeds(shared, spots) {

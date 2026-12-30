@@ -1,29 +1,17 @@
 <!doctype html><meta charset="utf-8"><title>Light baker</title><canvas></canvas>
 <script type="module">
 import * as T from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, MeshBVHUniformStruct, FloatVertexAttributeTexture, BVHShaderGLSL, SAH } from 'three-mesh-bvh';
+import { furnish } from '/resources/js/hq/furniture.js';
 import { assemble, FLOOR, GRID } from '/resources/js/hq/assemble.js';
 import { ALBEDO, ROOM } from '/resources/js/hq/plan.js';
 
 const plan = await assemble();
 const renderer = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), powerPreference: 'high-performance' });
-const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('/assets/office/office.bin');
-gltf.scene.updateMatrixWorld(true);
 
-// Models as plain world-space geometry, one unit high.
-const models = {};
-for (const node of gltf.scene.children) {
-    const inverse = node.matrixWorld.clone().invert();
-    const parts = [];
-    node.traverse((o) => { if (!o.isMesh) return; const g = o.geometry; const m = inverse.clone().multiply(o.matrixWorld); const nm = new T.Matrix3().getNormalMatrix(m);
-        const pos = g.attributes.position, nor = g.attributes.normal; const P = new Float32Array(pos.count * 3), N = new Float32Array(pos.count * 3); const v = new T.Vector3();
-        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(m).toArray(P, i * 3); v.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize().toArray(N, i * 3); }
-        parts.push({ P, N, I: g.index.array }); });
-    models[node.name] = parts;
-}
-const MODEL_ALBEDO = { chair: 0.12, armchair: 0.3, coffeetable: 0.2, floorlamp: 0.25, cart: 0.3, printer: 0.4 };
+// Furniture as plain geometry, one unit high.
+const models = Object.fromEntries(Object.entries(furnish()).map(([name, parts]) => [name, parts.map(({ look, geometry: g }) => ({ look, P: g.attributes.position.array, N: g.attributes.normal.array, I: g.index.array }))]));
+const SOFT = { chair: 0.12, armchair: 0.34, shade: 0.6 };
 
 function soup(chunks) { // [{P,I,a}]
     let n = 0, c = 0; for (const k of chunks) { n += k.P.length / 3; c += k.I.length; }
@@ -33,7 +21,7 @@ function soup(chunks) { // [{P,I,a}]
 }
 const floorChunk = { P: new Float32Array([-12, 0, -6, 12, 0, -6, 12, 0, 6, -12, 0, 6]), I: [0, 2, 1, 0, 3, 2], a: ALBEDO.floor };
 const placed = plan.list.flatMap((it) => { const m = new T.Matrix4().compose(new T.Vector3(it.x, it.y, it.z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), it.turn), new T.Vector3(it.s, it.s, it.s)); const v = new T.Vector3();
-    return models[it.model].map(({ P, I }) => { const Q = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) v.fromArray(P, i).applyMatrix4(m).toArray(Q, i); return { P: Q, I, a: MODEL_ALBEDO[it.model] }; }); });
+    return models[it.model].filter(({ look }) => look !== 'warm').map(({ look, P, I }) => { const Q = new Float32Array(P.length); for (let i = 0; i < P.length; i += 3) v.fromArray(P, i).applyMatrix4(m).toArray(Q, i); return { P: Q, I, a: SOFT[look] ?? ALBEDO[look] ?? 0.3 }; }); });
 // Glow panels must not block the light that starts right beneath them.
 const world = soup([floorChunk, ...plan.meshes.filter((m) => !['glow', 'warm', 'screen'].includes(m.material)).map((m) => ({ P: m.geometry.attributes.position.array, I: m.geometry.index.array, a: ALBEDO[m.material] ?? 0.4 })), ...placed]);
 
@@ -103,5 +91,5 @@ window.bakeModel = async (name, passes) => { // how open each point of a model i
     const n = models[name].reduce((s, p) => s + p.P.length / 3, 0); const points = new Float32Array(n * 7); let i = 0; for (const p of models[name]) for (let j = 0; j < p.P.length; j += 3) points.set([p.P[j], p.P[j + 1], p.P[j + 2], p.N[j], p.N[j + 1], p.N[j + 2], 1], i++ * 7);
     const E = await run(points, 256, soup([ground, ...chunks]), [], passes, 1); return Array.from({ length: n }, (_, k) => Math.round(255 * Math.min(1, E[k * 3] * 1.15)));
 };
-window.names = Object.keys(MODEL_ALBEDO); window.ready = true; console.log('ready', world.index.count / 3, 'triangles');
+window.names = Object.keys(models); window.ready = true; console.log('ready', world.index.count / 3, 'triangles');
 </script>

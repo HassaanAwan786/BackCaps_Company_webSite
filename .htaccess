@@ -6,6 +6,7 @@
     # Deploys never delete files on the server, so retired files have to be refused here.
     # Requests that begin with /public/ are answered by public/.htaccess, which repeats these rules.
     RewriteRule ^zohaib/(?:src/|Web\.zip$|script\.js$|style\.css$) - [G,L]
+    RewriteRule ^assets/office/ - [G,L]
     RewriteRule ^assets/site/(?:panel-(?:curevio|spoken-buddy)|take-ai)(?:-640)?\.webp$ - [G,L]
     # Add the missing slash before the rewrite, or Apache would redirect to /public/zohaib/.
     RewriteCond %{DOCUMENT_ROOT}/public/$1 -d

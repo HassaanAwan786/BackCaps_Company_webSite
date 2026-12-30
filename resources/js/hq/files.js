@@ -2,7 +2,7 @@
 // the time there is a moment to build. Raise VERSION when any of these files changes.
 import { paintAll } from './paint.js';
 
-const VERSION = 5;
+const VERSION = 6;
 
 // The light arrives as steps between neighbouring points, six bits each, squeezed.
 async function unpack(response) {
@@ -26,7 +26,6 @@ export function gather(assets = '/assets/') {
         return r;
     };
     asked ??= Promise.all([
-        get('office/office.bin').then((r) => r.arrayBuffer()),
         get('hq/light.bin').then(unpack),
         get('hq/light.json').then((r) => r.json()),
         get('hq/floor.webp').then((r) => r.blob()).then((b) => createImageBitmap(b)),

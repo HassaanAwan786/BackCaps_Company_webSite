@@ -32,7 +32,7 @@ export function createLens(renderer, { samples, small: phone = false }) {
         void main(){ vec3 c = vec3(0.); float k = 0.; for (int i = 0; i < 4; i++) { vec2 o = (vec2(float(i & 1), float(i >> 1)) - .5) / px; c += texture2D(t, vUv + o).rgb * .25; if (blur > .01) { float q = coc(metres(texture2D(d, vUv + o).x)); if (abs(q) > abs(k)) k = q; } } gl_FragColor = vec4(min(open(c), vec3(24.)), k); }`);
     const bokeh = shader({ t: { value: half.texture }, px: { value: new Vector2(1, 1) }, turn: { value: 0 } }, `uniform sampler2D t; uniform vec2 px; uniform float turn; varying vec2 vUv;
         void main(){ vec4 mid = texture2D(t, vUv); vec3 c = mid.rgb; float w = 1., near = max(0., -mid.a); const float R = 13.; float a0 = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) * 6.283;
-          for (int i = 1; i < ${phone ? 26 : 44}; i++) { float r = sqrt(float(i) / ${phone ? '25.' : '43.'}) * R, a = float(i) * 2.39996 + a0; vec4 s = texture2D(t, vUv + vec2(cos(a), sin(a)) * r * px);
+          for (int i = 1; i < ${phone ? 18 : 44}; i++) { float r = sqrt(float(i) / ${phone ? '17.' : '43.'}) * R, a = float(i) * 2.39996 + a0; vec4 s = texture2D(t, vUv + vec2(cos(a), sin(a)) * r * px);
             float reach = abs(s.a) * R; if (s.a > mid.a) reach = min(reach, abs(mid.a) * R * 1.6 + .4); float k = smoothstep(r - 1.2, r + 1.2, reach); float spark = 1. + min(4., max(s.r, max(s.g, s.b))) * .5; c += s.rgb * k * spark; w += k * spark; near = max(near, k * max(0., -s.a)); }
           gl_FragColor = vec4(c / w, max(abs(mid.a), near)); }`);
     const down = shader({ t: { value: null }, px: { value: new Vector2(1, 1) }, first: { value: 0 } }, `uniform sampler2D t; uniform vec2 px; uniform float first; varying vec2 vUv;

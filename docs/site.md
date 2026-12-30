@@ -55,7 +55,7 @@ Section links that already existed still work: `#work`, `#services`, `#own`, `#t
 node scripts/hq/render-scenes.mjs loaders
 ```
 
-**Loading.** `hq/files.js` asks for the office's files as soon as the page's script runs and paints the wood, stone and cloth in workers (`hq/paint.js`). Building happens in short slices. When `office.bin`, `light.bin`, `light.json`, `floor.webp` or a still picture changes, raise `VERSION` there and the `?v=` in the views, because browsers keep these files for a year.
+**Loading.** `hq/files.js` asks for the office's files as soon as the page's script runs and paints the wood, stone and cloth in workers (`hq/paint.js`). Building happens in short slices. When `light.bin`, `light.json`, `floor.webp` or a still picture changes, raise `VERSION` there and the `?v=` in the views, because browsers keep these files for a year.
 
 **Light is baked.** `public/assets/hq/light.bin` stores path-traced light for every point of `plan.js`. After any change to the plan's geometry, bake again (about eight minutes) or the scene refuses to start and the still picture stays:
 
@@ -67,7 +67,7 @@ node scripts/hq/bake.mjs 700
 node scripts/hq/render-stills.mjs
 ```
 
-Both need `three-mesh-bvh`, `playwright-core`, `sharp` and Google Chrome. `scripts/hq/build-models.mjs` rebuilds the furniture file from the source models.
+Both need `three-mesh-bvh`, `playwright-core`, `sharp` and Google Chrome. The furniture is drawn in `resources/js/hq/furniture.js`; its shade is baked per point too, so bake again after changing it.
 
 The live scene starts after the page has loaded. It is skipped with reduced motion, data saving, little memory or no WebGL 2; a still takes its place and the simulation works by hand. It stops drawing whenever a section covers it, and lowers its resolution on slower computers.
 

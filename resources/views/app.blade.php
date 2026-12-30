@@ -8,7 +8,7 @@
         <title inertia>{{ config('app.name', 'BackCAPS') }}</title>
         @if ($admin)
             <meta name="robots" content="noindex">
-            <link rel="icon" type="image/svg+xml" href="{{ asset('assets/site/mark.svg') }}">
+            @include('partials.icons')
         @else
         <meta name="description" content="A tight-knit team of engineers and designers who obsess over product quality — from the first wireframe to production-scale deployment.">
 
@@ -27,8 +27,7 @@
         <meta property="twitter:image" content="{{ asset('assets/images/who_1.png') }}">
 
         <!-- Favicon -->
-        <link rel="icon" type="image/jpeg" href="{{ asset('assets/Website icons/Backcaps.jpeg') }}">
-        <link rel="apple-touch-icon" href="{{ asset('assets/Website icons/Backcaps.jpeg') }}">
+        @include('partials.icons')
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -10,7 +10,7 @@
         'founder' => ['@type' => 'Person', 'name' => 'Zohaib Ahmed', 'url' => url('/zohaib').'/'],
     ];
     $pic = fn (string $file) => asset("assets/site/work/{$file}.webp");
-    $hq = fn (string $file) => asset("assets/hq/{$file}.webp?v=5");
+    $hq = fn (string $file) => asset("assets/hq/{$file}.webp?v=6");
 @endphp
 <x-studio title="BackCAPS | Digital products and intelligent systems" :schema="$schema"
     description="BackCAPS designs and engineers mobile apps, web platforms and AI agent workflows, with people in control of key decisions.">

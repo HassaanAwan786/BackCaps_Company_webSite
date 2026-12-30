@@ -53,11 +53,18 @@ export function createSurfaces(shared, light, painted) {
         book3: { color: 0x6e8199, roughness: 0.85 },
         glow: { color: 0xffffff, glow: [1, 0.9, 0.78] },
         warm: { color: 0xffffff, glow: [1, 0.74, 0.46] },
+        // Upholstery and the lamp shade of the furniture
+        chair: { color: 0x86a8dc, tex: cloth, scale: v2(0.2), roughness: 1 },
+        armchair: { color: 0xe4ebf3, tex: cloth, scale: v2(0.24), roughness: 1 },
+        shade: { color: 0xe6d6bd, roughness: 0.95, side: DoubleSide },
         floor: { color: 0xc9cdd3, tex: poured, scale: v2(2.4), roughness: 1, floor: true },
     };
     const made = {};
     for (const [name, def] of Object.entries(defs)) made[name] = dress(def, shared, light, def.floor ? 'floor' : 'point');
-    return { made, dressed: (def, how) => dress(def, shared, light, how), textures: [oak, walnut, cloth, pile, rug, stone, plaster, brushed, poured] };
+    // The same surfaces for things that stand in more than one place.
+    const copies = {};
+    const copy = (name) => copies[name] ??= dress(defs[name], shared, light, 'copy');
+    return { made, copy, dressed: (def, how) => dress(def, shared, light, how), textures: [oak, walnut, cloth, pile, rug, stone, plaster, brushed, poured] };
 }
 
 const LIGHT = /* glsl */`

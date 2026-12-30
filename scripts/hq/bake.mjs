@@ -1,11 +1,12 @@
 // Path-traces the light in the headquarters and stores it for the live scene.
 //
 //   node scripts/hq/bake.mjs [passes]
+//   node scripts/hq/bake.mjs furniture     only the shade on the furniture itself
 //
 // Three kinds of light are kept apart (sky, lamps, sunlight bouncing around), so the
 // website can mix any time of day from the same file. Needs three-mesh-bvh,
 // playwright-core, sharp and Google Chrome.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { chromium } from 'playwright-core';
@@ -23,6 +24,19 @@ page.on('pageerror', (e) => console.error('page:', e.message));
 page.on('console', (m) => m.type() !== 'debug' && !/vite/.test(m.text()) && console.log(m.text().slice(0, 600)));
 await page.goto('http://localhost:5198/scripts/hq/bake.html');
 await page.waitForFunction('window.ready', null, { timeout: 60000 });
+
+const shade = async () => {
+    const open = {};
+    for (const name of await page.evaluate('window.names')) open[name] = Buffer.from(await page.evaluate(([n, k]) => window.bakeModel(n, k), [name, 320])).toString('base64');
+    return open;
+};
+if (process.argv[2] === 'furniture') {
+    const known = JSON.parse(readFileSync(`${out}/light.json`, 'utf8'));
+    writeFileSync(`${out}/light.json`, JSON.stringify({ ...known, open: await shade() }));
+    await browser.close();
+    await server.close();
+    process.exit();
+}
 
 const raw = {};
 for (const [part, n] of [['points', passes], ['grid', passes * 2], ['floor', Math.round(passes * 0.4)]]) {
@@ -52,9 +66,7 @@ for (let c = 0, k = 0; c < 3; c++) {
 writeFileSync(`${out}/light.bin`, gzipSync(steps, { level: 9 }));
 const w = 1536;
 await sharp(Buffer.from(pack(raw.floor)), { raw: { width: w, height: raw.floor.length / 3 / w, channels: 3 } }).median(3).blur(0.8).webp({ quality: 88, smartSubsample: true }).toFile(`${out}/floor.webp`);
-const open = {};
-for (const name of await page.evaluate('window.names')) open[name] = Buffer.from(await page.evaluate(([n, k]) => window.bakeModel(n, k), [name, 160])).toString('base64');
-writeFileSync(`${out}/light.json`, JSON.stringify({ scale, grid: Buffer.from(pack(raw.grid)).toString('base64'), open }));
+writeFileSync(`${out}/light.json`, JSON.stringify({ scale, grid: Buffer.from(pack(raw.grid)).toString('base64'), open: await shade() }));
 console.log('scale', scale.map((v) => v.toFixed(3)).join(' '));
 await browser.close();
 await server.close();

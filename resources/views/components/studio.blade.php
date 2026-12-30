@@ -30,8 +30,7 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
 
-    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/brand/favicon.svg') }}">
-    <link rel="apple-touch-icon" href="{{ asset('assets/site/touch-icon.png') }}">
+    @include('partials.icons')
     <link rel="preload" as="font" type="font/woff2" href="{{ Vite::asset('resources/fonts/instrument-sans.woff2') }}" crossorigin>
     {{ $head ?? '' }}
     @vite(['resources/css/studio.css', 'resources/js/studio.js'])
