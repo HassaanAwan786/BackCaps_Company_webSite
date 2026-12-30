@@ -33,13 +33,10 @@
 .delicacia { --ground: #2f4fe0; }
 .pearl { --ground: #1f5fd6; }
 .livestock { --ground: #0d6b3c; }
-.ludo { --ground: #5a2bc0; }
 .wondelo { --ground: #0a7a86; }
 .backcaps { --ground: #c9361d; }
 .password-manager { --ground: #c4123f; }
 .rizk { --ground: #ffab1a; --on: var(--ink); }
-/* Stands in for a picture on projects that have no screens to show */
-.emblem { width: 100%; aspect-ratio: 1000 / 620; margin-top: auto; padding-block: 1.5rem 2.5rem; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Experience: a line in the logo's colours with the jobs hung on it, left and right in turn
    on wide screens. Where the browser can, the line draws itself while scrolling. */

@@ -11,17 +11,16 @@
         'delicacia' => ['Delicacia Sphere', 'Food ordering for delivery, pickup and dine-in. Customers order, shops run their menus and sales, and admins handle commission. In development.', 'Laravel, React, Inertia.js', null],
     ];
 
-    // The slider below them: name, text, tools, website, and an icon where there is no picture
+    // The slider below them: name, text, tools, website
     $more = [
         'pearl' => ['Pearl Driving School', 'Website and admin panel for a driving school in Birmingham, built with a teammate', 'React, Tailwind CSS', 'https://pearldrivingschool.co.uk'],
         'yorkshire-chai' => ['Yorkshire Chai', 'Online shop for a tea brand, from the first photo to the checkout', 'React, Tailwind CSS', 'https://yorkshirechaii.co.uk'],
         'livestock' => ['Shah E Najaf Livestock', 'Feed, health, weight, costs and profit for every calf on a cattle farm', 'Laravel, React, Inertia.js'],
-        'ludo' => ['Ludo game app', 'Backend for a mobile game: players, game modes, rewards and live updates. In development, shown as a design concept', 'Laravel, Filament, Soketi'],
         'wondelo' => ['Wondelo', 'Website of a software company in Birmingham, built with the team there', 'Angular, Tailwind CSS', 'https://wondelo.com'],
         'document-organiser' => ['Document Organiser', 'The API behind a file storage app: sign-in, and files that stay in sync', 'Laravel, Sanctum, MySQL'],
         'backcaps' => ['BackCAPS', 'An earlier version of our company website, with a 3D opening scene and an admin panel', 'Laravel, React, Three.js'],
-        'password-manager' => ['Password manager', 'The API behind a password app: secure key storage, vaults that sync and sign-in with Apple', 'Laravel, Sanctum, Socialite', null, 'M6 10.5h12v10H6v-10Zm2.5 0V7a3.5 3.5 0 0 1 7 0v3.5M12 14.5v2.5'],
-        'rizk' => ['Rizk Online', 'Food ordering and drivers. I added service areas drawn on a map, on-site orders and live driver updates', 'Laravel, Soketi', null, 'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
+        'password-manager' => ['Password manager', 'The API behind a password app: secure key storage, vaults that sync and sign-in with Apple', 'Laravel, Sanctum, Socialite'],
+        'rizk' => ['Rizk Online', 'Food ordering and drivers. I added service areas drawn on a map, on-site orders and live driver updates', 'Laravel, Soketi'],
     ];
 
     // Newest first: start, end, place, company, role, text, tags, icon
@@ -188,11 +187,7 @@
                             <p>{{ $text }}</p>
                             <p class="kind">{{ $tools }}</p>
                         </div>
-                        @isset($item[4])
-                            <svg class="emblem" viewBox="0 0 24 24" aria-hidden="true"><path d="{{ $item[4] }}"/></svg>
-                        @else
-                            <img src="{{ $img("card-{$file}.webp") }}" alt="" width="1000" height="620" loading="lazy" decoding="async">
-                        @endisset
+                        <img src="{{ $img("card-{$file}.webp") }}" alt="" width="1000" height="620" loading="lazy" decoding="async">
                     </li>
                 @endforeach
             </ul>
