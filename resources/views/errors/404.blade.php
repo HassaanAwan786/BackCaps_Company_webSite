@@ -1,4 +1,4 @@
-<x-studio title="Page not found | BackCaps" description="This page doesn’t exist.">
+<x-studio title="Page not found | BackCAPS" description="This page doesn’t exist.">
     <section class="page-head lost">
         <div class="wrap">
             <h1>There’s nothing at this address.</h1>

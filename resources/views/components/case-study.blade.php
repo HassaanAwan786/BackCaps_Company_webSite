@@ -5,10 +5,10 @@
         'name' => $name,
         'description' => $description,
         'url' => route($route),
-        'creator' => ['@type' => 'Organization', 'name' => 'BackCaps', 'url' => route('home')],
+        'creator' => ['@type' => 'Organization', 'name' => 'BackCAPS', 'url' => route('home')],
     ];
 @endphp
-<x-studio :title="$name.' | Work by BackCaps'" :description="$description" :schema="$schema">
+<x-studio :title="$name.' | Work by BackCAPS'" :description="$description" :schema="$schema">
     <article class="case case-{{ $tone }}">
         <header class="page-head">
             <div class="wrap">

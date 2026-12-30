@@ -1,7 +1,7 @@
 <x-mail::message>
 # New Inquiry Received
 
-You have received a new project inquiry from the BackCaps website.
+You have received a new project inquiry from the BackCAPS website.
 
 **Client Details:**
 - **Name:** {{ $lead->name }}

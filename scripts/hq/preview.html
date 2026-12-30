@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#000}canvas{display:block}</style><canvas></canvas>
+<script type="module">
+import { createHeadquarters } from '/resources/js/hq/headquarters.js';
+window.start = async (o) => { window.hq = await createHeadquarters(document.querySelector('canvas'), { still: true, ...o }); return hq.info; };
+window.frame = (view, { w = 1280, h = 720, evening = 1, steps = 6, at } = {}) => { hq.resize(w, h, 1); if (window.e !== evening) { hq.setEvening(evening, { instant: true }); window.e = evening; } hq.look(view, { instant: true }); if (at) hq.courier.go(at, { instant: true }); for (let i = 0; i < steps; i++) hq.shoot(0.12); return document.querySelector('canvas').toDataURL('image/jpeg', 0.92); };
+window.ready = true;
+</script>

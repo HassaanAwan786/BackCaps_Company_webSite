@@ -1,0 +1,177 @@
+---
+// One screen, from first idea to working app. Drag across the phone to move between stages.
+import { Image } from 'astro:assets';
+import book from '../assets/screens/hezzni-book.png';
+
+const stages = [
+  ['Idea', 'Keep the street in view', 'A rider choosing a car still has to know where they are standing. So the map gets the top half, and everything else has to fit below it.', 'Nothing yet. This is a sentence and a scribble.'],
+  ['Wireframe', 'One sheet, four choices', 'Vehicle, time, pickup and destination, in the order people decide them. Grey boxes are enough to see whether it fits.', 'The sheet will be one view with a drag handle, sitting over the map.'],
+  ['System', 'Parts before polish', 'One green for “chosen”, one corner size for cards, targets of at least 44 points. Each part gets its states: normal, chosen, off.', 'Every part becomes a small view with a clear input: which vehicle, chosen or not.'],
+  ['Design', 'The finished screen', 'Pictures of the vehicles do the explaining. The black button is the only heavy thing on the page, because it’s the only step left.', 'Sizes come from the system, so nothing here needs a special case.'],
+  ['Prototype', 'Does it feel right?', 'Tapping a card should answer at once, and the sheet should follow a thumb. This is where timing gets decided.', 'The same states, now with transitions between them.'],
+  ['Build', 'SwiftUI', 'The layout is drawn around native sheets and system type, so the code reads much like the design.', 'State drives the screen: choose a vehicle, and the card, price and button follow.'],
+];
+---
+
+<div class="build" data-build>
+  <div class="build-phone">
+    <div class="phone">
+      <div class="layers">
+        <svg class="layer sketch" viewBox="0 0 360 750" aria-hidden="true">
+          <defs><filter id="hand"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="7" /></filter></defs>
+          <rect width="360" height="750" fill="#f4efe2" />
+          <g filter="url(#hand)" fill="none" stroke="#27324a" stroke-width="2.4" stroke-linecap="round">
+            <path d="M24 90 C90 130 60 210 150 220 S260 180 330 260 M80 60 C100 160 210 120 300 70 M20 270 C120 240 220 300 340 200" stroke="#9aa3b5" />
+            <circle cx="180" cy="170" r="13" /><path d="M180 183 V214" />
+            <path d="M16 330 H344 M150 312 H210" />
+            <rect x="24" y="356" width="90" height="100" rx="10" /><rect x="135" y="356" width="90" height="100" rx="10" /><rect x="246" y="356" width="90" height="100" rx="10" />
+            <path d="M40 420 q28 -36 58 0 M150 420 q28 -36 58 0 M262 420 q28 -36 58 0" />
+            <path d="M60 500 H300 M60 548 H250 M60 586 H270" /><rect x="24" y="630" width="312" height="56" rx="12" /><path d="M120 660 q60 -14 120 0" />
+          </g>
+          <g fill="#1450d2" font-family="Instrument Serif, serif" font-size="27" font-style="italic"><text x="196" y="126">keep this!</text><text x="42" y="726">one button only</text></g>
+        </svg>
+        <svg class="layer" viewBox="0 0 360 750" aria-hidden="true">
+          <rect width="360" height="750" fill="#fff" /><rect width="360" height="302" fill="#e6e9ee" />
+          <path d="M0 90 L360 40 M0 190 L360 130 M70 0 L130 302 M220 0 L260 302 M0 270 L360 230" stroke="#fff" stroke-width="7" />
+          <rect y="286" width="360" height="464" rx="20" fill="#fff" /><rect x="156" y="298" width="48" height="4" rx="2" fill="#c4cad4" />
+          {[20, 128, 236].map((x) => <g><rect x={x} y="322" width="98" height="108" rx="12" fill="#f1f3f6" stroke="#b8c0cc" stroke-width="1.5" /><path d={`M${x + 18} 340 l62 48 m0 -48 l-62 48`} stroke="#b8c0cc" stroke-width="1.5" /><rect x={x + 24} y="408" width="50" height="8" rx="4" fill="#98a2b3" /></g>)}
+          <rect x="60" y="452" width="240" height="44" rx="22" fill="#eceff3" /><rect x="66" y="458" width="110" height="32" rx="16" fill="#aeb7c4" />
+          <rect x="20" y="514" width="320" height="104" rx="12" fill="none" stroke="#b8c0cc" stroke-width="1.5" /><path d="M20 566 H340" stroke="#d5dae2" /><rect x="58" y="532" width="60" height="7" rx="3" fill="#c4cad4" /><rect x="58" y="546" width="90" height="9" rx="4" fill="#98a2b3" /><rect x="58" y="582" width="70" height="7" rx="3" fill="#c4cad4" /><rect x="58" y="596" width="110" height="9" rx="4" fill="#98a2b3" />
+          <rect x="20" y="634" width="320" height="44" rx="10" fill="#6d7788" /><rect x="140" y="652" width="80" height="8" rx="4" fill="#fff" />
+          {[0, 1, 2, 3, 4].map((i) => <rect x={30 + i * 66} y="704" width="26" height="26" rx="8" fill="#e6e9ee" />)}
+        </svg>
+        <svg class="layer system" viewBox="0 0 360 750" aria-hidden="true">
+          <rect width="360" height="750" fill="#fff" />
+          <g font-family="Geist Mono, monospace" font-size="11" fill="#5b6780">
+            <text x="22" y="66">colour</text><rect x="22" y="78" width="70" height="56" rx="10" fill="#38a755" /><rect x="100" y="78" width="70" height="56" rx="10" fill="#1b1b1b" /><rect x="178" y="78" width="70" height="56" rx="10" fill="#e1f2e6" /><rect x="256" y="78" width="70" height="56" rx="10" fill="#f6f6f6" stroke="#dfe3ea" />
+            <text x="22" y="176">vehicle card: normal, chosen, off</text>
+            <rect x="22" y="190" width="94" height="106" rx="12" fill="#fff" stroke="#dfe3ea" stroke-width="1.5" /><rect x="126" y="190" width="94" height="106" rx="12" fill="#fff" stroke="#38a755" stroke-width="2.5" /><rect x="230" y="190" width="94" height="106" rx="12" fill="#f6f6f6" stroke="#e6e9ee" opacity=".7" />
+            {[22, 126, 230].map((x, i) => <g opacity={i === 2 ? 0.35 : 1}><path d={`M${x + 20} 250 q4 -20 22 -20 h16 q14 2 20 20 z`} fill="#c9d1dc" /><circle cx={x + 34} cy="252" r="6" fill="#1b1b1b" /><circle cx={x + 64} cy="252" r="6" fill="#1b1b1b" /><rect x={x + 26} y="272" width="42" height="8" rx="4" fill="#1b1b1b" /></g>)}
+            <path d="M22 312 H116 M22 307 V317 M116 307 V317" stroke="#1450d2" /><text x="58" y="328" fill="#1450d2">94</text>
+            <text x="22" y="370">switch</text><rect x="22" y="382" width="230" height="44" rx="22" fill="#f1f1f1" /><rect x="26" y="386" width="108" height="36" rx="18" fill="#1b1b1b" /><rect x="60" y="400" width="42" height="8" rx="4" fill="#fff" /><rect x="164" y="400" width="60" height="8" rx="4" fill="#9a9a9a" />
+            <path d="M266 382 V426 M261 382 H271 M261 426 H271" stroke="#1450d2" /><text x="276" y="408" fill="#1450d2">44 pt</text>
+            <text x="22" y="470">address field</text><rect x="22" y="482" width="304" height="100" rx="12" fill="#fff" stroke="#dfe3ea" stroke-width="1.5" /><circle cx="44" cy="508" r="6" fill="#38a755" /><path d="M44 520 V546" stroke="#38a755" stroke-dasharray="3 4" /><circle cx="44" cy="556" r="6" fill="none" stroke="#38a755" stroke-width="3" /><path d="M66 532 H312" stroke="#eceff3" /><rect x="66" y="502" width="90" height="9" rx="4" fill="#9a9a9a" /><rect x="66" y="550" width="110" height="9" rx="4" fill="#9a9a9a" />
+            <text x="22" y="626">the one button</text><rect x="22" y="638" width="304" height="50" rx="10" fill="#1b1b1b" /><rect x="132" y="659" width="84" height="9" rx="4" fill="#fff" />
+          </g>
+        </svg>
+        <div class="layer"><Image src={book} alt="Finished Hezzni booking screen" widths={[360, 760]} sizes="22rem" loading="lazy" /></div>
+        <div class="layer proto"><Image src={book} alt="" widths={[360, 760]} sizes="22rem" loading="lazy" /><i style="left:16%;top:49%"></i><i style="left:50%;top:87.5%"></i><i style="left:62%;top:65%"></i></div>
+        <div class="layer code">
+          <pre aria-label="SwiftUI sketch of the booking screen"><code>{`struct BookingView: View {
+  @State var ride = Ride()
+
+  var body: some View {
+    Map(position: $ride.camera)
+      .sheet(isPresented: .always) {
+        BookingSheet(ride: $ride)
+          .presentationDetents(
+            [.fraction(0.55), .large])
+      }
+  }
+}
+
+struct VehicleCard: View {
+  let vehicle: Vehicle
+  let chosen: Bool
+
+  var body: some View {
+    VStack {
+      Image(vehicle.picture)
+      Text(vehicle.name)
+    }
+    .overlay {
+      RoundedRectangle(cornerRadius: 12)
+        .stroke(chosen ? .green : .line)
+    }
+    .animation(.snappy, value: chosen)
+  }
+}`}</code></pre>
+        </div>
+      </div>
+      <b class="wipe" aria-hidden="true"></b>
+    </div>
+  </div>
+  <div class="build-words">
+    <ol>
+      {stages.map(([name, title, design, code], i) => (
+        <li data-stage={i}>
+          <h3>{name}</h3>
+          <div>
+            <p class="stage-title">{title}</p>
+            <p>{design}</p>
+            <p class="made"><span>In code</span> {code}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <label class="scrub" hidden><span class="sr">Stage, from idea to build</span><input type="range" min="0" max="5" step="0.01" value="0" aria-valuetext="Idea" /></label>
+    <p class="small">The design stage is the real screen. The others are a breakdown I made from it for this page, not original project files, and the code is a simplified sketch.</p>
+  </div>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-build]');
+  if (root) {
+    const range = root.querySelector('input')!;
+    const items = [...root.querySelectorAll<HTMLElement>('[data-stage]')];
+    const layers = [...root.querySelectorAll<HTMLElement>('.layer')];
+    const phone = root.querySelector<HTMLElement>('.phone')!;
+    const names = items.map((item) => item.querySelector('h3')!.textContent!);
+    range.parentElement!.hidden = false;
+    root.classList.add('ready');
+    let shown = 0;
+    let goal = 0;
+    let busy = false;
+    let touched = false;
+    const paint = () => {
+      const now = Math.min(5, Math.floor(shown + 0.0001));
+      const part = shown - now;
+      layers.forEach((layer, i) => {
+        layer.style.visibility = i === now || i === now + 1 ? 'visible' : 'hidden';
+        layer.style.clipPath = i === now + 1 ? `inset(0 ${(1 - part) * 100}% 0 0)` : 'none';
+      });
+      phone.style.setProperty('--wipe', `${part * 100}%`);
+      phone.classList.toggle('between', part > 0.01 && part < 0.99);
+      phone.style.setProperty('--turn', String(shown / 5));
+      const near = Math.round(goal);
+      items.forEach((item, i) => item.classList.toggle('on', i === near));
+      range.setAttribute('aria-valuetext', names[near]);
+    };
+    const glide = () => {
+      shown += (goal - shown) * 0.13;
+      if (Math.abs(goal - shown) < 0.002) shown = goal;
+      paint();
+      if (shown !== goal) requestAnimationFrame(glide);
+      else busy = false;
+    };
+    const go = (value: number) => {
+      goal = Math.max(0, Math.min(5, value));
+      range.value = String(goal);
+      if (!busy) { busy = true; requestAnimationFrame(glide); }
+    };
+    range.addEventListener('input', () => { touched = true; go(Number(range.value)); });
+    range.addEventListener('change', () => go(Math.round(goal)));
+    range.addEventListener('keydown', (event) => {
+      const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      touched = true;
+      go(Math.round(goal) + step);
+    });
+    items.forEach((item, i) => item.querySelector('h3')!.addEventListener('click', () => { touched = true; go(i); }));
+    let grab: { x: number; from: number } | null = null;
+    phone.addEventListener('pointerdown', (event) => { grab = { x: event.clientX, from: goal }; touched = true; phone.setPointerCapture(event.pointerId); });
+    phone.addEventListener('pointermove', (event) => { if (grab) go(grab.from + ((event.clientX - grab.x) / phone.offsetWidth) * 1.6); });
+    for (const end of ['pointerup', 'pointercancel']) phone.addEventListener(end, () => { if (grab) go(Math.round(goal)); grab = null; });
+    paint();
+    // It shows itself once, then leaves the rest to the visitor.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      new IntersectionObserver(([entry], watcher) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        let i = 0;
+        const timer = setInterval(() => { if (touched || i >= 3) clearInterval(timer); else go(++i); }, 1500);
+      }, { threshold: 0.55 }).observe(root);
+    }
+  }
+</script>

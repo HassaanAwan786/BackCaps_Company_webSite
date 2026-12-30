@@ -31,22 +31,37 @@ Section links that already existed still work: `#work`, `#services`, `#own`, `#t
 ## Change something
 
 - **Work, services, team, form options:** `config/studio.php`. The server stores the form values as text, so the dashboard shows whatever is listed there.
-- **Styles:** `resources/css/tokens.css` is shared by both sites, `studio.css` is the company site. `site.css`, `site.js` and `motion.js` now only serve Ibnay's portfolio.
+- **Styles:** `resources/css/tokens.css` is shared by both sites, `studio.css`, `frame.css` and `journey.css` are the company site. Day and evening are two sets of the same tokens. `site.css`, `site.js` and `motion.js` now only serve Ibnay's portfolio.
 - **Portfolio:** edit `portfolio/src`, then `cd portfolio && npm install && npm run build` and commit `public/zohaib`. CI does not build it.
 
-## The office
+## The headquarters
 
-`resources/js/office/` holds the scene. `walk.js` connects words, buttons and pictures; `office.js` is loaded only when the 3D starts. It starts by itself on wide screens with a mouse, on request on phones, and never with reduced motion. In every other case the stills do the same job.
+`resources/js/hq/` is the 3D office behind the homepage, the agentic AI page and part of the portfolio.
 
-The stills are rendered from that scene. After changing it, run both of these, which need `playwright-core`, `sharp`, `meshoptimizer` and `@gltf-transform/{core,extensions,functions}` installed and Google Chrome:
+| File | What it does |
+| --- | --- |
+| `plan.js` | The building and everything fixed in it, in metres |
+| `surfaces.js`, `screens.js`, `city.js` | Materials, monitors, and the view with traffic, rain and dust |
+| `courier.js` | The delivery robot and its folder |
+| `lens.js` | Depth of field, bloom, tone and grain |
+| `headquarters.js` | The engine: light, reflections, camera, quality, clean-up |
+| `views.js` | Every camera position. Change the journey here |
+
+`world.js` ties it to scrolling, `simulator.js` holds the AI tasks and their words, `launches.js` the product films, `explorer.js` the services drawing.
+
+**Light is baked.** `public/assets/hq/light.bin` stores path-traced light for every point of `plan.js`. After any change to the plan's geometry, bake again (about eight minutes) or the scene refuses to start and the still picture stays:
 
 ```bash
-node scripts/office/render-stills.mjs
+node scripts/hq/bake.mjs 700
 ```
 
 ```bash
-node scripts/office/build-models.mjs <folder with the source GLBs>   # only when a model changes
+node scripts/hq/render-stills.mjs
 ```
+
+Both need `three-mesh-bvh`, `playwright-core`, `sharp` and Google Chrome. `scripts/hq/build-models.mjs` rebuilds the furniture file from the source models.
+
+The live scene starts after the page has loaded. It is skipped with reduced motion, data saving, little memory or no WebGL 2; a still takes its place and the simulation works by hand. It stops drawing whenever a section covers it, and lowers its resolution on slower computers.
 
 ## Server notes
 

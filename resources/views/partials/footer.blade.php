@@ -2,9 +2,9 @@
 <footer class="site-footer">
     <div class="wrap">
         <div class="footer-lead">
-            <a class="brand" href="{{ $home }}">
-                <img src="{{ asset('assets/site/mark.svg') }}" alt="" width="34" height="30" loading="lazy">
-                BackCaps
+            <a class="logo" href="{{ $home }}" aria-label="BackCAPS, home">
+                @include("partials.logo")
+
             </a>
             <a class="mail" href="mailto:{{ config('studio.email') }}">{{ config('studio.email') }}</a>
         </div>

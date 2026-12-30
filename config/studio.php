@@ -11,24 +11,28 @@ return [
     'service_options' => ['Mobile App Development', 'Web Development', 'UI/UX Design', 'AI & Machine Learning', 'Cloud Infrastructure', 'Something else'],
     'budget_options' => ['Not sure yet', 'Under $25k', '$25k - $50k', '$50k - $100k', '$100k+'],
 
+    // name, what it is, type, link, preview in public/assets/site
     'more_work' => [
-        ['Yorkshire Chai', 'Online shop for a tea brand', 'Web', 'http://yorkshirechaii.co.uk/'],
-        ['GXG Trade', 'Trading platform website with live market data and its own CRM', 'Web', 'https://gxgtrade.com'],
-        ['LifeKarts', 'Medicine ordering and doctor appointments', 'App design', null],
-        ['Krixsen Cowork', 'Website and room booking for a coworking space', 'Web', null],
-        ['Document Organiser', 'File storage and sync across devices', 'API, mobile', null],
-        ['Material Scanner', 'Paper documents to clean PDFs with a phone camera', 'Mobile', null],
-        ['Car listings site', 'Search by make, model, year and price, or list a car', 'Web', null],
-        ['Sunnis4Marriage', 'Database and code clean-up for a matchmaking app', 'Backend', null],
+        ['Yorkshire Chai', 'Online shop for a tea brand', 'Web', 'http://yorkshirechaii.co.uk/', 'panel-yorkshire-chai-640'],
+        ['GXG Trade', 'Trading platform website with live market data and its own CRM', 'Web', 'https://gxgtrade.com', 'card-gxg-trade'],
+        ['LifeKarts', 'Medicine ordering and doctor appointments', 'App design', null, 'card-lifekarts'],
+        ['KariGhar', 'Home services, booked by date and time', 'App design', null, 'own-karighar-560'],
+        ['Krixsen Cowork', 'Website and room booking for a coworking space', 'Web', null, 'card-krixsen'],
+        ['Document Organiser', 'File storage and sync across devices', 'API, mobile', null, 'card-document-organiser'],
+        ['Material Scanner', 'Paper documents to clean PDFs with a phone camera', 'Mobile', null, 'card-material-scanner'],
+        ['Car listings site', 'Search by make, model, year and price, or list a car', 'Web', null, 'card-car-listings'],
+        ['Sunnis4Marriage', 'Database and code clean-up for a matchmaking app', 'Backend', null, null],
     ],
 
+    // key (matches resources/js/explorer.js), name, what you get, link text, route
     'services' => [
-        ['Product design', 'User flows, a clickable prototype you can put in front of people, and finished Figma screens with the components engineers build from.', 'Hezzni', 'work.hezzni'],
-        ['Mobile engineering', 'Native iOS and Android apps, or one Flutter codebase when that suits the budget better. You get store-ready builds and the source.', 'Delicacia Sphere', 'work.delicacia-sphere'],
-        ['Web platforms and backends', 'Websites, shops and booking portals, with the database, admin panel and integrations behind them.', 'BackCAPS Logistics', 'work.backcaps-logistics'],
-        ['Agentic AI', 'One of your workflows, mapped and rebuilt with AI agents, limited tool access and a person approving what matters.', 'How it works', 'services.agentic-ai'],
+        ['design', 'Product design', 'User flows, a prototype you can put in front of people, and finished Figma screens with the components engineers build from.', 'See it in Hezzni', 'work.hezzni'],
+        ['mobile', 'Mobile engineering', 'Native iOS and Android apps, or one Flutter codebase when that suits the budget better.', 'See it in Delicacia Sphere', 'work.delicacia-sphere'],
+        ['web', 'Web engineering', 'Websites, shops and booking portals, with the database, admin panel and integrations behind them.', 'See it in BackCAPS Logistics', 'work.backcaps-logistics'],
+        ['agents', 'Agentic AI', 'One of your workflows, mapped and rebuilt with AI agents, limited tool access and a person approving what matters.', 'How it works', 'services.agentic-ai'],
+        ['cloud', 'Cloud infrastructure', 'Servers, deployments, backups and security checks, set up and looked after.', null, null],
+        ['consulting', 'Technical consulting', 'A clear view of what to build, how to build it and what it takes, before you spend on it.', null, null],
     ],
-    'also' => ['Cloud hosting and DevOps', 'Security reviews', 'Digital marketing', 'Technical consulting'],
 
     'team' => [
         ['zohaib', 'Zohaib Ahmed', 'CEO and founder', 'Designs mobile products and builds them in SwiftUI and Flutter.', '/zohaib/'],

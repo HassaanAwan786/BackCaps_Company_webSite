@@ -4,7 +4,7 @@
         'name' => 'Agentic AI workflows',
         'serviceType' => 'Design and integration of AI agent workflows with human approval',
         'url' => route('services.agentic-ai'),
-        'provider' => ['@type' => 'Organization', 'name' => 'BackCaps', 'url' => route('home')],
+        'provider' => ['@type' => 'Organization', 'name' => 'BackCAPS', 'url' => route('home')],
     ];
     $phases = [
         ['Map', 'We take one repetitive process and write down its steps, systems, exceptions and decisions. You see where an agent would help and where it shouldn’t be used.'],
@@ -25,8 +25,13 @@
         ['How do we start?', 'Tell us about one process your team repeats every week. If it is a poor fit for agents, we will say so.'],
     ];
 @endphp
-<x-studio title="Agentic AI with human approval | BackCaps" :schema="$schema"
-    description="BackCaps designs AI agent workflows around your own process, with assigned roles, limited tool access and a person approving what matters.">
+<x-studio title="Agentic AI with human approval | BackCAPS" :schema="$schema"
+    description="BackCAPS designs AI agent workflows around your own process, with assigned roles, limited tool access and a person approving what matters.">
+
+    <div class="world" data-world data-assets="{{ asset('assets') }}/" aria-hidden="true">
+        <picture class="world-still" data-still="evening"><img src="{{ asset('assets/hq/hero-evening.webp') }}" alt="" width="1920" height="1080" loading="lazy"></picture>
+        <picture class="world-still" data-still="day"><img src="{{ asset('assets/hq/hero-day.webp') }}" alt="" width="1920" height="1080" loading="lazy"></picture>
+    </div>
 
     <section class="page-head">
         <div class="wrap grid">
@@ -35,17 +40,15 @@
                 <p>A customer wants to move a delivery. One agent identifies the order. Another checks the schedule and drafts a reply. Your dispatcher sees the proposed change before anyone makes a promise.</p>
                 <div class="actions">
                     <a class="btn btn-main" href="#contact">Discuss an AI workflow</a>
-                    <a class="more" href="#office">Follow the request</a>
+                    <a class="more" href="#office">Try it on a task</a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="walk" id="office" aria-labelledby="office-title">
-        <div class="wrap">
-            <h2 id="office-title" class="sr">Follow one request through the office</h2>
-            @include('partials.office', ['variant' => 'walk'])
-        </div>
+    <section class="clear agents" id="office" aria-labelledby="office-title">
+        <h2 id="office-title" class="sr">Follow a task through the office</h2>
+        <div class="agents-stage" data-view="agents">@include('partials.simulator')</div>
     </section>
 
     <section class="differs" aria-labelledby="differs-title">

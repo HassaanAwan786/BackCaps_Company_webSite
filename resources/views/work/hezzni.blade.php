@@ -1,6 +1,6 @@
 <x-case-study name="Hezzni" route="work.hezzni" tone="hezzni" :next="['work.backcaps-logistics', 'BackCAPS Logistics']"
     lead="Ride booking for Morocco, designed so the street is always in view."
-    description="How BackCaps kept the map in view through booking, pickup and support in Hezzni, a ride-booking platform for Morocco."
+    description="How BackCAPS kept the map in view through booking, pickup and support in Hezzni, a ride-booking platform for Morocco."
     :facts="['For' => 'Client project, Morocco', 'What we made' => 'Passenger and driver apps, operations dashboard', 'Platforms' => 'iOS, Android, web']">
 
     <div class="wrap story-art case-hero">
@@ -35,7 +35,7 @@
     <section class="wrap grid case-text">
         <h2>Who did what</h2>
         <div>
-            <p>BackCaps worked across the platform: the apps, the operations dashboard and the services behind them.</p>
+            <p>BackCAPS worked across the platform: the apps, the operations dashboard and the services behind them.</p>
             <p>Zohaib Ahmed led the interface design and built the native iOS front end in SwiftUI. <a class="link" href="/zohaib/work/hezzni/">He describes that part in his own portfolio.</a></p>
         </div>
     </section>

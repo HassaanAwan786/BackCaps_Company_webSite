@@ -1,0 +1,97 @@
+---
+// The office from the designer's side: four questions, and the place in the room that answers each.
+const questions = [
+  { view: 'portfolio', name: 'Who is working?', text: 'Each agent has a desk, so activity has a place. You look at the room instead of reading a list.' },
+  { view: 'at-intake', name: 'What does it know?', text: 'Only what is in the folder. When work moves on, the next agent gets the part it needs and the rest stays behind.' },
+  { view: 'at-servers', name: 'What can it touch?', text: 'Tools are assigned per agent. One that drafts replies has no reason to change a booking, so it can’t.' },
+  { view: 'at-review', name: 'When do I step in?', text: 'Before anything that matters. The work comes to the table and waits, with the draft open.' },
+];
+---
+
+<div class="office" data-office>
+  <div class="office-room">
+    <img src="/assets/hq/portfolio-evening.webp" alt="A meeting room at night seen from the end of the table, with the office and the lit city beyond the glass" width="1600" height="1000" loading="lazy" decoding="async" />
+  </div>
+  <ol class="office-questions" aria-label="Four questions">
+    {questions.map(({ view, name, text }) => (<li data-view={view}><div class="ask">{name}</div><p>{text}</p></li>))}
+  </ol>
+</div>
+
+<script>
+  import { VIEWS } from '../../../resources/js/hq/views.js';
+
+  const root = document.querySelector<HTMLElement>('[data-office]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root) {
+    const room = root.querySelector<HTMLElement>('.office-room')!;
+    const items = [...root.querySelectorAll<HTMLElement>('li')];
+    const stops: Record<string, string> = { portfolio: 'review', 'at-intake': 'intake', 'at-servers': 'servers', 'at-review': 'review' };
+    let hq: any = null;
+    let now = 0;
+    let timer = 0;
+    root.classList.add('ready');
+    items.forEach((item, i) => {
+      const heading = item.querySelector('.ask')!;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.append(...heading.childNodes);
+      heading.append(button);
+      button.addEventListener('click', () => { clearInterval(timer); show(i); });
+    });
+    const show = (i: number) => {
+      now = i;
+      items.forEach((item, n) => {
+        item.classList.toggle('on', n === i);
+        item.querySelector('button')!.setAttribute('aria-expanded', String(n === i));
+      });
+      const name = items[i].dataset.view!;
+      if (!hq) return;
+      hq.patrol = false;
+      hq.look((VIEWS as any)[name], { ease: 1.8 });
+      hq.courier.take();
+      hq.courier.go(stops[name]).then((there: boolean) => {
+        if (!there || now !== i) return;
+        if (name === 'at-intake' || name === 'at-review') hq.courier.put(hq.camera.position.clone().setFromMatrixPosition(hq.spots[name === 'at-intake' ? 'intake' : 'review']), 0.08);
+        if (name === 'at-review') hq.courier.open(true);
+      });
+    };
+    show(0);
+
+    const able = !calm && !(navigator as any).connection?.saveData && 'WebGL2RenderingContext' in window && ((navigator as any).deviceMemory ?? 8) >= 4;
+    if (able) {
+      const near = new IntersectionObserver(async ([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        const canvas = document.createElement('canvas');
+        canvas.setAttribute('aria-hidden', 'true');
+        room.append(canvas);
+        try {
+          const { createHeadquarters } = await import('../../../resources/js/hq/headquarters.js');
+          const lost = () => { hq = null; root.classList.remove('live'); canvas.remove(); };
+          hq = await createHeadquarters(canvas, { assets: '/assets/', small: innerWidth < 700, evening: 1, onLost: lost } as any);
+          hq.look(VIEWS.portfolio, { instant: true });
+          show(now);
+          setTimeout(() => root.classList.add('live'), 150);
+          let seen = false;
+          const gate = () => hq?.run(seen && !document.hidden);
+          new IntersectionObserver(([e]) => {
+            seen = e.isIntersecting;
+            clearInterval(timer);
+            if (seen && !root.matches(':focus-within')) timer = window.setInterval(() => show((now + 1) % items.length), 7000);
+            gate();
+          }, { threshold: 0.15 }).observe(room);
+          document.addEventListener('visibilitychange', gate);
+          root.addEventListener('pointerdown', () => clearInterval(timer));
+          room.addEventListener('pointermove', (event) => {
+            const box = room.getBoundingClientRect();
+            hq?.point(((event.clientX - box.left) / box.width) * 2 - 1, ((event.clientY - box.top) / box.height) * 2 - 1);
+          });
+        } catch {
+          canvas.remove();
+        }
+      }, { rootMargin: '500px' });
+      if (document.readyState === 'complete') near.observe(room);
+      else addEventListener('load', () => near.observe(room), { once: true });
+    }
+  }
+</script>

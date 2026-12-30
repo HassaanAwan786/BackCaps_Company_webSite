@@ -1,6 +1,7 @@
 ---
 import '@fontsource/instrument-serif/latin-400.css';
 import '../styles/global.css';
+import '../styles/home.css';
 import Logo from '../components/Logo.astro';
 import { site } from '../data/site';
 import { url } from '../lib/url';
@@ -9,9 +10,11 @@ interface Props {
   title?: string;
   description?: string;
   schema?: Record<string, unknown>;
+  /** the bar lies over the first section */
+  over?: boolean;
 }
 
-const { title = site.title, description = site.description, schema } = Astro.props;
+const { title = site.title, description = site.description, schema, over = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\/?$/, '/'), Astro.site).href;
 const image = new URL(url('/og.jpg'), Astro.site).href;
 ---
@@ -25,7 +28,12 @@ const image = new URL(url('/og.jpg'), Astro.site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
-    <meta name="theme-color" content="#f6f4ef" />
+    <meta name="theme-color" content="#070d1e" />
+    <script is:inline>
+      (function (d) {
+        try { d.dataset.time = localStorage.getItem("time") || (matchMedia("(prefers-color-scheme: light)").matches ? "day" : "evening"); } catch (e) { d.dataset.time = "evening"; }
+      })(document.documentElement);
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -39,7 +47,7 @@ const image = new URL(url('/og.jpg'), Astro.site).href;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
+    <header class:list={['bar', { 'bar-over': over }]}>
       <div class="wrap">
         <a class="mark" href={url('/')} aria-label="Zohaib Ahmed, home"><Logo /></a>
         <nav aria-label="Main">
@@ -48,6 +56,7 @@ const image = new URL(url('/og.jpg'), Astro.site).href;
           <a href={url(site.cv)} download>CV</a>
           <a href={url('/#contact')}>Contact</a>
         </nav>
+        <button type="button" class="clock" data-clock hidden aria-pressed="false" aria-label="Evening light"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="disc" cx="12" cy="12" r="5" /><path class="rays" d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" /></svg></button>
       </div>
     </header>
     <main id="main"><slot /></main>
@@ -63,8 +72,25 @@ const image = new URL(url('/og.jpg'), Astro.site).href;
           <li><a href={url(site.cv)} download>Download CV (PDF)</a></li>
         </ul>
         <p>© {new Date().getFullYear()} {site.name}, {site.place}</p>
-        <p>For a full product team, visit <a href="/">BackCaps</a>.</p>
+        <p>For a full product team, visit <a href="/">BackCAPS</a>.</p>
       </div>
     </footer>
+    <script>
+      import { clock, pull, words } from '../../../resources/js/frame.js';
+
+      clock();
+      words();
+      pull();
+      const bar = document.querySelector('.bar')!;
+      let last = 0;
+      const move = () => {
+        bar.classList.toggle('low', scrollY > 40);
+        bar.classList.toggle('away', scrollY > 500 && scrollY > last + 4);
+        if (Math.abs(scrollY - last) > 4) last = scrollY;
+      };
+      addEventListener('scroll', move, { passive: true });
+      bar.addEventListener('focusin', () => bar.classList.remove('away'));
+      move();
+    </script>
   </body>
 </html>

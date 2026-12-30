@@ -1,5 +1,5 @@
 ---
-import Desk from '../../components/Desk.astro';
+import Office from '../../components/Office.astro';
 import Base from '../../layouts/Base.astro';
 import { url, work } from '../../lib/url';
 
@@ -11,18 +11,12 @@ const schema = {
   url: new URL(work('agentcaps'), Astro.site).href,
   creator: { '@type': 'Person', name: 'Zohaib Ahmed' },
 };
-const questions = [
-  ['Who is working?', 'Each agent has a desk, so activity has a place. You look at the room instead of reading a list.'],
-  ['What does it know?', 'An agent gets the context for its own task. When work moves on, it passes along what the next one needs and leaves the rest behind.'],
-  ['What can it touch?', 'Tools are assigned per agent. One that drafts replies has no reason to change a booking, so it can’t.'],
-  ['When do I step in?', 'Actions that matter wait for a person, who sees the draft before anything happens.'],
-];
 ---
 
 <Base title="AgentCAPS | Zohaib Ahmed" description={summary} schema={schema}>
   <article class="case case-agentcaps">
     <header class="wrap case-head">
-      <a class="back" href={url('/#work-agentcaps')}>All work</a>
+      <a class="back" href={url('/#agentcaps')}>All work</a>
       <h1>AgentCAPS</h1>
       <p class="say">One AI agent is a conversation. Several of them are a workplace, so I built one you can look into.</p>
       <dl>
@@ -32,21 +26,14 @@ const questions = [
       </dl>
     </header>
 
-    <div class="wrap"><Desk /></div>
+    <div class="wrap"><Office /></div>
 
     <section class="wrap pair">
       <h2>The problem</h2>
       <div>
         <p>Give several agents a shared job and the output arrives as text in many places. You can read all of it and still not know who is doing what, or which of them is about to do something you’d want to stop.</p>
-        <p>I wanted to answer four questions without opening a log.</p>
+        <p>I wanted to answer the four questions above without opening a log.</p>
       </div>
-    </section>
-
-    <section class="wrap">
-      <h2 class="sr">Four questions</h2>
-      <dl class="questions">
-        {questions.map(([question, answer]) => (<div><dt>{question}</dt><dd>{answer}</dd></div>))}
-      </dl>
     </section>
 
     <section class="wrap pair">
@@ -78,7 +65,7 @@ const questions = [
       <p>The office makes activity easy to see, but seeing isn’t the same as judging. The harder design problem is the review step: what to show someone so that approving takes thought and not just a click.</p>
     </section>
 
-    <p class="wrap small">BackCaps offers this way of working as a service. <a class="link" href="/services/agentic-ai">Read about agentic AI for teams.</a></p>
+    <p class="wrap small">BackCAPS offers this way of working as a service. <a class="link" href="/services/agentic-ai">Read about agentic AI for teams.</a></p>
     <footer class="wrap next"><a href={work('hezzni')}><span>Next</span>Hezzni</a></footer>
   </article>
 </Base>

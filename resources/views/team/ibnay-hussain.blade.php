@@ -12,7 +12,7 @@
     // Newest first: start, end, place, company, role, text, tags, icon
     $jobs = [
         ['Oct 2025', 'now', 'Remote', 'Freelance', 'Full-stack developer', 'Websites and web apps for my own clients.', ['Nova Designs Studio', 'Ellwood Capitals', 'Grow Up Tech Solutions'], 'M4 5h16v11H4V5Zm-2 14h20'],
-        ['Jan 2025', 'now', 'Hybrid, London', 'BackCaps', 'Team lead', 'I lead the web projects, from planning the architecture to getting the finished product live with the team.', ['Architecture', 'Laravel', 'React'], 'm12 3 9 5-9 5-9-5 9-5Zm-9 9.5 9 5 9-5M3 17l9 5 9-5'],
+        ['Jan 2025', 'now', 'Hybrid, London', 'BackCAPS', 'Team lead', 'I lead the web projects, from planning the architecture to getting the finished product live with the team.', ['Architecture', 'Laravel', 'React'], 'm12 3 9 5-9 5-9-5 9-5Zm-9 9.5 9 5 9-5M3 17l9 5 9-5'],
         ['Dec 2024', 'now', 'Hybrid, Birmingham', 'Wondelo', 'Mid-level Laravel developer', 'Backend features, planned with the business in each sprint.', ['Laravel', 'Eloquent', 'REST APIs'], 'm8 7-5 5 5 5m8-10 5 5-5 5M13.5 5l-3 14'],
         ['Oct 2024', null, 'On site, Rawalpindi', 'Grow Up Tech Solutions', 'Junior Laravel developer, internship', 'I supported the backend work in PHP and Laravel.', ['Migrations', 'Sign-in', 'Routing'], 'm12 4 10 5-10 5L2 9l10-5Zm-6 7.5V17c3.5 2.7 8.5 2.7 12 0v-5.5M22 9v6'],
     ];
@@ -57,7 +57,7 @@
     ];
 
     $title = 'Syed Ibnay Hussain | Full-stack web developer';
-    $description = 'Full-stack web lead at BackCaps. I build web apps in Laravel and React, from the database to the finished screen.';
+    $description = 'Full-stack web lead at BackCAPS. I build web apps in Laravel and React, from the database to the finished screen.';
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -90,7 +90,7 @@
         <div class="wrap">
             <a class="brand" href="{{ route('home') }}">
                 <img src="{{ $img('mark-dark.svg') }}" alt="" width="40" height="35">
-                BackCaps
+                BackCAPS
             </a>
             <nav class="nav-wide" aria-label="Main">
                 <a href="#work">Work</a>
@@ -130,7 +130,7 @@
                             @endforeach
                         </ul>
                         <p class="typed"><span>Full Stack Web Development.</span></p>
-                        <p class="pitch">I lead the web team at BackCaps and build web apps in Laravel and React, from the database to the finished screen.</p>
+                        <p class="pitch">I lead the web team at BackCAPS and build web apps in Laravel and React, from the database to the finished screen.</p>
                     </div>
                 </div>
             </div>
@@ -234,13 +234,13 @@
         <div class="wrap">
             <a class="brand" href="{{ route('home') }}">
                 <img src="{{ $img('mark-dark.svg') }}" alt="" width="40" height="35" loading="lazy">
-                BackCaps
+                BackCAPS
             </a>
             <nav aria-label="Footer">
                 <a href="{{ route('home') }}">Home</a>
                 <a href="{{ route('home') }}#work">Our work</a>
                 <a href="{{ route('home') }}#team">Team</a>
-                <a href="{{ route('home') }}#contact">Contact BackCaps</a>
+                <a href="{{ route('home') }}#contact">Contact BackCAPS</a>
             </nav>
             <a class="mail" href="mailto:ibnahussainshah@gmail.com">ibnahussainshah@gmail.com</a>
             <p>© {{ date('Y') }} Syed Ibnay Hussain</p>
