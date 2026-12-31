@@ -26,7 +26,17 @@
 @keyframes blink { 50% { border-color: transparent; } }
 
 /* Work */
-.featured .gxg-trade { color: var(--ink); }
+.featured .gxg-trade, .featured .mz-food { color: var(--ink); }
+.mz-food { --ground: #f7931e; }
+.ellwood { --ground: #4338ca; }
+.wondelo-academy { --ground: #0b5c5a; }
+.delicacia { --ground: #2f4fe0; }
+.pearl { --ground: #1f5fd6; }
+.livestock { --ground: #0d6b3c; }
+.wondelo { --ground: #0a7a86; }
+.backcaps { --ground: #c9361d; }
+.password-manager { --ground: #c4123f; }
+.rizk { --ground: #ffab1a; --on: var(--ink); }
 
 /* Experience: a line in the logo's colours with the jobs hung on it, left and right in turn
    on wide screens. Where the browser can, the line draws itself while scrolling. */
