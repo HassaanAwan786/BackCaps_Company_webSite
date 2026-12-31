@@ -1,22 +1,44 @@
 // The engine: one renderer, one camera, one world. It draws only while something moves.
-import { Color, DirectionalLight, FogExp2, Group, HemisphereLight, MathUtils, PerspectiveCamera, Scene, SpotLight, Sprite, SpriteMaterial, CanvasTexture, TextureLoader, Vector3, Vector4, WebGLRenderer } from 'three';
+import { ACESFilmicToneMapping, BackSide, BoxGeometry, Color, DirectionalLight, FogExp2, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, SpotLight, Sprite, SpriteMaterial, CanvasTexture, TextureLoader, Vector3, Vector4, WebGLRenderer } from 'three';
 import { clamp, height, land, mix, roadX, roadY, roadYaw, smooth } from './land.js';
-import { beside, containers, gantry, hoarding, milestone, truck } from './things.js';
+import { beside, containers, gantry, hoarding, milestone } from './things.js';
+import { truck } from './truck.js';
 import { boardSide, path, PLACES } from './journey.js';
 
 // Three times of day: night, first light, sunrise.
 const DAY = {
-    zenith: ['#050912', '#12243d', '#2c5078'],
-    fog: ['#101b2b', '#38526b', '#d39a78'],
-    ground: ['#22303a', '#37494c', '#3b4c4e'],
-    light: ['#4a6a94', '#6e8ba6', '#e9b184'],
-    glow: ['#07101c', '#3d3a42', '#d98a4e'],
+    zenith: ['#050d24', '#122a4a', '#2c5078'],
+    fog: ['#1a2b47', '#3c5673', '#d39a78'],
+    ground: ['#d6dcf0', '#e2e6ea', '#f0dfd0'],
+    light: ['#8fb0e6', '#a3bcd8', '#ffc08a'],
+    glow: ['#04070e', '#3d3a42', '#d98a4e'],
     line: ['#6d8aa3', '#8fa9b5', '#d9c7a6'],
-    fill: ['#5e7ea6', '#9db6c8', '#c3cbd6'],
+    fill: ['#5f83bd', '#8faccb', '#b6c0d0'],
 };
-const LIGHTS = { sun: [0.7, 1.1, 2.4], fill: [0.75, 1.35, 1.7], beam: [1, 0.75, 0.15], stars: [0.95, 0.25, 0], density: [0.0062, 0.0044, 0.0024] };
+// sun and fill light the land; key and wrap light everything built, which is drawn through a film curve.
+const LIGHTS = { sun: [0.34, 0.5, 1.5], fill: [0.26, 0.55, 0.62], key: [1.7, 1.7, 3.2], wrap: [0.55, 1.1, 1.5], room: [0.62, 0.85, 1.15], beam: [1, 0.75, 0.15], stars: [1, 0.3, 0], density: [0.0036, 0.0036, 0.0024] };
 const day = Object.fromEntries(Object.entries(DAY).map(([key, list]) => [key, list.map((c) => new Color(c))]));
 const three = (list, t) => (t < 0.5 ? mix(list[0], list[1], t * 2) : mix(list[1], list[2], t * 2 - 1));
+
+/** What chrome and lacquer have to reflect at night: a paler horizon, a dark road, a soft moon and a few distant lamps. */
+function surroundings(gl) {
+    const room = new Scene();
+    room.add(new Mesh(new SphereGeometry(50, 32, 24), new ShaderMaterial({
+        side: BackSide,
+        vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+        fragmentShader: 'varying vec3 vP; void main(){ vec3 v = normalize(vP); float a = atan(v.x, v.z); float trees = .022 + .02 * sin(a * 23.) * sin(a * 9. + 1.) + .013 * sin(a * 71.) + .008 * sin(a * 163.); float y = v.y - trees; vec3 c = y > 0. ? mix(vec3(.34, .46, .7), vec3(.025, .05, .13), pow(y, .42)) : mix(vec3(.018, .022, .03), vec3(.05, .05, .058), smoothstep(.03, .16, -y)) * (1. - .7 * smoothstep(.2, 1., -y)); gl_FragColor = vec4(c, 1.); }',
+    })));
+    const lamp = (x, y, z, w, h, colour, power) => { const m = new Mesh(new BoxGeometry(w, h, w), new MeshBasicMaterial({ color: new Color(colour).multiplyScalar(power) })); m.position.set(x, y, z); room.add(m); };
+    lamp(16, 26, 20, 9, 9, '#cfe0ff', 9);
+    lamp(-24, 9, 22, 3, 12, '#9db9ea', 3);
+    lamp(24, 3, 8, 2, 1.4, '#ffc27a', 9);
+    lamp(-10, 2.5, 34, 2, 1, '#ffb066', 7);
+    const maker = new PMREMGenerator(gl);
+    const { texture } = maker.fromScene(room, 0.012);
+    maker.dispose();
+    room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
+    return texture;
+}
 
 function dot() {
     const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
@@ -39,24 +61,36 @@ export async function createWorld(canvas, { names, level, content, onSlow }) {
 
     let plain = level < 2;
     const gl = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    gl.toneMapping = ACESFilmicToneMapping;
+    gl.toneMappingExposure = 1.15;
+    gl.shadowMap.enabled = !plain;
+    gl.shadowMap.type = PCFShadowMap;
     const scene = new Scene();
+    scene.environment = surroundings(gl);
     const camera = new PerspectiveCamera(40, 1, 0.3, 2400);
     scene.fog = new FogExp2(0x101b2b, 0.006);
 
     const uniforms = {
         uFog: { value: new Color() }, uZenith: { value: new Color() }, uGlow: { value: new Color() }, uGround: { value: new Color() },
         uLight: { value: new Color() }, uLine: { value: new Color() }, uRoute: { value: new Color('#ffc43d') },
-        uSun: { value: new Vector3(0.42, 0.3, -0.86).normalize() }, uDensity: { value: 0.006 }, uMap: { value: 0 }, uTruck: { value: new Vector4() },
+        uSun: { value: new Vector3(0.42, 0.3, -0.86).normalize() }, uDensity: { value: 0.006 }, uMap: { value: 0 }, uKey: { value: new Vector3() }, uFill: { value: new Color() }, uStars: { value: 1 }, uPixel: { value: 1 }, uTruck: { value: new Vector4() },
     };
     const sides = PLACES.boards.map((z, i) => [z, boardSide(i), 32]);
     const world = land(uniforms, { plain, embersAt: PLACES.boards[0] - 4, keepClear: [...sides, [PLACES.yard, 1, 36], ...PLACES.stones.map(([z, off]) => [z, Math.sign(off), 14])] });
     scene.add(world.group);
 
     const sun = new DirectionalLight(0xffffff, 1);
-    sun.position.set(0.42, 0.9, 0.35);
+    // The moon, over the viewer's right shoulder. By sunrise the light comes from ahead.
+    const [moon, dawn] = [new Vector3(0.45, 0.62, 0.64).normalize(), new Vector3(0.52, 0.42, -0.5).normalize()];
+    sun.castShadow = !plain;
+    sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 40 });
+    sun.shadow.bias = -0.0006;
+    sun.shadow.normalBias = 0.03;
+    sun.shadow.radius = 3;
     const fill = new HemisphereLight(0xffffff, 0x1a2024, 1);
     const beam = new SpotLight(0xffdca6, 0, 75, 0.5, 0.7, 1.1);
-    scene.add(sun, fill, beam, beam.target);
+    scene.add(sun, sun.target, fill, beam, beam.target);
 
     const lorry = truck();
     scene.add(lorry.group);
@@ -113,7 +147,7 @@ export async function createWorld(canvas, { names, level, content, onSlow }) {
         uniforms.uTruck.value.set(cab.x, cab.z, -yaw, three(LIGHTS.beam, k.time) * (1 - k.map));
         beam.position.set(cab.x - Math.sin(yaw) * 5, cab.y + 1.6, cab.z - Math.cos(yaw) * 5);
         beam.target.position.set(cab.x - Math.sin(yaw) * 40, cab.y + 0.6, cab.z - Math.cos(yaw) * 40);
-        beam.intensity = 60 * three(LIGHTS.beam, k.time);
+        beam.intensity = 150 * three(LIGHTS.beam, k.time);
 
         uniforms.uZenith.value.copy(tone('zenith', k.time));
         uniforms.uGlow.value.copy(tone('glow', k.time));
@@ -123,16 +157,21 @@ export async function createWorld(canvas, { names, level, content, onSlow }) {
         uniforms.uFog.value.copy(tone('fog', k.time));
         uniforms.uMap.value = clamp(k.map);
         uniforms.uDensity.value = mix(three(LIGHTS.density, k.time), 0.00075, smooth(0, 1, k.map));
+        uniforms.uFill.value.copy(tone('fill', k.time)).multiplyScalar(three(LIGHTS.fill, k.time) * 1.9);
+        uniforms.uKey.value.copy(moon).lerp(dawn, smooth(0.45, 0.95, k.time)).normalize();
+        uniforms.uStars.value = three(LIGHTS.stars, k.time) * (1 - k.map);
         scene.fog.color.copy(uniforms.uFog.value);
         scene.fog.density = uniforms.uDensity.value;
         sun.color.copy(uniforms.uLight.value);
-        sun.intensity = three(LIGHTS.sun, k.time) * 1.5;
+        uniforms.uLight.value.multiplyScalar(three(LIGHTS.sun, k.time) * 1.7);
+        sun.intensity = three(LIGHTS.key, k.time);
+        sun.target.position.copy(cab).setY(cab.y + 1.6);
+        sun.position.copy(sun.target.position).addScaledVector(uniforms.uKey.value, 20);
         fill.color.copy(tone('fill', k.time));
-        fill.intensity = three(LIGHTS.fill, k.time) * 1.5;
-        world.sky.position.copy(eye);
-        world.stars.position.copy(eye);
-        world.stars.material.opacity = three(LIGHTS.stars, k.time);
-        world.stars.visible = world.stars.material.opacity > 0.01;
+        fill.intensity = three(LIGHTS.wrap, k.time);
+        scene.environmentIntensity = three(LIGHTS.room, k.time);
+        lorry.glow.opacity = three(LIGHTS.beam, k.time) * (1 - k.map);
+        world.far.position.copy(eye);
         pins.visible = k.map > 0.35;
         for (const mark of pins.children) mark.material.opacity = smooth(0.35, 0.9, k.map);
 
@@ -169,6 +208,7 @@ export async function createWorld(canvas, { names, level, content, onSlow }) {
         h = canvas.clientHeight || innerHeight;
         tall = w < 900;
         gl.setPixelRatio(ratio);
+        uniforms.uPixel.value = ratio;
         gl.setSize(w, h, false);
         camera.aspect = w / h;
         wake();
@@ -197,9 +237,11 @@ export async function createWorld(canvas, { names, level, content, onSlow }) {
             canvas.removeEventListener('webglcontextlost', lost);
             scene.traverse((o) => {
                 o.geometry?.dispose();
-                for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.emissiveMap?.dispose(); m.alphaMap?.dispose(); m.dispose(); }
+                for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.emissiveMap?.dispose(); m.alphaMap?.dispose(); m.normalMap?.dispose(); m.bumpMap?.dispose(); m.dispose(); }
                 if (o.isInstancedMesh) o.dispose();
             });
+            scene.environment.dispose();
+            sun.shadow.map?.dispose();
             gl.dispose();
         },
     };

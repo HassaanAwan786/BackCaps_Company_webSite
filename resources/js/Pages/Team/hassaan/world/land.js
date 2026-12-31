@@ -1,10 +1,10 @@
 // The land the road runs through: heights, ground, road, sky and what grows beside it.
 // The road only ever runs towards -z, so every place on it is one number.
 import {
-    BackSide, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DynamicDrawUsage, Group, IcosahedronGeometry,
-    InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, Points, PointsMaterial, Quaternion,
-    ShaderMaterial, SphereGeometry, Vector3,
+    AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, Matrix4,
+    Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, Points, Quaternion, ShaderMaterial, SphereGeometry, Vector3,
 } from 'three';
+import { plants } from './plants.js';
 
 export const START = 90;
 export const END = -1080;
@@ -31,23 +31,55 @@ function noise(x, y) {
 }
 const hills = (x, z) => noise(x * 0.011, z * 0.011) * 0.62 + noise(x * 0.029 + 9, z * 0.029) * 0.27 + noise(x * 0.08, z * 0.08 + 4) * 0.11;
 
+/** Sharp crests with worn sides, the way old rock erodes. */
+function crags(x, z) {
+    let [sum, size, gain] = [0, 0.0085, 0.56];
+    for (let i = 0; i < 5; i++) {
+        const n = 1 - Math.abs(noise(x * size + i * 17, z * size - i * 9) * 2 - 1);
+        sum += n * n * gain;
+        size *= 2.03;
+        gain *= 0.47;
+    }
+    return sum;
+}
+
 export function height(x, z) {
     const away = Math.abs(x - roadX(z));
     const rise = smooth(14, 130, away) * (hills(x, z) - 0.24) * 58;
+    const rock = smooth(60, 230, away) * crags(x, z) * 34;
     // The Margalla Hills, where the road ends.
-    const ridge = smooth(1090, 1300, -z) * (55 + 95 * hills(x * 0.8 + 40, z * 1.4));
-    return roadY(z) - 0.3 + rise + ridge;
+    const ridge = smooth(1090, 1300, -z) * (30 + 60 * hills(x * 0.8 + 40, z * 1.4) + 78 * crags(x * 0.7, z * 0.9));
+    return roadY(z) - 0.3 + rise + rock + ridge;
 }
 
 const SHARED = /* glsl */`
     uniform vec3 uFog; uniform float uDensity;
     vec3 haze(vec3 c, float depth) { float f = 1. - exp(-uDensity * uDensity * depth * depth); return mix(c, uFog, f); }
+    float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+    float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
+    float fbm(vec2 p) { float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * noise(p); p = p * 2.03 + 17.; a *= .5; } return s; }
+`;
+// Headlights on low beam: a bright pool with a soft top edge, falling off with distance. uTruck is x, z, heading, strength.
+const BEAM = /* glsl */`
+    uniform vec4 uTruck;
+    vec2 truckSpace(vec2 p) { vec2 to = p - uTruck.xy, dir = vec2(sin(uTruck.z), -cos(uTruck.z)); return vec2(dot(to, dir), dot(to, vec2(-dir.y, dir.x))); }
+    float headlights(vec2 t) {
+        float d = t.x - 4.; if (d < 0.) return 0.;
+        float l = 0.;
+        for (int i = 0; i < 2; i++) { float side = t.y - (i == 0 ? -1. : 1.); l += exp(-pow(side / (.7 + d * .3), 2.) * 1.4); }
+        return l * smoothstep(0., 5., d) * (.85 * exp(-d * .045) + .3 * exp(-d * .014)) * uTruck.w;
+    }
+    float taillights(vec2 t) {
+        float l = 0.;
+        for (int i = 0; i < 2; i++) { vec2 v = vec2(t.x + 4.15, t.y - (i == 0 ? -.95 : .95)); l += 1. / (1. + dot(v, v) * 1.5); }
+        return l * smoothstep(-2.9, -4.6, t.x) * uTruck.w;
+    }
 `;
 const OUT = '#include <colorspace_fragment>';
 
 function ground(uniforms, plain) {
     const [w, l] = [760, 1500];
-    const geometry = new PlaneGeometry(w, l, plain ? 96 : 170, plain ? 200 : 360).rotateX(-Math.PI / 2);
+    const geometry = new PlaneGeometry(w, l, plain ? 110 : 210, plain ? 220 : 400).rotateX(-Math.PI / 2);
     const p = geometry.attributes.position;
     for (let i = 0; i < p.count; i++) {
         const z = p.getZ(i) - l / 2 + START;
@@ -61,24 +93,41 @@ function ground(uniforms, plain) {
         vertexShader: 'varying vec3 vP; varying vec3 vN; varying float vD; void main(){ vP = position; vN = normal; vec4 m = modelViewMatrix * vec4(position, 1.); vD = -m.z; gl_Position = projectionMatrix * m; }',
         fragmentShader: /* glsl */`
             ${SHARED}
-            uniform vec3 uGround, uLight, uSun, uLine; uniform float uMap; uniform vec4 uTruck;
+            ${BEAM}
+            uniform vec3 uGround, uLight, uLine, uKey, uFill; uniform float uMap;
             varying vec3 vP, vN; varying float vD;
             float contour(float gap, float width) { float h = vP.y / gap; float w = fwidth(h); return (1. - smoothstep(0., w * width, abs(fract(h - .5) - .5))) * (1. - smoothstep(.25, .6, w)); }
+            float relief(vec2 p, float near) { return fbm(p * .16) * 2.4 + fbm(p * .9) * .55 * near + noise(p * 5.) * .07 * near; }
             void main() {
-                vec3 n = normalize(vN);
-                float sun = max(dot(n, uSun), 0.);
-                vec3 c = uGround * (.42 + .3 * n.y) + uGround * uLight * sun * 1.7;
-                // Headlights, spilling onto the verge.
-                vec2 to = vP.xz - uTruck.xy; vec2 dir = vec2(sin(uTruck.z), -cos(uTruck.z));
-                float along = dot(to, dir); float side = abs(to.x * dir.y - to.y * dir.x);
-                float beam = smoothstep(0., 7., along) * exp(-along * .034) * (1. - smoothstep(.25, .62, side / (along + 5.)));
-                c += vec3(.62, .48, .28) * beam * uTruck.w * .55;
-                float lines = contour(3., 1.4) * mix(.12, .5, uMap) + contour(15., 1.9) * mix(.16, .8, uMap);
-                c = mix(c, uLine, clamp(lines, 0., 1.) * mix(.5, .72, uMap));
-                c *= mix(1., .62, uMap);
+                vec2 p = vP.xz;
+                float near = 1. - smoothstep(25., 120., vD);
+                vec3 base = normalize(vN);
+                float e = mix(.9, .16, near);
+                float h0 = relief(p, near);
+                vec3 n = normalize(base + vec3(h0 - relief(p + vec2(e, 0.), near), 0., h0 - relief(p + vec2(0., e), near)) / e * .24);
+                // Dry grass, bare earth where it is trodden or steep, pale limestone on the crags, gravel beside the asphalt.
+                float patch_ = fbm(p * .045 + 7.), fine = fbm(p * 1.7), grit = mix(.5, noise(p * 11.), near);
+                float slope = 1. - base.y;
+                vec3 grass = mix(vec3(.105, .115, .058), vec3(.21, .185, .098), smoothstep(.3, .68, patch_)) * (.62 + fine * .8);
+                vec3 soil = vec3(.215, .16, .108) * (.6 + fine * .75);
+                vec3 rock = vec3(.27, .255, .235) * (.45 + fbm(vec2(p.x + p.y, vP.y * 2.4) * .22) * 1.05);
+                vec3 c = mix(grass, soil, smoothstep(.52, .72, fine * .6 + patch_ * .5 + slope * .5));
+                c = mix(c, rock, smoothstep(.16, .42, slope + (fine - .5) * .22));
+                float side = abs(vP.x - (34. * sin(vP.z * .0075) + 12. * sin(vP.z * .019 + 1.3)));
+                float shoulder = 1. - smoothstep(5.2, 7.4, side + (fine - .5) * 2.4);
+                c = mix(c, vec3(.2, .185, .165) * (.5 + grit * .9), shoulder * .9);
+                c *= uGround;
+                float key = max(dot(n, uKey), 0.);
+                vec2 t = truckSpace(p);
+                vec3 lit = c * (uFill * (.55 + .45 * n.y) + uLight * key);
+                lit += c * vec3(1., .83, .6) * headlights(t) * 4.6 * (.55 + .45 * n.y);
+                lit += c * vec3(1., .07, .03) * taillights(t) * 1.6;
+                float lines = contour(3., 1.4) * .5 + contour(15., 1.9) * .8;
+                lit = mix(lit, uLine, clamp(lines, 0., 1.) * .72 * uMap);
+                lit *= mix(1., .7, uMap);
                 float edge = smoothstep(290., 375., abs(vP.x)) + smoothstep(-1330., -1400., vP.z);
-                c = haze(c, vD);
-                gl_FragColor = vec4(mix(c, uFog, clamp(edge, 0., 1.)), 1.);
+                lit = haze(lit, vD);
+                gl_FragColor = vec4(mix(lit, uFog, clamp(edge, 0., 1.)), 1.);
                 ${OUT}
             }`,
     }));
@@ -106,21 +155,53 @@ function road(uniforms) {
         vertexShader: 'varying vec2 vU; varying vec3 vP; varying float vD; void main(){ vU = uv; vP = position; vec4 m = modelViewMatrix * vec4(position, 1.); vD = -m.z; gl_Position = projectionMatrix * m; }',
         fragmentShader: /* glsl */`
             ${SHARED}
-            uniform vec3 uGround, uLight, uRoute; uniform float uMap; uniform vec4 uTruck;
+            ${BEAM}
+            uniform vec3 uLight, uRoute, uKey, uFill, uZenith; uniform float uMap;
             varying vec2 vU; varying vec3 vP; varying float vD;
             float band(float at, float half_) { float w = fwidth(vU.x) * 1.2; return 1. - smoothstep(half_, half_ + w, abs(vU.x - at)); }
+            float grain(vec2 p) { return noise(p * 34.) * .6 + noise(p * 71.) * .4; }
             void main() {
-                vec3 asphalt = vec3(.018, .021, .026) + uGround * .3 + uLight * .025;
-                float dash = step(fract(vU.y / 12.), .45);
-                float paint = band(0., .018) * dash + band(-.9, .014) + band(.9, .014);
-                vec2 to = vP.xz - uTruck.xy; vec2 dir = vec2(sin(uTruck.z), -cos(uTruck.z));
-                float along = dot(to, dir); float side = abs(to.x * dir.y - to.y * dir.x);
-                float beam = smoothstep(-1., 8., along) * exp(-along * .03) * (1. - smoothstep(.3, .7, side / (along + 5.))) * uTruck.w;
-                float tail = exp(-dot(to + dir * 6.5, to + dir * 6.5) * .05) * uTruck.w;
-                vec3 c = asphalt + vec3(.7, .54, .32) * beam * .5 + vec3(.5, .03, .015) * tail * .2;
-                c = mix(c, vec3(.6, .62, .6) * (.28 + uLight * .7 + beam * 1.3), clamp(paint, 0., 1.) * .85);
-                c = haze(c, vD);
-                gl_FragColor = vec4(mix(c, uRoute, uMap), 1.);
+                vec2 p = vP.xz;
+                vec3 see = normalize(cameraPosition - vP);
+                float near = 1. - smoothstep(6., 42., vD);
+                // Stones in tar: bumps that catch the light close up and blur into a sheen further away.
+                float g = grain(p);
+                vec2 slant = vec2(g - grain(p + vec2(.012, 0.)), g - grain(p + vec2(0., .012))) * near;
+                vec3 n = normalize(vec3(slant.x * 1.1, 1., slant.y * 1.1));
+                float wear = fbm(p * vec2(.5, .5)), stain = fbm(vec2(vU.x * 5., vU.y * .05));
+                // Tyres polish two tracks in each lane; oil darkens the strip between them.
+                float lane = abs(abs(vU.x) - .45);
+                float track = exp(-pow((lane - .2) / .085, 2.)), oil = exp(-pow(lane / .1, 2.));
+                vec3 tar = vec3(.062, .063, .066) * (.72 + wear * .5 + (g - .5) * .75 * near) * (1. + track * .16 - oil * .16 * stain * 2.);
+                float crack = (1. - smoothstep(.0, .035, abs(fbm(p * .55 + 3.) - .5))) * smoothstep(.5, .75, noise(p * .09)) * near;
+                tar *= 1. - crack * .55;
+                float dash = smoothstep(0., .012, fract(vU.y / 12.)) * (1. - smoothstep(.438, .45, fract(vU.y / 12.)));
+                float paint = clamp(band(0., .018) * dash + band(-.9, .014) + band(.9, .014), 0., 1.);
+                paint *= .9 - smoothstep(.5, .85, noise(p * 7.) * .5 + wear * .6) * .5 * mix(.5, 1., near);
+                vec3 c = mix(tar, vec3(.6, .6, .57) * (.8 + g * .3 * near), paint);
+                // Dust and gravel creep over the edge of the asphalt.
+                float dust = smoothstep(.9, 1., abs(vU.x) + (fbm(p * 1.6) - .5) * .16);
+                c = mix(c, vec3(.17, .15, .125) * (.5 + g * .8), dust * .8);
+
+                vec2 t = truckSpace(p);
+                vec2 under = max(abs(t - vec2(.0, 0.)) - vec2(3.7, .85), 0.);
+                float shade = 1. - .93 * exp(-dot(under, under) * 3.2) * (1. - uMap);
+                float beam = headlights(t), tail = taillights(t);
+                vec3 lit = c * (uFill * shade + uLight * max(dot(n, uKey), 0.) * mix(1., shade, .8));
+                lit += c * vec3(1., .83, .6) * beam * 5.;
+                lit += c * vec3(1., .06, .025) * tail * 3.2;
+                // Sheen: the sky, the lamps and the headlights, glancing off polished stone.
+                float glance = pow(1. - max(dot(n, see), 0.), 5.);
+                lit += (uFog * .6 + uZenith * .4) * glance * (.16 + track * .14) * shade * (1. - dust);
+                vec2 v = truckSpace(cameraPosition.xz); vec2 back = vec2(-4.15, 0.);
+                vec2 way = normalize(v - back);
+                for (int i = 0; i < 2; i++) {
+                    vec2 q = t - vec2(-4.15, i == 0 ? -.95 : .95);
+                    float run = dot(q, way), off = abs(q.x * way.y - q.y * way.x);
+                    lit += vec3(1., .05, .02) * uTruck.w * step(0., run) * exp(-run * .3) * exp(-off * off * 9.) * (.05 + .16 * g * near) * (.6 + track) * (1. - uMap);
+                }
+                lit = haze(lit, vD);
+                gl_FragColor = vec4(mix(lit, uRoute, uMap), 1.);
                 ${OUT}
             }`,
     }));
@@ -128,82 +209,133 @@ function road(uniforms) {
 }
 
 function sky(uniforms) {
-    const mesh = new Mesh(new SphereGeometry(1700, 32, 20), new ShaderMaterial({
+    const mesh = new Mesh(new SphereGeometry(1700, 48, 32), new ShaderMaterial({
         uniforms, side: BackSide, depthWrite: false,
         vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
         fragmentShader: /* glsl */`
-            uniform vec3 uFog, uZenith, uGlow, uSun; varying vec3 vP;
-            float grain(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+            ${SHARED}
+            uniform vec3 uZenith, uGlow, uSun; uniform float uStars; varying vec3 vP;
             void main() {
                 vec3 v = normalize(vP);
-                vec3 c = mix(uFog, uZenith, smoothstep(-.02, .46, v.y));
+                float up = max(v.y, 0.);
+                // Air is thickest at the horizon, so the blue pales in two steps: a thin bright band, then a long fade.
+                vec3 c = mix(uZenith, uFog, .7 * exp(-up * 3.6) + .3 * exp(-up * 15.));
                 float near = max(dot(normalize(vec3(v.x, v.y * 1.8, v.z)), normalize(vec3(uSun.x, .02, uSun.z))), 0.);
                 c += uGlow * (pow(near, 5.) * .55 + pow(near, 40.) * .5) * smoothstep(-.06, .04, v.y);
-                c += (grain(gl_FragCoord.xy) - .5) * .006;
-                gl_FragColor = vec4(c, 1.);
+                // Towns beyond the hills, and the faint band of the galaxy.
+                float town = pow(max(dot(normalize(vec3(v.x, 0., v.z)), normalize(vec3(-.5, 0., -.86))), 0.), 14.);
+                c += vec3(.06, .042, .028) * town * exp(-up * 13.) * uStars;
+                vec3 pole = normalize(vec3(.78, .5, .37));
+                float band = dot(v, pole);
+                vec2 g = vec2(atan(v.x, -v.z) * 3., band * 6.);
+                float dust = fbm(g * 1.6 + 4.);
+                c += vec3(.03, .034, .046) * exp(-band * band * 26.) * smoothstep(.25, .8, dust) * smoothstep(.04, .4, up) * uStars;
+                // Thin cloud, low down, stretched by distance.
+                vec2 s = v.xz / (up + .16);
+                float cloud = smoothstep(.5, .82, fbm(s * vec2(.9, 1.7) + fbm(s * 1.6) * .8)) * smoothstep(.015, .1, up) * (1. - smoothstep(.2, .5, up));
+                c = mix(c, uFog * 1.18 + uGlow * near * .5, cloud * .4);
+                c += (hash(gl_FragCoord.xy) - .5) * .0035;
+                gl_FragColor = vec4(max(c, 0.), 1.);
                 ${OUT}
             }`,
     }));
-    mesh.renderOrder = -2;
+    mesh.renderOrder = -4;
     mesh.frustumCulled = false;
     return mesh;
 }
 
-function stars() {
+/** Stars as the eye meets them: a few bright, very many faint, slightly different colours, dimmer near the horizon. */
+function stars(uniforms, plain) {
     const random = seeded(41);
-    const at = [];
-    for (let i = 0; i < 900; i++) {
-        const [a, y] = [random() * Math.PI * 2, 0.06 + random() * 0.9];
+    const [at, look, colour] = [[], [], []];
+    const [pole, v] = [new Vector3(0.78, 0.5, 0.37).normalize(), new Vector3()];
+    const count = plain ? 1500 : 3400;
+    while (at.length < count * 3) {
+        const [a, y] = [random() * Math.PI * 2, random()];
         const r = Math.sqrt(1 - y * y);
-        at.push(Math.cos(a) * r * 1500, y * 1500, Math.sin(a) * r * 1500);
+        v.set(Math.cos(a) * r, y, Math.sin(a) * r);
+        // More of them along the galaxy, and gaps elsewhere.
+        const crowd = 0.34 + 0.66 * Math.exp(-(v.dot(pole) ** 2) * 14);
+        if (random() > crowd * (0.55 + 0.9 * noise(v.x * 7 + 20, v.z * 7 + 20))) continue;
+        const bright = Math.min(1, 0.12 * random() ** -0.6);
+        const seen = smooth(0.015, 0.3, y);
+        at.push(v.x * 1500, v.y * 1500, v.z * 1500);
+        look.push(1.35 + bright * 2.1, (0.28 + bright * 1.1) * seen);
+        const heat = random();
+        colour.push(...(heat < 0.16 ? [1, 0.84, 0.68] : heat < 0.55 ? [1, 0.97, 0.92] : [0.8, 0.88, 1]));
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(at), 3));
-    const mesh = new Points(geometry, new PointsMaterial({ color: 0xdfe9f5, size: 1.6, sizeAttenuation: false, transparent: true, depthWrite: false, fog: false }));
-    mesh.renderOrder = -1;
+    geometry.setAttribute('look', new BufferAttribute(new Float32Array(look), 2));
+    geometry.setAttribute('tint', new BufferAttribute(new Float32Array(colour), 3));
+    const mesh = new Points(geometry, new ShaderMaterial({
+        uniforms, transparent: true, depthWrite: false, blending: AdditiveBlending,
+        vertexShader: 'attribute vec2 look; attribute vec3 tint; uniform float uPixel, uStars; varying vec4 vC; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_PointSize = max(look.x * uPixel, 1.) * 2.; vC = vec4(tint, look.y * uStars); }',
+        fragmentShader: `varying vec4 vC; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = exp(-d * d * 5.5) * vC.a; if (a < .004) discard; gl_FragColor = vec4(vC.rgb, a);
+${OUT}
+}`,
+    }));
+    mesh.renderOrder = -3;
     mesh.frustumCulled = false;
     return mesh;
 }
 
-/** Trees and reflector posts. They give the drive its sense of speed. */
-function verge(plain, keepClear) {
+/** Ranges too far away to ever reach: three outlines, each paler with distance. */
+function ranges(uniforms) {
     const group = new Group();
-    const random = seeded(7);
-    const [m, q, up, s, v] = [new Matrix4(), new Quaternion(), new Vector3(0, 1, 0), new Vector3(), new Vector3()];
+    [[1450, 150, 3, 0.9], [1280, 112, 11, 0.66], [1120, 74, 23, 0.36]].forEach(([r, tall, seed, air], layer) => {
+        const steps = 420;
+        const [points, up, index] = [[], [], []];
+        for (let i = 0; i <= steps; i++) {
+            const a = (i / steps) * Math.PI * 2;
+            const [x, z] = [Math.cos(a), Math.sin(a)];
+            const h = tall * (0.24 + 0.95 * crags(x * 260 + seed * 40, z * 260 + seed * 90)) * (0.5 + noise(x * 2.4 + seed, z * 2.4 + seed) * 0.85);
+            points.push(x * r, -90, z * r, x * r, h, z * r);
+            up.push(0, 1);
+            if (i < steps) { const k = i * 2; index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+        }
+        const geometry = new BufferGeometry();
+        geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3));
+        geometry.setAttribute('up', new BufferAttribute(new Float32Array(up), 1));
+        geometry.setIndex(index);
+        const mesh = new Mesh(geometry, new ShaderMaterial({
+            uniforms: { ...uniforms, uAir: { value: air } }, side: DoubleSide, transparent: true, depthWrite: false,
+            vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+            fragmentShader: /* glsl */`
+                ${SHARED}
+                uniform vec3 uZenith, uGround, uLight; uniform float uAir, uMap; varying vec3 vP;
+                void main() {
+                    float a = atan(vP.z, vP.x);
+                    float folds = fbm(vec2(a * 46. + vP.y * .035, vP.y * .022));
+                    vec3 rock = vec3(.05, .055, .06) * uGround + uLight * .05 * smoothstep(.35, .75, folds);
+                    float mist = clamp(uAir + (1. - uAir) * exp(-max(vP.y, 0.) * .035), 0., 1.);
+                    gl_FragColor = vec4(mix(rock * .7 + uZenith * .45, uFog, mist * .66), 1. - smoothstep(0., .4, uMap));
+                    ${OUT}
+                }`,
+        }));
+        mesh.renderOrder = -2 + layer * 0.1;
+        mesh.frustumCulled = false;
+        group.add(mesh);
+    });
+    return group;
+}
 
-    const posts = new InstancedMesh(new CylinderGeometry(0.06, 0.06, 1, 5), new MeshLambertMaterial({ color: 0xc9d0d4 }), 106);
-    const eyes = new InstancedMesh(new PlaneGeometry(0.16, 0.24), new MeshBasicMaterial({ color: 0xf3b23a }), 106);
+/** Reflector posts, in the places they have always been. */
+function posts() {
+    const group = new Group();
+    const [m, q, up, s, v] = [new Matrix4(), new Quaternion(), new Vector3(0, 1, 0), new Vector3(1, 1, 1), new Vector3()];
+    const poles = new InstancedMesh(new CylinderGeometry(0.055, 0.065, 1, 10), new MeshStandardMaterial({ color: 0xb9bdbd, roughness: 0.6 }), 106);
+    const bands = new InstancedMesh(new CylinderGeometry(0.059, 0.06, 0.26, 10), new MeshStandardMaterial({ color: 0x0d0e10, roughness: 0.6 }), 106);
+    const eyes = new InstancedMesh(new PlaneGeometry(0.075, 0.17), new MeshBasicMaterial({ color: 0xf0a12c, toneMapped: false }), 106);
     for (let i = 0; i < 106; i++) {
         const z = START - 20 - (i >> 1) * 21;
         const x = roadX(z) + (i % 2 ? 1 : -1) * 6.1;
         q.setFromAxisAngle(up, roadYaw(z));
-        posts.setMatrixAt(i, m.compose(v.set(x, roadY(z) + 0.2, z), q, s.set(1, 1, 1)));
-        eyes.setMatrixAt(i, m.compose(v.set(x, roadY(z) + 0.55, z + 0.08), q, s.set(1, 1, 1)));
+        poles.setMatrixAt(i, m.compose(v.set(x, roadY(z) + 0.2, z), q, s));
+        bands.setMatrixAt(i, m.compose(v.set(x, roadY(z) + 0.52, z), q, s));
+        eyes.setMatrixAt(i, m.compose(v.set(x, roadY(z) + 0.52, z + 0.066), q, s));
     }
-    group.add(posts, eyes);
-
-    const count = plain ? 130 : 420;
-    const trunk = new InstancedMesh(new CylinderGeometry(0.12, 0.2, 2.4, 5).translate(0, 1.2, 0), new MeshLambertMaterial({ color: 0x3a322a }), count);
-    const crown = new InstancedMesh(new IcosahedronGeometry(1.7, 1).scale(1, 0.72, 1).translate(0, 3.1, 0), new MeshLambertMaterial({ color: 0x31473b, flatShading: true }), count);
-    const pine = new InstancedMesh(new ConeGeometry(1.5, 5.4, 6).translate(0, 3.2, 0), new MeshLambertMaterial({ color: 0x2a4038, flatShading: true }), count);
-    let n = 0;
-    while (n < count) {
-        const z = mix(60, -1260, random());
-        const side = random() < 0.5 ? -1 : 1;
-        const off = 17 + random() ** 1.7 * 150;
-        if (keepClear.some(([at, where, reach]) => where === side && z < at + reach && z > at - 14 && off < 44)) continue;
-        const x = roadX(z) + side * off;
-        const k = 0.8 + random() * 1.1;
-        m.compose(v.set(x, height(x, z) - 0.2, z), q.setFromAxisAngle(up, random() * 6), s.set(k, k * (0.9 + random() * 0.4), k));
-        trunk.setMatrixAt(n, m);
-        // Broadleaf on the plateau, pine as the hills come closer.
-        const isPine = random() < smooth(500, 1100, -z);
-        const none = new Matrix4().makeScale(0, 0, 0);
-        crown.setMatrixAt(n, isPine ? none : m);
-        pine.setMatrixAt(n, isPine ? m : none);
-        n++;
-    }
-    group.add(trunk, crown, pine);
+    group.add(poles, bands, eyes);
     for (const mesh of group.children) mesh.frustumCulled = false;
     return group;
 }
@@ -229,8 +361,10 @@ function embers(z0) {
 }
 
 export function land(uniforms, { plain, keepClear, embersAt }) {
-    const parts = { sky: sky(uniforms), stars: stars() };
+    // Far enough away to travel with the camera.
+    const far = new Group();
+    far.add(sky(uniforms), stars(uniforms, plain), ranges(uniforms));
     const group = new Group();
-    group.add(parts.sky, parts.stars, ground(uniforms, plain), road(uniforms), verge(plain, keepClear), embers(embersAt));
-    return { group, ...parts };
+    group.add(far, ground(uniforms, plain), road(uniforms), posts(), plants(plain, keepClear), embers(embersAt));
+    return { group, far };
 }

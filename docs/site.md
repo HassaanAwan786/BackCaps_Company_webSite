@@ -84,7 +84,10 @@ The live scene starts after the page has loaded. It is skipped with reduced moti
 | --- | --- |
 | `content.ts` | Every fact, link and picture on the page. Change words here |
 | `world/journey.js` | Every camera position, one line per stop. Each name matches a `data-stop` in the page |
-| `world/land.js`, `world/things.js` | Land, road and sky; truck, milestones, containers, hoardings and signs. All drawn in code |
+| `world/land.js` | Terrain, asphalt, headlights, sky, stars and far mountains |
+| `world/plants.js` | Trees, shrubs and grass |
+| `world/truck.js` | The purple truck |
+| `world/things.js` | Milestones, containers, hoardings and signs. Like the rest of the world, drawn in code with no model files |
 | `world/scene.js` | The engine: time of day, camera, quality, clean-up. It draws only while something moves |
 | `Route.tsx` | Ties scrolling to the road and falls back to pictures |
 
