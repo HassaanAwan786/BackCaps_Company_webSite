@@ -26,6 +26,18 @@ it('keeps the section links that other sites already use', function () {
     }
 });
 
+it('shows Hassaan\'s portfolio with every picture it names', function () {
+    $this->get('/team/muhammad-hassaan')->assertOk()->assertSee('Team\/MuhammadHassaan', false);
+
+    $source = file_get_contents(resource_path('js/Pages/Team/hassaan/content.ts'));
+    preg_match_all('/\$\{ROUTE\}([\w-]+\.webp)/', $source, $pictures);
+    expect($pictures[1])->not->toBeEmpty();
+
+    foreach ([...$pictures[1], 'still-night.webp', 'still-road.webp', 'still-dawn.webp', 'still-map.webp', 'still-night-tall.webp', 'still-road-tall.webp', 'still-dawn-tall.webp', 'still-map-tall.webp'] as $file) {
+        expect(public_path('assets/images/team/portfolio/hassaan/route/'.$file))->toBeFile();
+    }
+});
+
 it('sends the old profile address to the portfolio', function () {
     $this->get('/team/zohaib-ahmed')->assertStatus(301)->assertRedirect('/zohaib/');
 });

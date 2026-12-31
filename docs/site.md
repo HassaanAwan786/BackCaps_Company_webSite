@@ -23,7 +23,8 @@ The company pages are at `/`. The portfolio is at `/zohaib/`, already built into
 | `/sitemap.xml`, 404 | `resources/views/sitemap.blade.php`, `resources/views/errors/404.blade.php` |
 | `POST /inquiry` | `LeadController`, same fields and values as before |
 | `/team/zohaib-ahmed` | 301 to `/zohaib/` |
-| `/team/muhammad-hassaan`, `/team/ibnay-hussain`, `/admin/*` | unchanged |
+| `/team/muhammad-hassaan` | `resources/js/Pages/Team/MuhammadHassaan.jsx`, see "Hassaan's road" |
+| `/team/ibnay-hussain`, `/admin/*` | unchanged |
 | `/zohaib/`, `/zohaib/work/{slug}/` | `portfolio/` (Astro), built to `public/zohaib` |
 
 Section links that already existed still work: `#work`, `#services`, `#own`, `#team`, `#contact`, and `#projects`, `#about`, `#contact` on the portfolio.
@@ -74,6 +75,20 @@ node scripts/hq/render-stills.mjs
 Both need `three-mesh-bvh`, `playwright-core`, `sharp` and Google Chrome. The furniture is drawn in `resources/js/hq/furniture.js`; its shade is baked per point too, so bake again after changing it.
 
 The live scene starts after the page has loaded. It is skipped with reduced motion, data saving, little memory or no WebGL 2; a still takes its place and the simulation works by hand. It stops drawing whenever a section covers it, and lowers its resolution on slower computers.
+
+## Hassaan's road
+
+`/team/muhammad-hassaan` is one 3D road, the GT Road from Sohawa to Islamabad, behind ordinary HTML. Everything is in `resources/js/Pages/Team/hassaan/`.
+
+| File | What it does |
+| --- | --- |
+| `content.ts` | Every fact, link and picture on the page. Change words here |
+| `world/journey.js` | Every camera position, one line per stop. Each name matches a `data-stop` in the page |
+| `world/land.js`, `world/things.js` | Land, road and sky; truck, milestones, containers, hoardings and signs. All drawn in code |
+| `world/scene.js` | The engine: time of day, camera, quality, clean-up. It draws only while something moves |
+| `Route.tsx` | Ties scrolling to the road and falls back to pictures |
+
+Pictures are in `public/assets/images/team/portfolio/hassaan/route/`. The `still-*` ones stand in for the world with reduced motion, without WebGL 2 or on slow computers (`?power=0` shows them). They are screenshots of the scene, so renew them after changing how it looks. The contact form posts to `/inquiry`.
 
 ## Server notes
 
