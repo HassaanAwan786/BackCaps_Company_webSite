@@ -78,20 +78,20 @@ The live scene starts after the page has loaded. It is skipped with reduced moti
 
 ## Hassaan's road
 
-`/team/muhammad-hassaan` is one 3D road, the GT Road from Sohawa to Islamabad, behind ordinary HTML. Everything is in `resources/js/Pages/Team/hassaan/`.
+`/team/muhammad-hassaan` is one 3D road, the GT Road from Sohawa to Islamabad moved to the Swiss Alps, behind ordinary HTML. Everything is in `resources/js/Pages/Team/hassaan/`.
 
 | File | What it does |
 | --- | --- |
 | `content.ts` | Every fact, link and picture on the page. Change words here |
 | `world/journey.js` | Every camera position, one line per stop. Each name matches a `data-stop` in the page |
-| `world/land.js` | Terrain, asphalt, headlights, sky, stars and far mountains |
-| `world/plants.js` | Trees, shrubs and grass |
+| `world/land.js` | Terrain, lakes, asphalt, sky and shadows. `LAKES` and `height()` shape the land |
+| `world/plants.js` | Spruce, maple, shrubs, grass, flowers and boulders. Far trees are pictures of the near ones |
 | `world/truck.js` | The purple truck |
 | `world/things.js` | Milestones, containers, hoardings and signs. Like the rest of the world, drawn in code with no model files |
 | `world/scene.js` | The engine: time of day, camera, quality, clean-up. It draws only while something moves |
 | `Route.tsx` | Ties scrolling to the road and falls back to pictures |
 
-Pictures are in `public/assets/images/team/portfolio/hassaan/route/`. The `still-*` ones stand in for the world with reduced motion, without WebGL 2 or on slow computers (`?power=0` shows them). They are screenshots of the scene, so renew them after changing how it looks. The contact form posts to `/inquiry`.
+Pictures are in `public/assets/images/team/portfolio/hassaan/route/`. The `still-*` ones stand in for the world with reduced motion, without WebGL 2 or on slow computers (`?power=0` shows them). They are screenshots of the scene, so renew them after changing how it looks. `alps.webp` and `alps-small.webp` are the skyline: the real Eiger, Mönch and Jungfrau, made by `scripts/hassaan-alps.py` from swisstopo aerial images and AWS Terrain Tiles. swisstopo requires the credit in the footer. The sun in `world/scene.js` (`uKey`) has to match the one in that script. The contact form posts to `/inquiry`.
 
 ## Server notes
 

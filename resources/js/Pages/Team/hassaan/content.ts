@@ -179,6 +179,7 @@ export const CERTIFICATES = [
 
 /** Words and pictures that are painted into the 3D world. */
 export const WORLD = {
+  pictures: "/assets/images/team/portfolio/hassaan/route/",
   stones: EDUCATION.map(({ town, urdu, years }) => ({ town, urdu, years })),
   containers: SKILLS.map((s) => s.title.toUpperCase()),
   boards: PROJECTS.map((p) => p.image),

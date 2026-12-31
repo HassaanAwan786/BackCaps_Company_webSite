@@ -32,7 +32,7 @@ html:has(.hr) { scroll-behavior: smooth; }
 .hr-world img { object-fit: cover; }
 .hr-world canvas, .hr-world picture { opacity: 0; transition: opacity .9s; }
 .hr-world .on { opacity: 1; }
-.hr-shade { background: linear-gradient(rgb(var(--night) / .6), transparent 7rem); }
+.hr-shade { background: linear-gradient(rgb(var(--night) / .3), transparent 7rem); }
 
 /* Stops */
 .hr main, .hr-foot { position: relative; }
@@ -41,8 +41,8 @@ html:has(.hr) { scroll-behavior: smooth; }
 .hr-hero .hr-copy { min-height: 100svh; display: grid; align-content: center; justify-items: start; padding-top: 4rem; }
 .hr-copy { position: relative; isolation: isolate; max-width: 33rem; }
 /* Shade that belongs to the words, so they stay clear over any part of the land. */
-.hr-copy::before { content: ''; position: absolute; z-index: -1; inset: -7rem -9rem -7rem calc(-1 * var(--gutter) - 6rem); background: radial-gradient(closest-side, rgb(var(--night) / .8), rgb(var(--night) / .62) 55%, transparent); pointer-events: none; }
-.hr-hero .hr-copy::before { background: radial-gradient(closest-side, rgb(var(--night) / .5), transparent); }
+.hr-copy::before { content: ''; position: absolute; z-index: -1; inset: -7rem -9rem -7rem calc(-1 * var(--gutter) - 6rem); background: radial-gradient(closest-side, rgb(var(--night) / .86), rgb(var(--night) / .72) 55%, transparent); pointer-events: none; }
+.hr-hero .hr-copy::before { background: radial-gradient(closest-side, rgb(var(--night) / .74), rgb(var(--night) / .5) 55%, transparent); }
 .right { justify-items: end; }
 .right .hr-copy::before { inset: -7rem calc(-1 * var(--gutter) - 6rem) -7rem -9rem; }
 .hr-wide .hr-copy { max-width: 74rem; width: 100%; margin-inline: auto; }
@@ -75,7 +75,7 @@ html:has(.hr) { scroll-behavior: smooth; }
 .hr-icons a:hover { color: var(--yellow); }
 
 /* Bar */
-.hr-bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1rem var(--gutter) 1.6rem; background: linear-gradient(rgb(var(--night) / .94) 55%, rgb(var(--night) / 0)); pointer-events: none; }
+.hr-bar { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1rem var(--gutter) 1.6rem; background: linear-gradient(rgb(var(--night) / .78) 35%, rgb(var(--night) / .5) 70%, rgb(var(--night) / 0)); pointer-events: none; }
 .hr-bar > * { pointer-events: auto; }
 .hr-name { font-weight: 800; font-size: 1.1rem; letter-spacing: -.01em; }
 .hr-bar nav { display: flex; align-items: center; gap: clamp(.9rem, 1.7vw, 1.8rem); font-size: .95rem; font-weight: 600; }
@@ -91,7 +91,7 @@ html:has(.hr) { scroll-behavior: smooth; }
 /* About */
 .hr-about { grid-template-columns: minmax(0, 33rem) minmax(0, 1fr); gap: 4rem; min-height: 180vh; }
 /* The photograph is on black, so lightening it into the night leaves only the light. */
-.hr-portrait { justify-self: end; width: min(36rem, 100%); height: auto; mix-blend-mode: lighten; mask-image: radial-gradient(75% 68% at 52% 48%, #000 55%, transparent); }
+.hr-portrait { justify-self: end; width: min(21rem, 100%); height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 30%; border-radius: 1rem; box-shadow: 0 0 0 4px var(--ink), 0 1.5rem 3rem rgb(var(--night) / .45); }
 
 /* Lists */
 .hr-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(2rem, 6vw, 6rem); }
@@ -172,7 +172,7 @@ html:has(.hr) { scroll-behavior: smooth; }
     .hr-copy::before, .right .hr-copy::before, .hr-wide .hr-copy::before, .hr-hero .hr-copy::before { inset: -5rem -100vw -4rem; background: linear-gradient(transparent, rgb(var(--night) / .84) 5.5rem, rgb(var(--night) / .84) calc(100% - 5rem), transparent); }
     .hr-hero .hr-copy::before { inset: 38svh -100vw -4rem; }
     .hr-about, .hr-contact { grid-template-columns: 1fr; gap: 2rem; }
-    .hr-portrait { order: -1; justify-self: center; width: min(24rem, 88%); }
+    .hr-portrait { order: -1; justify-self: center; width: min(15rem, 70%); }
     .hr-contact { padding-bottom: 3rem; }
     .hr-roles, .hr-honours { grid-template-columns: 1fr; }
     .hr[data-mode=still] .hr-stop { min-height: 0; padding-block: 5rem; }

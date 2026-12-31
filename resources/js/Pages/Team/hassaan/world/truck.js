@@ -108,7 +108,7 @@ export function truck() {
     }, false);
     flake.wrapS = flake.wrapT = RepeatWrapping;
     flake.repeat.set(5, 5);
-    const paint = new MeshPhysicalMaterial({ color: 0x9b2ba6, metalness: 0.78, roughness: 0.27, normalMap: flake, normalScale: new Vector2(0.35, 0.35), clearcoat: 1, clearcoatRoughness: 0.05 });
+    const paint = new MeshPhysicalMaterial({ color: 0x5a1580, metalness: 0.72, roughness: 0.3, normalMap: flake, normalScale: new Vector2(0.35, 0.35), clearcoat: 1, clearcoatRoughness: 0.05 });
     const chrome = new MeshStandardMaterial({ color: 0xe3e7ec, metalness: 1, roughness: 0.09 });
     const steel = new MeshStandardMaterial({ color: 0xa9b0b8, metalness: 1, roughness: 0.34 });
     const frame = new MeshStandardMaterial({ color: 0x0c0d10, metalness: 0.5, roughness: 0.5 });

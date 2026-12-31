@@ -1,11 +1,12 @@
 // Trees, shrubs and grass. Branches are grown by a small set of rules and leaves are pictures of
 // small twigs on many cards, painted here, so no two kinds look alike and nothing is downloaded.
 import {
-    BufferGeometry, CanvasTexture, Color, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Matrix4,
-    MeshStandardMaterial, DoubleSide, Quaternion, SRGBColorSpace, Vector3,
+    BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Group, HalfFloatType, HemisphereLight,
+    IcosahedronGeometry, InstancedMesh, LinearMipmapLinearFilter, Matrix4, Mesh, MeshLambertMaterial, MeshStandardMaterial, NoToneMapping,
+    OrthographicCamera, Quaternion, Scene, SRGBColorSpace, Vector3, WebGLRenderTarget,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { height, mix, roadX, seeded, smooth } from './land.js';
+import { forest, height, lakeAt, mix, roadX, seeded } from './land.js';
 
 const UP = new Vector3(0, 1, 0);
 
@@ -45,7 +46,7 @@ function twig(seed, long) {
     });
 }
 
-const blades = () => picture(512, (pen, s) => {
+const blades = (bloom) => picture(512, (pen, s) => {
     const random = seeded(77);
     for (let i = 0; i < 120; i++) {
         const x = s * (0.12 + random() * 0.76);
@@ -53,6 +54,12 @@ const blades = () => picture(512, (pen, s) => {
         const lean = (random() - 0.5) * 210;
         pen.fillStyle = `hsl(${42 + random() * 30} ${18 + random() * 16}% ${26 + random() * 28}%)`;
         pen.beginPath(); pen.moveTo(x - 2.4, s); pen.quadraticCurveTo(x, s - tall * 0.6, x + lean, s - tall); pen.quadraticCurveTo(x + 4, s - tall * 0.5, x + 2.4, s); pen.fill();
+        if (bloom && i % 4 === 0) {
+            const [fx, fy] = [x + lean, s - tall];
+            pen.fillStyle = ['#f4f1e4', '#f0c419', '#f4f1e4', '#a98fd0'][(i / 4) % 4];
+            for (let k = 0; k < 6; k++) { pen.beginPath(); pen.ellipse(fx + Math.cos(k * 1.05) * 7, fy + 10 + Math.sin(k * 1.05) * 6, 6, 4.6, k * 1.05, 0, 7); pen.fill(); }
+            pen.fillStyle = '#c98a12'; pen.beginPath(); pen.arc(fx, fy + 10, 4, 0, 7); pen.fill();
+        }
     }
 });
 
@@ -148,78 +155,136 @@ function tuft() {
     return g;
 }
 
-export function plants(plain, keepClear) {
+/** Boulders: a ball pushed in and out, so no side repeats. */
+function boulder(seed) {
+    const random = seeded(seed);
+    const g = new IcosahedronGeometry(1, 3);
+    const p = g.attributes.position;
+    const cuts = Array.from({ length: 9 }, () => [new Vector3(random() - 0.5, random() - 0.35, random() - 0.5).normalize(), 0.55 + random() * 0.35]);
+    const v = new Vector3();
+    for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        for (const [n, d] of cuts) { const over = v.dot(n) - d; if (over > 0) v.addScaledVector(n, -over * 0.92); }
+        p.setXYZ(i, v.x * 1.15, v.y * 0.75, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
+}
+
+/** Photographs a grown tree from the side, so a whole forest can be made of pictures of it. */
+function portrait(gl, { wood, leaves }, tall, map, leaf) {
+    const target = new WebGLRenderTarget(256, 512, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, anisotropy: 4 });
+    const scene = new Scene();
+    const sunny = new DirectionalLight(0xffffff, 1.7);
+    sunny.position.set(0.6, 1, 0.8);
+    scene.add(new Mesh(wood, new MeshLambertMaterial({ color: 0x4a3f34 })), new Mesh(leaves, new MeshLambertMaterial({ map, color: leaf, alphaTest: 0.3, side: DoubleSide })), sunny, new HemisphereLight(0xffffff, 0x50583c, 1.9));
+    const wide = tall / 4;
+    const camera = new OrthographicCamera(-wide, wide, tall, 0, 0.1, 40);
+    camera.position.set(0, 0, 20);
+    const [mapping, was, colour, clear] = [gl.toneMapping, gl.getRenderTarget(), gl.getClearColor(new Color()), gl.getClearAlpha()];
+    gl.toneMapping = NoToneMapping;
+    gl.setRenderTarget(target);
+    gl.setClearColor(0x1c2a14, 0);
+    gl.clear();
+    gl.render(scene, camera);
+    gl.setRenderTarget(was);
+    gl.setClearColor(colour, clear);
+    gl.toneMapping = mapping;
+    return target;
+}
+
+export function plants(plain, keepClear, gl) {
     const group = new Group();
-    const leaf = (map) => {
-        const material = new MeshStandardMaterial({ map, alphaTest: 0.3, side: DoubleSide, roughness: 0.88, envMapIntensity: 0.4 });
-        // Light passes through a leaf, so its back is not treated as facing away.
+    // Light passes through a leaf, so its back is not treated as facing away.
+    const soft = (material) => {
         material.onBeforeCompile = (shader) => {
             shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal; float faceDirection = 1.;');
         };
         return material;
     };
-    const bark = new MeshStandardMaterial({ color: 0x4a4138, roughness: 0.95 });
-    const [leafy, needles, grass] = [leaf(twig(5, false)), leaf(twig(8, true)), leaf(blades())];
+    const leaf = (map, more) => soft(new MeshStandardMaterial({ map, alphaTest: 0.3, side: DoubleSide, roughness: 0.88, envMapIntensity: 0.4, ...more }));
+    const bark = new MeshStandardMaterial({ color: 0x51463b, roughness: 0.95 });
+    const [leafMap, needleMap] = [twig(5, false), twig(8, true)];
+    const [leafy, needles, grass, flowers] = [leaf(leafMap), leaf(needleMap), leaf(blades()), leaf(blades(true))];
 
+    // Sort: spruce and fir nearly everywhere, now and then a maple. Forest thickens up the slopes; the meadow keeps single trees.
     const random = seeded(7);
-    const count = plain ? 130 : 420;
+    const clear = (x, z, reach = 0) => keepClear.every(([at, side, wide]) => { const off = (x - roadX(z)) * side; return !(off > 0 && off < 46 && z < at + wide + reach && z > at - 14 - reach); });
     const spots = [];
-    while (spots.length < count) {
-        const z = mix(60, -1260, random());
+    const count = plain ? 1500 : 4600;
+    for (let tries = 0; spots.length < count && tries < count * 12; tries++) {
+        const z = mix(80, -1370, random());
         const side = random() < 0.5 ? -1 : 1;
-        const off = 17 + random() ** 1.7 * 150;
-        if (keepClear.some(([at, where, reach]) => where === side && z < at + reach && z > at - 14 && off < 44)) continue;
-        const k = 0.8 + random() * 1.1;
-        const turn = random() * 6;
-        const stretch = 0.9 + random() * 0.4;
-        // Broadleaf on the plateau, pine as the hills come closer.
-        spots.push({ x: roadX(z) + side * off, z, k, turn, stretch, pine: random() < smooth(500, 1100, -z), kind: spots.length });
+        const off = 15 + random() ** 1.15 * 325;
+        const x = roadX(z) + side * off;
+        const thick = forest(x, z);
+        if (random() > thick * 0.96 + (off > 26 && height(x, z) > lakeAt(x, z) + 0.6 ? 0.016 : 0)) continue;
+        if (!clear(x, z)) continue;
+        // Young trees at the edge of a wood, old ones inside it.
+        const k = mix(0.75, 2.5, random() ** 1.3) * mix(0.72, 1.12, thick) * (off < 40 ? 0.8 : 1);
+        spots.push({ x, z, k, off, turn: random() * 6, stretch: 0.88 + random() * 0.34, pine: random() > 0.09, kind: spots.length });
     }
 
     const [m, q, s, v, tint] = [new Matrix4(), new Quaternion(), new Vector3(), new Vector3(), new Color()];
     const vary = seeded(23);
     // Planted in stretches along the road, so only the stretches in view are drawn.
     const STRETCH = 170;
-    const plant = (geometry, material, list, colour) => {
+    const plant = (geometry, material, list, colour, sink = 0.12) => {
         const stretches = new Map();
         for (const p of list) { const at = Math.floor(p.z / STRETCH); stretches.set(at, stretches.get(at) ?? []); stretches.get(at).push(p); }
         for (const part of stretches.values()) {
             const mesh = new InstancedMesh(geometry, material, part.length);
             part.forEach((p, i) => {
-                mesh.setMatrixAt(i, m.compose(v.set(p.x, height(p.x, p.z) - 0.12, p.z), q.setFromAxisAngle(UP, p.turn), s.set(p.k, p.k * p.stretch, p.k)));
+                mesh.setMatrixAt(i, m.compose(v.set(p.x, height(p.x, p.z) - sink, p.z), q.setFromAxisAngle(UP, p.turn), s.set(p.k, p.k * p.stretch, p.k)));
                 if (colour) mesh.setColorAt(i, colour(tint));
             });
             mesh.computeBoundingSphere();
             group.add(mesh);
         }
     };
-    const green = (c) => c.setHSL(0.13 + vary() * 0.1, 0.1 + vary() * 0.16, 0.42 + vary() * 0.26);
-    const kinds = plain ? 2 : 5;
+    const spruce = (c) => c.setHSL(0.2 + vary() * 0.08, 0.34 + vary() * 0.2, 0.3 + vary() * 0.14);
+    const maple = (c) => c.setHSL(0.22 + vary() * 0.06, 0.34 + vary() * 0.2, 0.29 + vary() * 0.13);
+    const shadeOf = (c) => c.setHSL(0.16 + vary() * 0.12, vary() * 0.16, 0.6 + vary() * 0.36);
+    // Close to the road trees are grown branch by branch; the forest behind is pictures of the same trees.
+    const NEAR = plain ? 0 : 62;
+    const kinds = plain ? 2 : 4;
     for (let kind = 0; kind < kinds; kind++) {
-        for (const [isPine, make, map] of [[false, broadleaf, leafy], [true, pine, needles]]) {
+        for (const [isPine, make, map, material, colour, tall] of [[false, broadleaf, leafMap, leafy, maple, 6], [true, pine, needleMap, needles, spruce, 6.6]]) {
             const list = spots.filter((p) => p.pine === isPine && p.kind % kinds === kind);
             if (!list.length) continue;
             const { wood, leaves } = make(31 + kind * 17 + (isPine ? 5 : 0), plain);
-            plant(wood, bark, list);
-            plant(leaves, map, list, green);
+            const near = list.filter((p) => p.off < NEAR);
+            const target = portrait(gl, { wood, leaves }, tall, map, isPine ? 0x66794a : 0x788f4c);
+            if (near.length) { plant(wood, bark, near); plant(leaves, material, near, colour); }
+            const sheets = [0, 1, 2].map((i) => ({ at: new Vector3(0, tall / 2, 0), x: new Vector3(Math.cos(i * 1.047), 0, Math.sin(i * 1.047)).multiplyScalar(tall / 4), y: new Vector3(0, tall / 2, 0) }));
+            plant(cards(sheets, new Vector3(0, -tall * 0.4, 0)), leaf(target.texture, { alphaTest: 0.38, envMapIntensity: 0.25 }), list.filter((p) => p.off >= NEAR), shadeOf);
         }
     }
 
     // Low growth along the verge: thick at the edge of the gravel, thinning out up the slope.
-    const low = (n, seed, near, far, small, large) => {
+    const low = (n, seed, near, far, small, large, power = 2.1) => {
         const r = seeded(seed);
         return Array.from({ length: n }, () => {
             const z = mix(84, -1090, r());
-            const x = roadX(z) + (r() < 0.5 ? -1 : 1) * (near + r() ** 2.1 * far);
+            const x = roadX(z) + (r() < 0.5 ? -1 : 1) * (near + r() ** power * far);
             const k = mix(small, large, r() ** 2);
             return { x, z, k, turn: r() * 6, stretch: 0.7 + r() * 0.6 };
-        });
+        }).filter((p) => height(p.x, p.z) > lakeAt(p.x, p.z) + 0.25);
     };
-    const dry = (c) => c.setHSL(0.09 + vary() * 0.08, 0.12 + vary() * 0.18, 0.4 + vary() * 0.32);
-    plant(tuft(), grass, low(plain ? 3200 : 17000, 91, 5.7, 26, 0.24, 0.82), dry);
+    const lush = (c) => c.setHSL(0.19 + vary() * 0.08, 0.36 + vary() * 0.25, 0.5 + vary() * 0.28);
+    plant(tuft(), grass, low(plain ? 4200 : 30000, 91, 5.6, 34, 0.12, 0.46, 1.7), lush);
+    plant(tuft(), flowers, low(plain ? 500 : 2600, 17, 6.2, 34, 0.22, 0.5, 1.5), (c) => c.setHSL(0.17, 0.1, 0.8 + vary() * 0.2));
     const bush = broadleaf(211, true).leaves.translate(0, -1.75, 0).scale(0.6, 0.5, 0.6);
     // Nothing leafy in front of a sign.
-    const open = (p) => !keepClear.some(([at, side, reach]) => Math.sign(p.x - roadX(p.z)) === side && p.z < at + reach && p.z > at - 6 && Math.abs(p.x - roadX(p.z)) < 40);
-    plant(bush, leafy, low(plain ? 120 : 420, 57, 8.5, 60, 0.4, 1.15).filter(open), green);
-    return group;
+    plant(bush, leafy, low(plain ? 140 : 520, 57, 9.5, 90, 0.3, 1.0, 1.4).filter((p) => clear(p.x, p.z)), maple);
+
+    // Boulders in the grass and along the water.
+    const stone = new MeshStandardMaterial({ color: 0x6d6b65, roughness: 0.95, envMapIntensity: 0.5 });
+    const rocks = low(plain ? 160 : 700, 301, 7.5, 130, 0.07, 0.95, 1.1).filter((p) => clear(p.x, p.z) || p.k < 0.3);
+    for (const [i, seed] of [3, 8, 21].entries()) plant(boulder(seed), stone, rocks.filter((_, j) => j % 3 === i), (c) => c.setHSL(0.1, 0.06, 0.6 + vary() * 0.4), 0.12);
+
+    return {
+        group,
+        shade: spots.map((p) => ({ x: p.x, z: p.z, tall: p.k * p.stretch * 5.6, wide: p.k * (p.pine ? 1.25 : 1.7) })),
+    };
 }
