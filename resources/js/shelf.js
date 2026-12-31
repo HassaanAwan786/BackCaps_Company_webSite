@@ -71,12 +71,13 @@ export function shelf(root, { calm = false } = {}) {
         const wanted = name();
         queue = queue.then(async () => {
             if (mine !== turn) return;
-            const [{ stage }, part] = await Promise.all([import('./show/stage.js'), scenes[wanted]()]);
-            if (mine !== turn) return;
             const canvas = document.createElement('canvas');
             canvas.setAttribute('aria-hidden', 'true');
-            view.prepend(canvas);
+            // A download that fails only costs this project its live scene, not the next ones.
             try {
+                const [{ stage }, part] = await Promise.all([import('./show/stage.js'), scenes[wanted]()]);
+                if (mine !== turn) return;
+                view.prepend(canvas);
                 const scene = await stage(canvas, { ...part, wide: true, centred: true });
                 if (mine !== turn) { scene.dispose(); canvas.remove(); return; }
                 film = { scene, canvas };
@@ -119,7 +120,7 @@ export function shelf(root, { calm = false } = {}) {
         const ready = film || power.level < 1 || time - since > 2500;
         if (!held && ready) gone += dt / LONG;
         // Have the code of the next project ready before its turn.
-        if (!only && gone > 0.6 && fetched !== now && power.level > 0) { fetched = now; scenes[items[(now + 1) % items.length].dataset.sceneName](); }
+        if (!only && gone > 0.6 && fetched !== now && power.level > 0) { fetched = now; scenes[items[(now + 1) % items.length].dataset.sceneName]().catch(() => {}); }
         if (gone >= 1.12) {
             if (only || over) { gone = 0; if (film) film.scene.progress = 0; }
             else { since = time; choose((now + 1) % items.length); }
