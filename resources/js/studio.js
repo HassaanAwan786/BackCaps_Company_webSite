@@ -27,6 +27,8 @@ if (document.querySelector('[data-launch]')) {
     if (calm) document.documentElement.classList.add('laid');
     else import('./launches.js').then(({ launches }) => launches()).catch(() => document.documentElement.classList.remove('films'));
 }
+const shelves = document.querySelectorAll('[data-shelf]');
+if (shelves.length) import('./shelf.js').then(({ shelf }) => shelves.forEach((root) => shelf(root, { calm })));
 const services = document.querySelector('[data-explorer]');
 if (services) import('./explorer.js').then(({ explorer }) => explorer(services, { calm }));
 

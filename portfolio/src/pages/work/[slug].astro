@@ -1,5 +1,6 @@
 ---
 import Screen from '../../components/Screen.astro';
+import Shelf from '../../components/Shelf.astro';
 import { projects, type Project } from '../../data/projects';
 import Base from '../../layouts/Base.astro';
 import { url, work } from '../../lib/url';
@@ -20,6 +21,7 @@ const shown = project.decisions.some((decision) => decision.shot);
 // The decisions carry their own screens, so only add pictures that aren't among them.
 const used = project.decisions.map(({ shot }) => shot?.src.src);
 const hero = shown ? project.hero.filter((shot) => shot.kind === 'tablet' && !used.includes(shot.src.src)) : project.hero;
+const pictures = shown || project.hero.length > 0;
 const schema = {
   '@type': 'CreativeWork',
   name: project.title,
@@ -40,6 +42,8 @@ const schema = {
       </dl>
     </header>
 
+    <div class="wrap case-scene"><Shelf items={[project]} /></div>
+
     {hero.length > 0 && <div class:list={['wrap', 'shots', `shots-${hero.length}`]}>
       {hero.map((shot) => <Screen shot={shot} eager sizes={shot.kind === 'tablet' ? '(min-width: 1000px) 46vw, 92vw' : '(min-width: 1000px) 19rem, 44vw'} />)}
     </div>}
@@ -56,7 +60,7 @@ const schema = {
           </div>
         ))}
       </div>
-      <p class="small samples">Names, places and figures in these screens are sample data.</p>
+      <p class="small samples">{pictures ? 'Names, places and figures in these screens are sample data.' : 'The scene above is an illustration. It doesn’t show the product’s screens.'}</p>
     </section>
 
     {!hero.length && project.constraint && (<section class="wrap pair"><h2>The constraint</h2><p class="say">{project.constraint}</p></section>)}

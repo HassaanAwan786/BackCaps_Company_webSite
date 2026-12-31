@@ -34,6 +34,7 @@ const image = new URL(url('/og.jpg'), Astro.site).href;
     <script is:inline>
       (function (d) {
         try { d.dataset.time = localStorage.getItem("time") || (matchMedia("(prefers-color-scheme: light)").matches ? "day" : "evening"); } catch (e) { d.dataset.time = "evening"; }
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) d.classList.add("films");
       })(document.documentElement);
     </script>
     <meta property="og:type" content="website" />

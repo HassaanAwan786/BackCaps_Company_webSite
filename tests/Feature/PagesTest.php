@@ -9,7 +9,7 @@ uses(RefreshDatabase::class);
 
 beforeEach(fn () => $this->withoutVite());
 
-$pages = ['/', '/services/agentic-ai', '/work/hezzni', '/work/backcaps-logistics', '/work/delicacia-sphere'];
+$pages = ['/', '/services/agentic-ai', '/work/delicacia-sphere', '/team/waqar-ahmed'];
 
 it('shows every public page with one heading, a canonical link and a description', function (string $page) {
     $html = $this->get($page)->assertOk()->getContent();
@@ -21,7 +21,7 @@ it('shows every public page with one heading, a canonical link and a description
 it('keeps the section links that other sites already use', function () {
     $html = $this->get('/')->getContent();
 
-    foreach (['work', 'services', 'own', 'team', 'contact'] as $id) {
+    foreach (['work', 'projects', 'services', 'own', 'team', 'contact'] as $id) {
         expect($html)->toContain('id="'.$id.'"');
     }
 });
@@ -29,6 +29,38 @@ it('keeps the section links that other sites already use', function () {
 it('sends the old profile address to the portfolio', function () {
     $this->get('/team/zohaib-ahmed')->assertStatus(301)->assertRedirect('/zohaib/');
 });
+
+it('sends moved projects to the portfolio they belong to', function (string $slug) {
+    $this->get("/work/{$slug}")->assertStatus(301)->assertRedirect("/zohaib/work/{$slug}/");
+    expect(public_path("zohaib/work/{$slug}/index.html"))->toBeFile();
+})->with(['hezzni', 'backcaps-logistics']);
+
+it('opens every project on the homepage at a place that exists', function () {
+    foreach (config('studio.projects') as [$scene, $name, , $link, $about]) {
+        expect(strlen($about))->toBeGreaterThan(80);
+        [$path, $id] = array_pad(explode('#', $link), 2, null);
+        $people = json_decode(file_get_contents(resource_path('data/showcase.json')), true);
+        expect(public_path("assets/site/work/shelf-{$scene}.webp"))->toBeFile();
+        if (str_starts_with($path, '/zohaib')) {
+            expect(public_path(ltrim($path, '/').'index.html'))->toBeFile();
+        } elseif ($path === '/team/muhammad-hassaan') {
+            expect(array_column($people['hassaan'], 'id'))->toContain($id);
+        } else {
+            expect($this->get($path)->getContent())->toContain('id="'.$id.'"');
+        }
+    }
+});
+
+it('names nobody beside the projects on the homepage', function () {
+    $html = $this->get('/')->getContent();
+    $list = substr($html, strpos($html, 'id="projects"'), strpos($html, 'also-title') - strpos($html, 'id="projects"'));
+
+    expect($list)->toContain('Emberlog')->not->toContain('Zohaib Ahmed')->not->toContain('Waqar Ahmed')->not->toContain('Hassaan</');
+});
+
+it('always writes the name with capital letters', function (string $page) {
+    expect($this->get($page)->getContent())->not->toMatch('/Back[Cc]aps/');
+})->with(['/', '/services/agentic-ai', '/team/waqar-ahmed', '/team/ibnay-hussain']);
 
 it('lists only pages that exist in the sitemap', function () {
     $xml = simplexml_load_string($this->get('/sitemap.xml')->assertOk()->getContent());
@@ -48,11 +80,11 @@ it('shows a useful page when nothing is found', function () {
 });
 
 it('starts AI inquiries on the right service', function () {
-    $selected = '<option selected>AI &amp; Machine Learning</option>';
+    $selected = 'value="AI &amp; Machine Learning" checked';
 
     expect($this->get('/services/agentic-ai')->getContent())->toContain($selected);
     expect($this->get('/?service=ai')->getContent())->toContain($selected);
-    expect($this->get('/')->getContent())->not->toContain('<option selected>');
+    expect($this->get('/')->getContent())->not->toMatch('/name="service"[^>]*checked/');
 });
 
 describe('call requests', function () {
@@ -89,5 +121,5 @@ describe('call requests', function () {
 it('gives back what was typed when a plain form post fails', function () {
     $this->from('/')->followingRedirects()
         ->post('/inquiry', ['name' => 'Ada', 'email' => 'not-an-email', 'message' => 'Move my delivery', 'service' => 'Web Development'])
-        ->assertSee('Move my delivery')->assertSee('<option selected>Web Development</option>', false);
+        ->assertSee('Move my delivery')->assertSee('value="Web Development" checked', false);
 });

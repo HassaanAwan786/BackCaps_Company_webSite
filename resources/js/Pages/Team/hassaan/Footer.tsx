@@ -24,7 +24,7 @@ export function Footer() {
 
           {/* Center */}
           <p style={{ fontSize: "clamp(0.72rem, 1.5vw, 0.82rem)", color: "#475569", fontWeight: 500 }} className="text-center order-3 md:order-2">
-            © 2026 Hassaan · Co-Founder & COO at <span style={{ color: "#00d4ff" }}>Backcaps Pvt Ltd</span>
+            © 2026 Hassaan · Co-Founder & COO at <span style={{ color: "#00d4ff" }}>BackCAPS Pvt Ltd</span>
           </p>
 
           {/* Social + Scroll Top */}

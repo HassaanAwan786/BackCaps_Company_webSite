@@ -103,6 +103,7 @@ export function simulator(root, { calm = false } = {}) {
     const details = $('details');
     const trouble = $('trouble');
     const spots = $('spots');
+    const words = root.querySelector('.sim-words');
     const act = (name) => root.querySelector(`[data-act=${name}]`);
 
     let hq = null;
@@ -117,6 +118,7 @@ export function simulator(root, { calm = false } = {}) {
     let near = false;
     let started = false;
     let changed = false;
+    let mine = false; // a visitor has taken over; it goes on by itself once they stop
 
     Object.entries(TASKS).forEach(([key, { name }]) => {
         const label = document.createElement('label');
@@ -148,7 +150,7 @@ export function simulator(root, { calm = false } = {}) {
             steps.splice(i + 1, 0, { ...t.trouble, wrong: true });
         }
         const [title, facts] = wrong ? t.askTrouble : t.ask;
-        steps.push(step('review', title, changed ? 'The agents changed the draft as you asked. Have another look.' : 'Everything is ready, and on hold. Nothing goes out until you decide.', { ask: facts }));
+        steps.push(step('review', title, changed ? 'The agents changed the draft as you asked. Have another look.' : 'Everything is ready, and on hold. In real work it stays here until someone decides. This demonstration says yes after a moment.', { ask: facts }));
         steps.push(step('review', 'Done', t.done, { end: true }));
         list = steps;
         track.replaceChildren(...steps.map((s, i) => {
@@ -168,13 +170,33 @@ export function simulator(root, { calm = false } = {}) {
         left = ms;
         due = performance.now() + ms;
         track.style.setProperty('--wait', `${ms}ms`);
-        if (!paused) timer = setTimeout(() => show(at + 1), ms);
+        if (!paused) timer = setTimeout(go, ms);
+    }
+
+    // What happens when nobody presses anything: the story goes on, and then the next job begins.
+    function go() {
+        const s = list[at];
+        mine = false;
+        if (s.ask) { show(list.length - 1); return; }
+        if (!s.end) { show(at + 1); return; }
+        const names = Object.keys(TASKS);
+        task = names[(names.indexOf(task) + 1) % names.length];
+        changed = false;
+        trouble.checked = false;
+        const input = tasks.querySelector(`[value=${task}]`);
+        input.checked = true;
+        const label = input.parentElement;
+        tasks.scrollTo({ left: label.offsetLeft - tasks.offsetLeft - 16, behavior: 'smooth' });
+        plan();
+        show(0);
     }
 
     function show(i) {
         at = Math.min(i, list.length - 1);
         const s = list[at];
         started = true;
+        // Read aloud only what a visitor asked for, not what plays by itself.
+        words.setAttribute('aria-live', mine ? 'polite' : 'off');
         clearTimeout(timer);
         $('title').textContent = s.title;
         $('text').textContent = s.text;
@@ -185,7 +207,6 @@ export function simulator(root, { calm = false } = {}) {
         details.hidden = true;
         act('details').setAttribute('aria-expanded', 'false');
         act('next').hidden = Boolean(s.ask || s.end);
-        act('pause').hidden = Boolean(s.ask || s.end);
         if (s.ask) {
             details.replaceChildren(...Object.entries(s.ask).map(([term, value]) => {
                 const div = document.createElement('div');
@@ -195,7 +216,8 @@ export function simulator(root, { calm = false } = {}) {
         }
         marks.forEach(([key, spot]) => spot.classList.toggle('here', key === s.place));
         move(s);
-        if (!s.ask && !s.end) wait(6800);
+        // Someone who is deciding gets time to do it.
+        wait(s.ask ? (mine ? 30000 : 9000) : s.end ? (mine ? 14000 : 6500) : 6800);
     }
 
     // The building acts out the step.
@@ -243,11 +265,12 @@ export function simulator(root, { calm = false } = {}) {
         if (on) {
             clearTimeout(timer);
             left = Math.max(600, due - performance.now());
-        } else if (started && !act('pause').hidden) {
+        } else if (started) {
             wait(left);
         }
     }
 
+    for (const type of ['pointerdown', 'keydown']) root.addEventListener(type, () => { mine = true; }, true);
     tasks.addEventListener('change', (event) => { task = event.target.value; changed = false; plan(); show(0); });
     trouble.addEventListener('change', () => { changed = false; plan(); show(trouble.checked ? list.findIndex((s) => s.wrong) : 0); });
     root.addEventListener('click', (event) => {

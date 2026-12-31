@@ -3,6 +3,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { power } from './power.js';
+import { scenes } from './show/index.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -107,6 +108,9 @@ const films = {
     agentcaps(launch) {
         film(launch, (t) => t.to({}, { duration: 1 }));
     },
+    buddy(launch) {
+        film(launch, (t) => t.to({}, { duration: 1 }));
+    },
     revstamp(launch, wide) {
         const [review, progress] = launch.querySelectorAll('[data-slab]');
         film(launch, (t) => {
@@ -141,7 +145,6 @@ const films = {
 // The three-dimensional part of a film. It is prepared while its project is still a screen or
 // two away, one project at a time, and only draws while it can be seen.
 const able = () => power.level > 0;
-const scenes = { revstamp: () => import('./show/revstamp.js'), agentcaps: () => import('./show/agentcaps.js'), karighar: () => import('./show/karighar.js'), hezzni: () => import('./show/hezzni.js'), parcel: () => import('./show/parcel.js'), order: () => import('./show/order.js'), loaders: () => import('./show/loaders.js') };
 const rest = () => new Promise((done) => { if ('requestIdleCallback' in window) requestIdleCallback(done, { timeout: 500 }); else setTimeout(done, 60); });
 // The office at the top of the page goes first.
 const first = document.querySelector('[data-world]') && able() ? new Promise((done) => {

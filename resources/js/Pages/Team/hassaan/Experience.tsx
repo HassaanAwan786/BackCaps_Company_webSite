@@ -6,7 +6,7 @@ const timeline = [
   {
     period: "2022 – Present",
     role: "Co-Founder, COO & Director",
-    company: "Backcaps Pvt Ltd",
+    company: "BackCAPS Pvt Ltd",
     type: "leadership",
     color: "#00d4ff",
     badge: "Current",
@@ -22,7 +22,7 @@ const timeline = [
   {
     period: "2022 – Present",
     role: "Software Engineer",
-    company: "Backcaps Pvt Ltd",
+    company: "BackCAPS Pvt Ltd",
     type: "engineering",
     color: "#8b5cf6",
     badge: "Ongoing",
@@ -95,7 +95,7 @@ export function Experience() {
           style={{ fontSize: "clamp(0.88rem, 1.8vw, 1rem)", color: "#64748b", maxWidth: "550px" }}
           className="mb-12 sm:mb-16 md:mb-20"
         >
-          Building Backcaps from the ground up — simultaneously as an executive and an engineer.
+          Building BackCAPS from the ground up — simultaneously as an executive and an engineer.
         </motion.p>
 
         {/* Timeline Cards */}
@@ -213,10 +213,10 @@ export function Experience() {
                 style={{ fontSize: "clamp(1.2rem, 2.5vw, 1.5rem)", fontWeight: 800, color: "#ffffff", lineHeight: 1.3 }}
                 className="mb-3 sm:mb-4"
               >
-                Backcaps Pvt Ltd
+                BackCAPS Pvt Ltd
               </h3>
               <p style={{ fontSize: "clamp(0.82rem, 1.5vw, 0.92rem)", color: "#94a3b8", lineHeight: 1.8 }}>
-                Backcaps is a technology company built on the principle that great software requires
+                BackCAPS is a technology company built on the principle that great software requires
                 both technical excellence and business intelligence. As co-founder, I've led the
                 company's growth from a startup idea to delivering solutions for real clients —
                 with a team that moves fast and builds right.
@@ -227,8 +227,10 @@ export function Experience() {
               style={{ border: "1px solid rgba(255,255,255,0.06)" }}
             >
               <img
+                loading="lazy"
+                decoding="async"
                 src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&q=80"
-                alt="Backcaps team collaboration"
+                alt="BackCAPS team collaboration"
                 className="w-full h-full object-cover rounded-2xl"
               />
             </div>

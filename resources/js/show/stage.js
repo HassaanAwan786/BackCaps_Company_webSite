@@ -26,8 +26,10 @@ export function track(camera, stops, p) {
 const aim = new Vector3();
 
 let shared = null;
-async function renderer() {
-    if (shared) return shared;
+let making = null;
+// Several stages can ask at the same moment; they all get the same one.
+const renderer = () => (making ??= create());
+async function create() {
     const gl = new WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     gl.toneMapping = NeutralToneMapping;
     gl.shadowMap.enabled = true;
@@ -52,11 +54,13 @@ let heavy = 0;
 function loop(now) {
     if (!running.size) { clock = 0; return; }
     requestAnimationFrame(loop);
+    // Fast screens refresh 120 times a second; sixty pictures are enough and cost half as much.
+    if (clock && now - clock < 12) return;
     const dt = clamp((now - (clock || now - 16)) / 1000, 0.001, 0.05);
     odd = !odd;
     // Full speed while scrolling, half speed while someone reads.
     const busy = [...running].some((s) => Math.abs(s.goal - s.progress) > 0.0004);
-    if (!busy && odd) return;
+    if (odd && (!busy || (power.level < 2 && [...running].every((s) => s.small)))) return;
     const gap = clock ? now - clock : 0;
     clock = now;
     for (const s of running) s.frame(dt);
@@ -71,7 +75,7 @@ function loop(now) {
 }
 
 /** @param {HTMLCanvasElement} canvas  @param build (ctx) => update(progress, seconds, dt) */
-export async function stage(canvas, { colour, build, wide, light = {} }) {
+export async function stage(canvas, { colour, build, wide, light = {}, centred = false }) {
     const { gl, surroundings } = await renderer();
     await pause();
     const scene = new Scene();
@@ -83,7 +87,8 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
     const sun = new DirectionalLight(light.sun ?? 0xfff1dc, light.power ?? 2.6);
     let plain = power.level < 2;
     sun.castShadow = !plain;
-    sun.shadow.mapSize.set(wide ? 2048 : 1024, wide ? 2048 : 1024);
+    const sharp = wide && !centred ? 2048 : 1024;
+    sun.shadow.mapSize.set(sharp, sharp);
     sun.shadow.radius = 3;
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.03;
@@ -97,9 +102,10 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
 
     const pen = canvas.getContext('2d', { alpha: false });
     let time = 0;
+    let turn = 0;
     let [w, h] = [0, 0];
     const size = () => {
-        const ratio = Math.min(devicePixelRatio, plain ? 0.85 : wide ? 1.6 : 1.75) * (wide ? Math.min(1, 1500 / innerWidth + 0.15) : 1);
+        const ratio = Math.min(devicePixelRatio, plain ? 0.85 : wide ? 1.6 : 1.75) * (wide && !centred ? Math.min(1, 1500 / innerWidth + 0.15) : 1);
         w = Math.round(canvas.clientWidth * ratio);
         h = Math.round(canvas.clientHeight * ratio);
         if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
@@ -109,13 +115,13 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
     size();
 
     const film = {
-        goal: 0, progress: 0, scene,
+        goal: 0, progress: 0, scene, small: centred,
         draw(p, seconds, dt = 0) {
             if (shared.lost || !w || !h) return;
             update(p, seconds, dt);
             camera.aspect = w / h;
             camera.lookAt(view.aim);
-            const [cx, cy] = view.centre;
+            const [cx, cy] = centred ? [0.5, view.centre[1]] : view.centre;
             camera.setViewOffset(w, h, (0.5 - cx) * w, (0.5 - cy) * h, w, h);
             Object.assign(scene.fog, { near: view.near, far: view.far });
             sun.target.position.copy(view.aim).setY(0);
@@ -129,6 +135,8 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
             gl.setViewport(0, 0, w, h);
             gl.setScissor(0, 0, w, h);
             gl.setScissorTest(true);
+            // In a small window nobody sees that shadows are one picture behind.
+            gl.shadowMap.autoUpdate = !centred || running.size !== 1 || !((turn += 1) % 2);
             gl.render(scene, camera);
             pen.drawImage(gl.domElement, 0, shared.h - h, w, h, 0, 0, w, h);
         },
@@ -189,3 +197,17 @@ export async function stage(canvas, { colour, build, wide, light = {} }) {
     film.draw(0, 0);
     return film;
 }
+
+/** Grows from nothing and settles with a small overshoot. */
+export const pop = (t) => (t <= 0 ? 0.0001 : t >= 1 ? 1 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2);
+
+/** The usual camera for a scene: follow the stops, keep the subject beside the words. */
+export function follow(camera, view, stops, q, wide, near = 6, far = 40) {
+    view.aim.copy(track(camera, stops, q));
+    view.centre = wide ? [0.67, 0.52] : [0.5, 0.42];
+    const away = camera.position.distanceTo(view.aim);
+    view.near = away + near;
+    view.far = away + far;
+}
+/** Stops written as [when, target, distance from it]. */
+export const path = (list, k) => list.map(([when, aim, far, fov = 32]) => [when, aim.map((v, i) => v + far[i] * k), aim, fov]);

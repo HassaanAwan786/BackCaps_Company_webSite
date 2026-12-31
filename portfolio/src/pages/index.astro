@@ -3,8 +3,10 @@ import { Image } from 'astro:assets';
 import portrait from '../assets/portrait.jpg';
 import Build from '../components/Build.astro';
 import Office from '../components/Office.astro';
-import Screen from '../components/Screen.astro';
-import { archive, features } from '../data/projects';
+import Launch from '../components/Launch.astro';
+import Shelf from '../components/Shelf.astro';
+import { films } from '../data/films';
+import { archive } from '../data/projects';
 import { experience, site } from '../data/site';
 import Base from '../layouts/Base.astro';
 import { url, work } from '../lib/url';
@@ -51,25 +53,10 @@ const schema = {
   <section class="work" id="work" aria-labelledby="work-title">
     <span id="projects"></span>
     <div class="wrap">
-      <h2 id="work-title" data-lines><span>Three products,</span> <span><em class="serif">one decision</em> from each</span></h2>
-      {
-        features.map((project) => (
-          <article class={`feature feature-${project.slug}`} id={`work-${project.slug}`}>
-            <a class="shots" href={work(project.slug)} tabindex="-1" aria-hidden="true" data-turn>
-              {project.hero.map((shot, i) => (
-                <div class="turn" style={`--i:${i - 1}`}><Screen shot={shot} sizes={shot.kind === 'tablet' ? '(min-width: 1000px) 40vw, 92vw' : '(min-width: 1000px) 18rem, 44vw'} /></div>
-              ))}
-            </a>
-            <header>
-              <h3><a href={work(project.slug)}>{project.title}</a></h3>
-              <p class="line">{project.line}</p>
-              <p>{project.summary}</p>
-              <a class="more" href={work(project.slug)}>Read about {project.title}</a>
-            </header>
-          </article>
-        ))
-      }
+      <h2 id="work-title" data-lines><span>Four products,</span> <span><em class="serif">acted out</em> as you scroll</span></h2>
     </div>
+    {films.map((film) => <Launch film={film} />)}
+    <p class="wrap small samples">People, places and figures inside product screens are sample data. The Spoken Buddy scene is an illustration and doesn’t show the app.</p>
   </section>
 
   <section class="agents" id="agentcaps" aria-labelledby="agents-title">
@@ -85,17 +72,7 @@ const schema = {
   <section class="archive-list" aria-labelledby="archive-title">
     <div class="wrap">
       <h2 id="archive-title">Also mine</h2>
-      <ul>
-        {
-          archive.map((project) => (
-            <li id={`work-${project.slug}`}>
-              <a href={work(project.slug)}>{project.title}</a>
-              <span>{project.line}</span>
-              <span class="peek" aria-hidden="true"><Image src={project.hero[0].src} alt="" width={260} loading="lazy" /></span>
-            </li>
-          ))
-        }
-      </ul>
+      <Shelf items={archive} />
     </div>
   </section>
 
@@ -164,20 +141,7 @@ const schema = {
     });
     addEventListener('scroll', () => { if (seen) intro.style.setProperty('--s', String(Math.min(1, scrollY / innerHeight))); }, { passive: true });
   }
-  // Devices turn towards you as they come up the page.
-  const turns = [...document.querySelectorAll<HTMLElement>('[data-turn]')];
-  if (turns.length && !calm) {
-    const live = new Set<HTMLElement>();
-    const paint = () => {
-      for (const turn of live) {
-        const box = turn.getBoundingClientRect();
-        const t = Math.max(0, Math.min(1, (innerHeight - box.top) / (innerHeight * 0.5 + box.height * 0.6)));
-        turn.style.setProperty('--t', (1 - (1 - t) ** 2).toFixed(4));
-      }
-    };
-    const watch = new IntersectionObserver((entries) => { for (const e of entries) live[e.isIntersecting ? 'add' : 'delete'](e.target as HTMLElement); paint(); }, { rootMargin: '10%' });
-    turns.forEach((turn) => { turn.style.setProperty('--t', '0'); watch.observe(turn); });
-    addEventListener('scroll', paint, { passive: true });
-    addEventListener('resize', paint);
-  }
+  // The project films. With reduced motion everything is simply laid out.
+  if (calm) document.documentElement.classList.add('laid');
+  else import('../../../resources/js/launches.js').then(({ launches }) => launches()).catch(() => document.documentElement.classList.remove('films'));
 </script>

@@ -1,0 +1,39 @@
+---
+// A small 3D stage. With several projects it shows a list and moves through them by itself.
+import { sceneOf } from '../data/films';
+import { work } from '../lib/url';
+
+interface Props { items: { slug: string; title: string; line: string; summary: string; decisions: { text: string }[] }[] }
+const { items } = Astro.props;
+// A one-line summary gets the first design decision after it.
+const about = ({ summary, decisions }: Props['items'][number]) => (summary.length < 130 ? `${summary} ${decisions[0].text}` : summary);
+const only = items.length === 1;
+const base = '/assets/site/work/';
+---
+
+<div class:list={['shelf', { 'shelf-only': only }]} data-shelf data-pictures={base}>
+  <div class="shelf-side">
+  <div class="shelf-view" data-scene-name={only ? sceneOf[items[0].slug] : undefined}>
+    <img class="on" src={`${base}shelf-${sceneOf[items[0].slug]}.webp`} alt="" width="1440" height="900" loading={only ? 'eager' : 'lazy'} decoding="async" />
+    {!only && <a href={work(items[0].slug)} aria-label={`Open ${items[0].title}`} tabindex="-1"></a>}
+    <button type="button" class="shelf-pause" aria-label="Pause the moving pictures" aria-pressed="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path class="hold" d="M3 2h4v12H3zM9 2h4v12H9z" /><path class="go" d="M4 2l10 6-10 6z" /></svg></button>
+  </div>
+  {!only && (
+    <div class="shelf-notes">
+      {items.map((item, i) => <div data-note class:list={{ on: !i }}><p class="note-title"><strong>{item.title}</strong></p><p>{about(item)}</p><a class="more" href={work(item.slug)}>See the project<span class="sr">: {item.title}</span></a></div>)}
+    </div>
+  )}
+  </div>
+  {!only && (
+    <ul class="shelf-list">
+      {items.map(({ slug, title, line }) => (
+        <li data-scene-name={sceneOf[slug]} id={`work-${slug}`}><a href={work(slug)}><strong>{title}</strong><span>{line}</span></a></li>
+      ))}
+    </ul>
+  )}
+</div>
+<script>
+  import { shelf } from '../../../resources/js/shelf.js';
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-shelf]').forEach((root) => shelf(root, { calm }));
+</script>

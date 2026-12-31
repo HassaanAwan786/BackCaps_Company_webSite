@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { power } from "../../../power.js";
 
 /**
  * "Always-on-Edge" neon border lighting effect.
@@ -34,6 +35,8 @@ const AMBIENT_ALPHA = 0.15;    // persistent border brightness
 const CORNER_RADIUS = 140;     // corner glow radius
 const CORNER_ALPHA = 0.12;     // corner glow intensity
 const TRAIL_STEPS = 80;        // smoothness of the trail
+const TINTS = 8;               // colours along the trail; each is painted once per frame and reused
+const FRAME = 1000 / 30;       // a slow glow needs no more
 
 export function EdgeGlow() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -43,10 +46,18 @@ export function EdgeGlow() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d")!;
-    let dpr = window.devicePixelRatio || 1;
+    let dpr = 1;
+    let last = 0;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const orbs = Array.from({ length: TINTS }, () => {
+      const orb = document.createElement("canvas");
+      orb.width = orb.height = HALO_SIZE * 2;
+      return orb;
+    });
 
     const resize = () => {
-      dpr = window.devicePixelRatio || 1;
+      // Soft light doesn't need every pixel of a sharp screen.
+      dpr = Math.min(window.devicePixelRatio || 1, 1);
       canvas.width = window.innerWidth * dpr;
       canvas.height = window.innerHeight * dpr;
       canvas.style.width = window.innerWidth + "px";
@@ -82,6 +93,9 @@ export function EdgeGlow() {
     };
 
     const animate = (now: number) => {
+      if (!calm) frame.current = requestAnimationFrame(animate);
+      if (last && now - last < (power.level < 1 ? 250 : FRAME) - 4) return;
+      last = now;
       const totalCycleDuration = LOOP_DURATION * (COLORS.length - 1);
       const t = (now / 1000) % totalCycleDuration;
       const loopP = (t / LOOP_DURATION) % 1;            // position on perimeter [0,1]
@@ -144,49 +158,34 @@ export function EdgeGlow() {
       }
 
       // ─── 3. Animated orbiting light trail (uniform size) ─────────────
+      const M = HALO_SIZE;
+      const midR = CORE_SIZE * 3.5;
+      orbs.forEach((orb, n) => {
+        const [r, g, b] = getColor(colorP + (n / TINTS) * 0.05);
+        const o = orb.getContext("2d")!;
+        o.clearRect(0, 0, M * 2, M * 2);
+        const layer = (radius: number, stops: [number, string][]) => {
+          const glow = o.createRadialGradient(M, M, 0, M, M, radius);
+          stops.forEach(([at, colour]) => glow.addColorStop(at, colour));
+          o.fillStyle = glow;
+          o.fillRect(M - radius, M - radius, radius * 2, radius * 2);
+        };
+        // Wide halo, glow ring, bright core
+        layer(M, [[0, `rgba(${r}, ${g}, ${b}, 0.2)`], [0.4, `rgba(${r}, ${g}, ${b}, 0.07)`], [1, `rgba(${r}, ${g}, ${b}, 0)`]]);
+        layer(midR, [[0, `rgba(${r}, ${g}, ${b}, 0.45)`], [1, `rgba(${r}, ${g}, ${b}, 0)`]]);
+        layer(CORE_SIZE, [[0, "rgba(255, 255, 255, 0.7)"], [0.3, `rgba(${r}, ${g}, ${b}, 0.6)`], [1, `rgba(${r}, ${g}, ${b}, 0)`]]);
+      });
       for (let i = 0; i < TRAIL_STEPS; i++) {
         const frac = i / TRAIL_STEPS;
         const p = ((loopP - frac * GLOW_LENGTH) % 1 + 1) % 1;
         const [x, y] = perimXY(p, w, h);
         // Gentle linear opacity fade — size stays constant
-        const alpha = 1 - frac * 0.85;
-
-        const [r, g, b] = getColor(colorP + frac * 0.05);
-
-        // Wide diffused halo — constant radius
-        const halo = ctx.createRadialGradient(x, y, 0, x, y, HALO_SIZE);
-        halo.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.2})`);
-        halo.addColorStop(0.4, `rgba(${r}, ${g}, ${b}, ${alpha * 0.07})`);
-        halo.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(x, y, HALO_SIZE, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Medium glow ring — constant radius
-        const midR = CORE_SIZE * 3.5;
-        const mid = ctx.createRadialGradient(x, y, 0, x, y, midR);
-        mid.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.45})`);
-        mid.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-        ctx.fillStyle = mid;
-        ctx.beginPath();
-        ctx.arc(x, y, midR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Tight bright core — constant radius
-        const core = ctx.createRadialGradient(x, y, 0, x, y, CORE_SIZE);
-        core.addColorStop(0, `rgba(255, 255, 255, ${alpha * 0.7})`);
-        core.addColorStop(0.3, `rgba(${r}, ${g}, ${b}, ${alpha * 0.6})`);
-        core.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-        ctx.fillStyle = core;
-        ctx.beginPath();
-        ctx.arc(x, y, CORE_SIZE, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = 1 - frac * 0.85;
+        ctx.drawImage(orbs[Math.floor(frac * TINTS)], x - M, y - M);
       }
+      ctx.globalAlpha = 1;
 
       // (No oversized head orb — trail is uniform)
-
-      frame.current = requestAnimationFrame(animate);
     };
 
     frame.current = requestAnimationFrame(animate);

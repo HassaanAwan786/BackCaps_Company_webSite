@@ -1,4 +1,4 @@
-# The BackCaps site and /zohaib
+# The BackCAPS site and /zohaib
 
 Pushing to `develop` deploys to production (`.github/workflows/deploy.yml`). Work on a branch.
 
@@ -19,7 +19,9 @@ The company pages are at `/`. The portfolio is at `/zohaib/`, already built into
 | --- | --- |
 | `/` | `resources/views/home.blade.php` |
 | `/services/agentic-ai` | `resources/views/services/agentic-ai.blade.php` |
-| `/work/{hezzni, backcaps-logistics, delicacia-sphere}` | `resources/views/work/` |
+| `/work/delicacia-sphere` | `resources/views/work/` |
+| `/work/hezzni`, `/work/backcaps-logistics` | 301 to the same project in `/zohaib/` |
+| `/team/waqar-ahmed` | `resources/views/team/waqar-ahmed.blade.php`, with the Revstamp film |
 | `/sitemap.xml`, 404 | `resources/views/sitemap.blade.php`, `resources/views/errors/404.blade.php` |
 | `POST /inquiry` | `LeadController`, same fields and values as before |
 | `/team/zohaib-ahmed` | 301 to `/zohaib/` |
@@ -31,7 +33,7 @@ Section links that already existed still work: `#work`, `#services`, `#own`, `#t
 ## Change something
 
 - **Work, services, team, form options:** `config/studio.php`. The server stores the form values as text, so the dashboard shows whatever is listed there.
-- **Styles:** `resources/css/tokens.css` is shared by both sites, `studio.css`, `frame.css` and `journey.css` are the company site. Day and evening are two sets of the same tokens. `site.css`, `site.js` and `motion.js` now only serve Ibnay's portfolio.
+- **Styles:** `resources/css/tokens.css` is shared by both sites, `films.css` styles the project films and the shelf on both; `studio.css`, `frame.css` and `journey.css` are the company site. Day and evening are two sets of the same tokens. `site.css`, `site.js` and `motion.js` now only serve Ibnay's portfolio.
 - **Portfolio:** edit `portfolio/src`, then `cd portfolio && npm install && npm run build` and commit `public/zohaib`. CI does not build it.
 
 ## The headquarters
@@ -53,7 +55,11 @@ Section links that already existed still work: `#work`, `#services`, `#own`, `#t
 
 **Pace.** `--steps` and `--pace` on a project decide how much scrolling its film takes. `film()` in `launches.js` also limits how fast a film can run.
 
-**Project films.** `resources/js/show/` holds one scene per project (`loaders`, `hezzni`, `order`, `karighar`, `parcel`, `revstamp`, `agentcaps`), built from code in `kit.js` and `town.js`, so there are no model files to download. `stage.js` is the one renderer they share; it prepares a scene when its project is about a screen and a half away and stops when it is off screen. The AgentCAPS scene is an illustration: never add the app's interface to it. After changing a scene, renew its still pictures:
+**Whose project is where.** The homepage plays the company's products (Loaders, Delicacia, KariGhar, AgentCAPS). Projects by one person play in that person's portfolio: `portfolio/src/data/films.ts` for Zohaib, the team page for Waqar. The shelf on the homepage (`projects` in `config/studio.php`, `shelf.js`) links to all of them. Hassaan's and Waqar's other projects are in `resources/data/showcase.json`, which both of their pages read.
+
+**Things that move on by themselves.** `shelf.js` plays each project for 15 seconds, `explorer.js` each service for 5, and `simulator.js` starts the next job when one is done. All pause off screen, wait longer after a click, have a pause button and stay still with reduced motion.
+
+**Project films.** `resources/js/show/` holds one scene per project (listed in `index.js`; the words inside the small stage are in `captions.js`), built from code in `kit.js` and `town.js`, so there are no model files to download. `stage.js` is the one renderer they share; it prepares a scene when its project is about a screen and a half away and stops when it is off screen. The AgentCAPS scene is an illustration: never add the app's interface to it. After changing a scene, renew its still pictures (`scene-*` for the films, `shelf-*` for the small stage):
 
 ```bash
 node scripts/hq/render-scenes.mjs loaders

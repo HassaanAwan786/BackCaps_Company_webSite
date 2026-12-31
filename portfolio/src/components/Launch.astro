@@ -1,0 +1,38 @@
+---
+// One project told as a film while you scroll. The scenes live in resources/js/show.
+import { work } from '../lib/url';
+import type { Film } from '../data/films';
+
+interface Props { film: Film }
+const { film } = Astro.props;
+const pic = (file: string) => `/assets/site/work/${file}.webp`;
+---
+
+<article class={`launch launch-${film.scene}`} id={`work-${film.slug}`} data-launch={film.scene} style={`--steps: ${film.beats.length}`}>
+  <div class="launch-stage">
+    <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset={pic(`scene-${film.scene}-tall`)} width="780" height="1200" /><img src={pic(`scene-${film.scene}`)} alt="" width="1440" height="900" loading="lazy" decoding="async" /></picture>
+    <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
+    {film.desk && <div class="slab" data-slab><img src={pic(film.desk.file)} srcset={`${pic(`${film.desk.file}-760`)} 760w, ${pic(film.desk.file)} ${film.desk.width}w`} sizes="(min-width: 1000px) 58vw, 92vw" width={film.desk.width} height={film.desk.height} alt={film.desk.alt} loading="lazy" decoding="async" /></div>}
+    {film.screens && (
+      <div class="device" data-device>
+        <div class="device-body">
+          {film.screens.map(([file, height, alt]) => <img src={pic(file)} srcset={`${pic(`${file}-360`)} 360w, ${pic(file)} 720w`} sizes="(min-width: 1000px) 21rem, 56vw" width="720" height={height} alt={alt} loading="lazy" decoding="async" data-screen />)}
+          <i class="device-shine"></i>
+        </div>
+      </div>
+    )}
+    <div class="launch-text">
+      <h3>{film.title}</h3>
+      <p class="line">{film.line}</p>
+      <ol class="beats">{film.beats.map(([lead, text]) => <li><strong>{lead}</strong> {text}</li>)}</ol>
+      <a class="more" href={work(film.slug)}>Read about {film.title}</a>
+    </div>
+    {film.relay && (
+      <div class="relay" data-relay>
+        <div class="device relay-a" data-device><div class="device-body"><img src={pic('parcel-send')} width="720" height="1558" alt="Customer app: parcel size, count and weight" loading="lazy" decoding="async" data-screen /><i class="device-shine"></i></div></div>
+        <div class="slab relay-b"><img src={pic('parcel-dispatch')} width="906" height="772" alt="Dispatch view on an iPad with a route, a vehicle and a driver" loading="lazy" decoding="async" /></div>
+        <div class="device relay-c" data-device><div class="device-body"><img src={pic('parcel-driver')} width="720" height="932" alt="Driver app: a switch for each truck" loading="lazy" decoding="async" data-screen /><i class="device-shine"></i></div></div>
+      </div>
+    )}
+  </div>
+</article>

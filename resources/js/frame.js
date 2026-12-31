@@ -88,7 +88,7 @@ export function words() {
         }
     }, { rootMargin: '0px 0px -12%' });
     // Only things still below the fold wait for their turn; what is already visible stays put.
-    document.querySelectorAll('[data-lines], [data-rise], .people li, .archive li, .service-list li, .facts > div, .phase-list li, .decisions > div, .journey li').forEach((item) => {
+    document.querySelectorAll('[data-lines], [data-rise], .people li, .service-list li, .facts > div, .phase-list li, .decisions > div, .journey li').forEach((item) => {
         if (item.closest('.hero') || item.getBoundingClientRect().top < innerHeight) return;
         item.classList.add('wait');
         arrive.observe(item);
@@ -114,33 +114,4 @@ export function pull() {
         });
         card.addEventListener('pointerleave', () => { face.style.removeProperty('--rx'); face.style.removeProperty('--ry'); });
     });
-    // Project pictures follow the pointer down the list.
-    const shot = document.querySelector('[data-archive-shot]');
-    const list = document.querySelector('.archive ul');
-    if (!shot || !list) return;
-    const spot = { x: 0, y: 0, tx: 0, ty: 0, on: false, busy: false };
-    const glide = () => {
-        spot.x += (spot.tx - spot.x) * 0.16;
-        spot.y += (spot.ty - spot.y) * 0.16;
-        shot.style.translate = `${spot.x}px ${spot.y}px`;
-        shot.style.rotate = `${Math.max(-7, Math.min(7, (spot.tx - spot.x) * 0.05))}deg`;
-        if (spot.on || Math.abs(spot.tx - spot.x) > 0.5) requestAnimationFrame(glide);
-        else spot.busy = false;
-    };
-    list.addEventListener('pointerover', (event) => {
-        const src = event.target.closest('li')?.dataset.shot;
-        shot.classList.toggle('on', Boolean(src));
-        if (src && shot.dataset.src !== src) {
-            shot.dataset.src = src;
-            shot.style.backgroundImage = `url("${src}")`;
-        }
-    });
-    list.addEventListener('pointermove', (event) => {
-        spot.tx = event.clientX + 26;
-        spot.ty = event.clientY - 130;
-        if (!spot.on) { spot.x = spot.tx; spot.y = spot.ty; }
-        spot.on = true;
-        if (!spot.busy) { spot.busy = true; glide(); }
-    });
-    list.addEventListener('pointerleave', () => { spot.on = false; shot.classList.remove('on'); });
 }

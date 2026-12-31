@@ -19,7 +19,7 @@ export default function Login() {
             <header className="py-5">
                 <a href="/" className={`${display} inline-flex items-center gap-2.5 text-2xl font-bold leading-none`}>
                     <img src="/assets/site/mark-dark.svg" alt="" width="40" height="35" className="w-10" />
-                    BackCaps
+                    BackCAPS
                 </a>
             </header>
 

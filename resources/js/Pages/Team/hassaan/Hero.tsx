@@ -300,7 +300,7 @@ export function Hero() {
             className="mb-8 sm:mb-10 mx-auto lg:mx-0"
           >
             Co-Founder & COO at{" "}
-            <span className="font-semibold" style={{ color: "#00d4ff" }}>Backcaps Pvt Ltd</span>. I bridge
+            <span className="font-semibold" style={{ color: "#00d4ff" }}>BackCAPS Pvt Ltd</span>. I bridge
             the gap between business strategy and technical execution — understanding both your
             product and your market at a deep level.
           </motion.p>
@@ -515,7 +515,7 @@ export function Hero() {
             <HudDataPanel position="-top-10 -right-40" delay={0.15}>
               <div style={{ fontSize: "0.6rem", color: "#475569", marginBottom: "2px" }}>SUBJECT.ID</div>
               <div style={{ fontSize: "0.78rem", color: "#00d4ff", fontWeight: 700 }}>M.HASSAAN</div>
-              <div style={{ fontSize: "0.6rem", color: "#64748b" }}>BACKCAPS PVT LTD</div>
+              <div style={{ fontSize: "0.6rem", color: "#64748b" }}>BackCAPS PVT LTD</div>
             </HudDataPanel>
 
             {/* HUD Panel: Bottom-left — Stats */}

@@ -1,0 +1,22 @@
+// Every project scene, loaded only when it is needed.
+export const scenes = {
+    loaders: () => import('./loaders.js'),
+    hezzni: () => import('./hezzni.js'),
+    order: () => import('./order.js'),
+    karighar: () => import('./karighar.js'),
+    parcel: () => import('./parcel.js'),
+    revstamp: () => import('./revstamp.js'),
+    agentcaps: () => import('./agentcaps.js'),
+    buddy: () => import('./buddy.js'),
+    lifekarts: () => import('./lifekarts.js'),
+    sellnest: () => import('./sellnest.js'),
+    scanner: () => import('./scanner.js'),
+    cowork: () => import('./cowork.js'),
+    emberlog: () => import('./emberlog.js'),
+    hackathon: () => import('./hackathon.js'),
+    fitness: () => import('./fitness.js'),
+    zktraders: () => import('./zktraders.js'),
+    skybill: () => import('./skybill.js'),
+    deenai: () => import('./deenai.js'),
+    khushu: () => import('./khushu.js'),
+};

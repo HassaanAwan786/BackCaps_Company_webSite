@@ -1,4 +1,4 @@
-<x-case-study name="Delicacia Sphere" route="work.delicacia-sphere" tone="order" :next="['work.hezzni', 'Hezzni']"
+<x-case-study name="Delicacia Sphere" route="work.delicacia-sphere" tone="order" :next="['services.agentic-ai', 'Agentic AI']"
     lead="An order from the first search to the door, without losing track of what you asked for."
     description="Delicacia Sphere is an in-house food ordering product. See its ordering journey from search to delivery."
     :facts="['For' => 'In-house product', 'What we made' => 'Customer, restaurant and rider views', 'Platforms' => 'iOS and Android']">

@@ -61,7 +61,6 @@ export const projects: Project[] = [
     ],
     made: 'I drew the screens around native patterns such as sheets, tab bars and system type, so the SwiftUI views follow the design closely.',
     reflection: 'I have no usage numbers to publish for this project, so I won’t claim the map-first flow is faster. What the design does is let a rider check their pickup at every step, and that can be judged from the screens.',
-    studio: '/work/hezzni',
     feature: true,
   },
   {
@@ -95,7 +94,21 @@ export const projects: Project[] = [
     ],
     made: 'Because I would be building it, I drew the Figma components to match Flutter widgets one to one. Customer and driver apps share them, and the iPad view rearranges the same parts around the map.',
     reflection: 'It started as a university project and has not been proven with a real fleet. The next thing I would test is the dispatch view with someone who assigns trucks all day.',
-    studio: '/work/backcaps-logistics',
+    feature: true,
+  },
+  {
+    slug: 'spoken-buddy',
+    title: 'Spoken Buddy',
+    line: 'Web and mobile design for speaking practice',
+    summary: 'People learning English rarely get to practise speaking out loud. In Spoken Buddy they talk with an AI partner and get feedback on their pronunciation.',
+    facts: { Role: 'Interface design', Platforms: 'Web and mobile', For: 'People learning English' },
+    hero: [],
+    decisions: [
+      { title: 'A partner you’re not shy of', text: 'Talking to a machine can feel like an exam. The AI tutor has a face and takes turns, and captions appear while it speaks.' },
+      { title: 'Feedback you can act on', text: 'A score alone doesn’t tell anyone what to change. The feedback points at the sounds that were off, so there is something to say again.' },
+      { title: 'People as well as AI', text: 'Learners can look for someone else to practise with. If nobody is free, the screen says so and offers another try.' },
+    ],
+    made: 'I designed the web and mobile screens: onboarding, the conversation with the AI tutor, practice with another learner, and progress over time.',
     feature: true,
   },
   {
@@ -203,5 +216,4 @@ export const projects: Project[] = [
   },
 ];
 
-export const features = projects.filter((project) => project.feature);
 export const archive = projects.filter((project) => !project.feature);

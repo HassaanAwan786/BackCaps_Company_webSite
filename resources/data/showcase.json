@@ -1,0 +1,228 @@
+{
+  "hassaan": [
+    {
+      "id": "emberlog",
+      "scene": "emberlog",
+      "name": "Emberlog",
+      "text": "26 years of satellite fire data in one consistent record, with a forecast for the week ahead.",
+      "points": [
+        [
+          "One record.",
+          "Two generations of NASA sensors count fires differently. A model puts both in the same unit."
+        ],
+        [
+          "The week ahead.",
+          "A chance of fire for each of 5,381 boxes, about 25 km across."
+        ],
+        [
+          "A reason for each box.",
+          "Past years, recent weeks and nearby fires, with how much each one mattered."
+        ],
+        [
+          "The season at a glance.",
+          "Every week since 2000, on one calendar."
+        ]
+      ],
+      "facts": [
+        [
+          "Made for",
+          "NASA Space Apps Challenge 2026"
+        ],
+        [
+          "Built with",
+          "Python, LightGBM, SHAP, FastAPI, React, Leaflet, Recharts"
+        ],
+        [
+          "Team",
+          "Muhammad Hassaan, Waqar Ahmed, Zohaib Ahmed and Sakhi Ghulam"
+        ],
+        [
+          "Data",
+          "Open NASA fire data. NASA has not endorsed this product."
+        ]
+      ]
+    },
+    {
+      "id": "zk-traders",
+      "scene": "zktraders",
+      "name": "ZK Traders Management",
+      "text": "Billing, stock and returns for a tiles, sanitary and solar showroom.",
+      "points": [
+        [
+          "Boxes and loose tiles.",
+          "Sell 12 boxes and 3 loose tiles on one line. Area and stock work themselves out."
+        ],
+        [
+          "A bill for any date.",
+          "Today by default, or a past date when paperwork is late. Reports follow the bill’s date."
+        ],
+        [
+          "Returns that settle.",
+          "Take back part of an invoice, and credit, refund, stock and profit all adjust."
+        ],
+        [
+          "Profit, day by day.",
+          "Sales, purchase price and what customers still owe, printed as one A4 report."
+        ]
+      ],
+      "facts": [
+        [
+          "Works on",
+          "Windows, without an internet connection"
+        ],
+        [
+          "Invoices",
+          "English and Urdu"
+        ]
+      ]
+    },
+    {
+      "id": "mnaeem-fitness",
+      "scene": "fitness",
+      "name": "mNaeem Fitness",
+      "text": "Workouts, nutrition, bookings and advice for a coach’s clients, in one place.",
+      "points": [
+        [
+          "Log the lift.",
+          "Exercise, sets, reps and weight feed two charts."
+        ],
+        [
+          "Know the number.",
+          "Calories and macros from body size, activity and goal."
+        ],
+        [
+          "Book the hour.",
+          "Gym slots and trainer sessions share one calendar."
+        ],
+        [
+          "Ask the coach.",
+          "A chat assistant for training and diet questions."
+        ]
+      ],
+      "facts": [
+        [
+          "Made for",
+          "mNaeem Fitness, a personal-training gym"
+        ],
+        [
+          "Built with",
+          "React, TypeScript, Express, Tailwind CSS, Recharts, Groq API"
+        ]
+      ]
+    },
+    {
+      "id": "hackathon-score-determiner",
+      "scene": "hackathon",
+      "name": "Hackathon Score Determiner",
+      "text": "A judging system that takes a hackathon from the first score to the final ranking.",
+      "points": [
+        [
+          "Same guide for everyone.",
+          "20 criteria, 100 points, and a written description for each mark."
+        ],
+        [
+          "Submit, and it locks.",
+          "Only a coordinator can reopen a judge’s marks."
+        ],
+        [
+          "The order works itself out.",
+          "Averages and capped grace marks feed one ranking."
+        ],
+        [
+          "Take it with you.",
+          "PDF reports for the event, the winners or one team."
+        ]
+      ],
+      "facts": [
+        [
+          "Made for",
+          "Software Engineering department, CUST"
+        ],
+        [
+          "Built with",
+          "React, TypeScript, Firebase Authentication, Cloud Firestore, jsPDF"
+        ]
+      ]
+    }
+  ],
+  "waqar": [
+    {
+      "id": "skybill",
+      "scene": "skybill",
+      "name": "SkyBill",
+      "text": "Billing for small shops, from the scan to the invoice.",
+      "points": [
+        [
+          "Scan and add.",
+          "Products, customers and suppliers are kept in one app."
+        ],
+        [
+          "Bill in a moment.",
+          "Full invoices, or a mini bill for a quick sale."
+        ],
+        [
+          "See the whole shop.",
+          "Sales, expenses and stock come together in reports."
+        ]
+      ],
+      "facts": [
+        [
+          "Built with",
+          "Flutter"
+        ]
+      ]
+    },
+    {
+      "id": "deenai",
+      "scene": "deenai",
+      "name": "DeenAI",
+      "text": "Islamic questions, answered by AI and open to a scholar’s review.",
+      "points": [
+        [
+          "Ask in your own words.",
+          "The app replies with an AI-written answer."
+        ],
+        [
+          "A scholar can check it.",
+          "Ask a scholar or mufti to verify, respond to or reject an answer."
+        ],
+        [
+          "Learn together.",
+          "Browse the community’s questions, or keep yours private."
+        ]
+      ],
+      "facts": [
+        [
+          "Built with",
+          "Flutter"
+        ]
+      ]
+    },
+    {
+      "id": "khushu",
+      "scene": "khushu",
+      "name": "Khushu",
+      "text": "A prayer app that helps with the time, the direction and the quiet.",
+      "points": [
+        [
+          "Know the time.",
+          "Prayer times for the day, with a reminder before each one."
+        ],
+        [
+          "Find the Qibla.",
+          "A compass that points the way."
+        ],
+        [
+          "Let the phone go quiet.",
+          "Do Not Disturb and silent mode can switch on around each prayer."
+        ]
+      ],
+      "facts": [
+        [
+          "Built with",
+          "Flutter"
+        ]
+      ]
+    }
+  ]
+}

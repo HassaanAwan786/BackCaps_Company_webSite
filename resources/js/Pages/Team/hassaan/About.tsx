@@ -137,7 +137,7 @@ export function About() {
             <div className="space-y-4 sm:space-y-5" style={{ color: "#94a3b8", lineHeight: 1.85, fontSize: "clamp(0.88rem, 1.8vw, 0.97rem)" }}>
               <p>
                 I'm <strong className="text-white">Hassaan</strong> — co-founder, Director, and COO of{" "}
-                <strong style={{ color: "#00d4ff" }}>Backcaps Pvt Ltd</strong>. My journey sits at a rare
+                <strong style={{ color: "#00d4ff" }}>BackCAPS Pvt Ltd</strong>. My journey sits at a rare
                 intersection: executive leadership powered by hands-on technical expertise.
               </p>
               <p>

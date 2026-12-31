@@ -40,7 +40,7 @@
     </section>
 
     <section class="clear passage" data-adapt data-view="desks">
-        <div class="wrap"><p class="statement" data-words data-measure>Products are designed, built and argued over at these desks. Here are seven.</p></div>
+        <div class="wrap"><p class="statement" data-words data-measure>Products are designed, built and argued over at these desks. Here are four.</p></div>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
@@ -61,25 +61,6 @@
                         <li><strong>Say what’s going in it.</strong> Appliances, furniture or boxes, with help to lift them.</li>
                         <li><strong>Run the whole fleet.</strong> Orders, drivers and vehicles for transport companies.</li>
                     </ol>
-                </div>
-            </div>
-        </article>
-
-        <article class="launch launch-hezzni" data-launch="hezzni" style="--steps: 3">
-            <div class="launch-stage">
-                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-hezzni-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-hezzni') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
-                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
-                <div class="slab" data-slab><img src="{{ $pic('hezzni-desk') }}" srcset="{{ $pic('hezzni-desk-760') }} 760w, {{ $pic('hezzni-desk') }} 1438w" sizes="(min-width: 1000px) 58vw, 92vw" width="1438" height="909" alt="Hezzni operations dashboard with trips, drivers and regions" loading="lazy" decoding="async"></div>
-                @include('partials.device', ['screens' => [['hezzni-book', 1559, 'Booking a ride: the street map stays above the vehicle choices'], ['hezzni-pickup', 1021, 'Chat at pickup with quick replies and voice notes'], ['hezzni-arrived', 1559, 'Arrival summary with distance, time and price']]])
-                <div class="launch-text">
-                    <h3>Hezzni</h3>
-                    <p class="line">Ride booking for Morocco</p>
-                    <ol class="beats">
-                        <li><strong>The map never leaves.</strong> Vehicle, time and destination change in a sheet over the street, so riders keep their place.</li>
-                        <li><strong>Two people find each other.</strong> Quick replies and voice notes do the work on a busy pavement.</li>
-                        <li><strong>The company sees the city.</strong> Trips, drivers and regions come together in one operations view.</li>
-                    </ol>
-                    <a class="more" href="{{ route('work.hezzni') }}">Read the Hezzni story</a>
                 </div>
             </div>
         </article>
@@ -121,49 +102,6 @@
             </div>
         </article>
 
-        <article class="launch launch-parcel" data-launch="parcel" style="--steps: 3">
-            <div class="launch-stage">
-                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-parcel-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-parcel') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
-                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
-                <div class="launch-text">
-                    <h3>BackCAPS Logistics</h3>
-                    <p class="line">One parcel, three people</p>
-                    <ol class="beats">
-                        <li><strong>The customer describes it.</strong> Four drawn boxes are easier than centimetres.</li>
-                        <li><strong>The dispatcher assigns it.</strong> Route, vehicle and driver sit in one view.</li>
-                        <li><strong>The driver takes it.</strong> Each truck has a switch: available, or not.</li>
-                    </ol>
-                    <a class="more" href="{{ route('work.backcaps-logistics') }}">Follow the parcel</a>
-                </div>
-                <div class="relay" data-relay>
-                    @include('partials.device', ['class' => 'relay-a', 'screens' => [['parcel-send', 1558, 'Customer app: parcel size, count and weight']]])
-                    <div class="slab relay-b"><img src="{{ $pic('parcel-dispatch') }}" width="906" height="772" alt="Dispatch view on an iPad with a route, a vehicle and a driver" loading="lazy" decoding="async"></div>
-                    @include('partials.device', ['class' => 'relay-c', 'screens' => [['parcel-driver', 932, 'Driver app: a switch for each truck']]])
-                </div>
-            </div>
-        </article>
-
-        <article class="launch launch-revstamp" data-launch="revstamp" style="--steps: 4">
-            <div class="launch-stage">
-                <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-revstamp-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-revstamp') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
-                <canvas class="launch-scene" data-scene aria-hidden="true"></canvas>
-                @foreach ([['review', 'The review queue: each document with its type, revision, waiting time and status'], ['progress', 'Submission progress: documents approved, returned and overdue, with a chart for each day']] as [$file, $alt])
-                <div class="slab" data-slab><img src="{{ $pic("revstamp-{$file}") }}" srcset="{{ $pic("revstamp-{$file}-760") }} 760w, {{ $pic("revstamp-{$file}") }} 1280w" sizes="(min-width: 1000px) 46vw, 92vw" width="1280" height="800" alt="{{ $alt }}" loading="lazy" decoding="async"></div>
-                @endforeach
-                <div class="launch-text">
-                    <h3>Revstamp</h3>
-                    <p class="line">Document control for construction projects</p>
-                    <ol class="beats">
-                        <li><strong>One register.</strong> Drawings, method statements, inspections: 20 document types, each with its number, revision and dates.</li>
-                        <li><strong>A clear answer.</strong> A, go ahead. B, go ahead with comments. C, revise. D, rejected. U, under review.</li>
-                        <li><strong>Then work moves.</strong> The team hears right away, and every earlier revision is kept.</li>
-                        <li><strong>See where it stands.</strong> Weekly submissions, approval rates and what is overdue, on one page.</li>
-                    </ol>
-                    <a class="more" href="https://revstamp.vercel.app/" target="_blank" rel="noopener">Open Revstamp<span class="sr"> (opens in a new tab)</span></a>
-                </div>
-            </div>
-        </article>
-
         <article class="launch launch-agentcaps" data-launch="agentcaps" style="--steps: 4">
             <div class="launch-stage">
                 <picture class="launch-still" aria-hidden="true"><source media="(max-width: 899px)" srcset="{{ $pic('scene-agentcaps-tall') }}" width="780" height="1200"><img src="{{ $pic('scene-agentcaps') }}" alt="" width="1440" height="900" loading="lazy" decoding="async"></picture>
@@ -184,20 +122,23 @@
         <p class="wrap samples">People, places and figures inside product screens are sample data. The AgentCAPS scene is an illustration of the idea and doesn’t show the app.</p>
     </section>
 
-    <section class="archive" aria-labelledby="archive-title">
+    <section class="more-work" id="projects" aria-labelledby="projects-title">
         <div class="wrap">
-            <h2 id="archive-title">More from the team</h2>
-            <ul>
-                @foreach ($studio['more_work'] as [$name, $text, $type, $link, $image])
-                    <li data-shot="{{ $image ? asset("assets/site/{$image}.webp") : '' }}">
-                        @if ($link)<a href="{{ $link }}" target="_blank" rel="noopener"><span class="name">{{ $name }}</span><span class="sr"> (opens in a new tab)</span></a>@else<span class="name">{{ $name }}</span>@endif
+            <header>
+                <h2 id="projects-title">Projects by our people</h2>
+                <p>Pick one to see how it was made.</p>
+            </header>
+            @include('partials.shelf', ['items' => $studio['projects']])
+            <h3 class="also-title">On the web</h3>
+            <ul class="also-list">
+                @foreach ($studio['more_work'] as [$name, $text, $link])
+                    <li>
+                        @if ($link)<a href="{{ $link }}" target="_blank" rel="noopener">{{ $name }}<span class="sr"> (opens in a new tab)</span></a>@else<strong>{{ $name }}</strong>@endif
                         <span>{{ $text }}</span>
-                        <span class="type">{{ $type }}</span>
                     </li>
                 @endforeach
             </ul>
         </div>
-        <div class="archive-shot" data-archive-shot aria-hidden="true"></div>
     </section>
 
     <section class="services" id="services" aria-labelledby="services-title">
@@ -210,7 +151,7 @@
                             <h3><button type="button" aria-expanded="{{ $i ? 'false' : 'true' }}" aria-controls="service-{{ $key }}">{{ $name }}</button></h3>
                             <div class="fold" id="service-{{ $key }}"><div>
                                 <p>{{ $text }}</p>
-                                @if ($route)<a class="more" href="{{ route($route) }}"><span class="sr">{{ $name }}: </span>{{ $see }}</a>@endif
+                                @if ($route)<a class="more" href="{{ $route }}"><span class="sr">{{ $name }}: </span>{{ $see }}</a>@endif
                             </div></div>
                         </li>
                     @endforeach
@@ -223,7 +164,7 @@
     <section class="clear agents" id="agentic-ai" data-view="agents" aria-labelledby="agents-title">
         <div class="wrap agents-lead" data-adapt>
             <h2 id="agents-title" data-lines><span>What if your business had</span> <span>an intelligent workforce?</span></h2>
-            <p data-rise>AI agents that share out a task, work in parallel and stop when a person has to decide. Choose a job and watch it move through the building.</p>
+            <p data-rise>AI agents that share out a task, work in parallel and stop when a person has to decide. Watch a job move through the building, or pick another one.</p>
         </div>
         <div class="agents-stage" data-stage>
             @include('partials.simulator')
@@ -253,7 +194,7 @@
             </ul>
             <div class="own" id="own">
                 <h2>Built for ourselves</h2>
-                <p>Loaders, Delicacia Sphere and BackCAPS Logistics are our own. So are KariGhar, which books a plumber or electrician for a time that suits you, and a 3D printing lab running Bambu Lab machines.</p>
+                <p>Loaders and Delicacia Sphere are our own. So are KariGhar, which books a plumber or electrician for a time that suits you, and a 3D printing lab running Bambu Lab machines.</p>
             </div>
         </div>
     </section>

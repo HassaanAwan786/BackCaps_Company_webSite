@@ -8,7 +8,7 @@ export function inquiry(form) {
     const AI = 'AI & Machine Learning';
 
     const hint = () => { aiHint.hidden = field.service.value !== AI; };
-    field.service.addEventListener('change', hint);
+    form.addEventListener('change', hint);
     hint();
 
     // Links such as "Discuss an AI workflow" choose the service without reloading the page.
@@ -104,6 +104,6 @@ export function inquiry(form) {
         }
         sending = false;
         button.disabled = false;
-        button.textContent = 'Send';
+        button.textContent = 'Send message';
     });
 }

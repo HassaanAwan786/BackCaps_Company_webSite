@@ -69,18 +69,64 @@ export function explorer(root, { calm = false } = {}) {
     choose('design', { instant: true });
     items.forEach((item) => item.querySelector('button').addEventListener('click', () => choose(item.dataset.service)));
 
-    // It shows the next service by itself until someone takes over.
+    // It moves on by itself. Choosing a service holds it there for a while, then it goes on.
     if (calm) return;
-    let auto = 0;
-    let touched = false;
-    const next = () => {
+    const EACH = 5200;
+    const REST = 14000;
+    let gone = 0;
+    let long = EACH;
+    let last = 0;
+    let seen = false;
+    let held = false;
+    let over = false;
+    const tick = (time) => {
+        if (!seen || document.hidden) { last = 0; return; }
+        requestAnimationFrame(tick);
+        if (last && !held && !over) gone += Math.min(100, time - last);
+        last = time;
         const i = items.findIndex((item) => item.dataset.service === now);
-        choose(items[(i + 1) % items.length].dataset.service);
+        if (gone >= long) {
+            items[i].style.removeProperty('--gone');
+            gone = 0;
+            long = EACH;
+            choose(items[(i + 1) % items.length].dataset.service);
+            return;
+        }
+        items[i].style.setProperty('--gone', (gone / long).toFixed(3));
     };
-    root.addEventListener('pointerdown', () => { touched = true; clearInterval(auto); });
-    root.addEventListener('focusin', () => { touched = true; clearInterval(auto); });
+    items.forEach((item) => item.querySelector('button').addEventListener('click', () => {
+        items.forEach((other) => other.style.removeProperty('--gone'));
+        gone = 0;
+        long = REST;
+    }));
+    const list = root.querySelector('.explorer-list');
+    // Someone reading a service with the pointer or the keyboard on it isn't interrupted.
+    list.addEventListener('pointerover', (event) => { over = event.pointerType === 'mouse' && Boolean(event.target.closest('.on')); });
+    list.addEventListener('pointerleave', () => { over = false; });
+    list.addEventListener('focusin', (event) => { over = event.target.matches(':focus-visible'); });
+    list.addEventListener('focusout', () => { over = false; });
+
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'link', textContent: 'Pause' });
+    button.addEventListener('click', () => { held = !held; button.textContent = held ? 'Play' : 'Pause'; });
+    const foot = document.createElement('div');
+    foot.className = 'explorer-foot';
+    view.removeAttribute('aria-hidden');
+    svg.setAttribute('aria-hidden', 'true');
+    caption.setAttribute('aria-hidden', 'true');
+    caption.replaceWith(foot);
+    foot.append(caption, button);
+
+    // Room for the longest text, so the page below never moves when the service changes.
+    const room = () => {
+        const folds = [...root.querySelectorAll('.fold > div')].map((fold) => [...fold.children].reduce((sum, child) => sum + child.offsetHeight, 20));
+        const heads = items.reduce((sum, item) => sum + item.querySelector('h3').offsetHeight + 1, 1);
+        list.style.minHeight = `${heads + Math.max(...folds)}px`;
+    };
+    new ResizeObserver(room).observe(root);
     new IntersectionObserver(([entry]) => {
-        clearInterval(auto);
-        if (entry.isIntersecting && !touched && matchMedia('(min-width: 1000px)').matches) auto = setInterval(next, 3600);
-    }, { threshold: 0.4 }).observe(root);
+        const was = seen;
+        seen = entry.isIntersecting;
+        if (seen && !was) requestAnimationFrame(tick);
+    }, { rootMargin: '-30% 0px -30%' }).observe(root);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && seen) requestAnimationFrame(tick); });
 }

@@ -16,7 +16,7 @@ class AdminSeeder extends Seeder
         // Check if admin already exists to avoid duplicates
         if (!User::where('email', 'admin@backcaps.agency')->exists()) {
             User::create([
-                'name' => 'BackCaps Admin',
+                'name' => 'BackCAPS Admin',
                 'email' => 'admin@backcaps.agency',
                 'password' => Hash::make('admin1234'), // Consider changing this after first login
                 'email_verified_at' => now(),

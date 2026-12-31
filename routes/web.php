@@ -13,6 +13,7 @@ use Inertia\Inertia;
 Route::get('/', HomeController::class)->name('home');
 
 Route::view('/team/ibnay-hussain', 'team.ibnay-hussain')->name('team.ibnay-hussain');
+Route::view('/team/waqar-ahmed', 'team.waqar-ahmed')->name('team.waqar-ahmed');
 
 Route::get('/team/muhammad-hassaan', function () {
     return Inertia::render('Team/MuhammadHassaan');
@@ -24,8 +25,10 @@ Route::get('/team/zohaib-ahmed', fn () => response('', 301)->header('Location', 
 
 Route::view('/services/agentic-ai', 'services.agentic-ai')->name('services.agentic-ai');
 
-Route::view('/work/hezzni', 'work.hezzni')->name('work.hezzni');
-Route::view('/work/backcaps-logistics', 'work.backcaps-logistics')->name('work.backcaps-logistics');
+// These two moved to the portfolio of the person who made them.
+foreach (['hezzni', 'backcaps-logistics'] as $slug) {
+    Route::get("/work/{$slug}", fn () => response('', 301)->header('Location', "/zohaib/work/{$slug}/"))->name("work.{$slug}");
+}
 Route::view('/work/delicacia-sphere', 'work.delicacia-sphere')->name('work.delicacia-sphere');
 
 Route::get('/sitemap.xml', fn () => response()->view('sitemap')->header('Content-Type', 'application/xml'))->name('sitemap');

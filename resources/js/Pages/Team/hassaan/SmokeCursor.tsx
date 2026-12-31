@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { power } from "../../../power.js";
 
 /**
  * Elegant smoke/mist cursor follower.
@@ -30,8 +31,8 @@ export function SmokeCursor() {
   const lastMouse = useRef({ x: -200, y: -200 });
 
   useEffect(() => {
-    // Don't render on touch devices
-    if (window.matchMedia("(pointer: coarse)").matches) return;
+    // Not on touch devices, slow computers or with reduced motion
+    if (window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches || power.level < 1) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;

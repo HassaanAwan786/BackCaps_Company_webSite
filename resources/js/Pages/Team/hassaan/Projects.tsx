@@ -15,7 +15,7 @@ type ProjectItem = {
 
 const items: ProjectItem[] = [
   {
-    title: "Backcaps Company Website",
+    title: "BackCAPS Company Website",
     description: "Full-stack company website with modern UI, dynamic service pages, and a responsive design built from the ground up.",
     image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&q=80",
     tags: ["React", "Laravel", "Vite", "Tailwind"],
@@ -119,6 +119,8 @@ function TiltCard({ item, index }: { item: ProjectItem; index: number }) {
         {/* Image */}
         <div className="relative h-40 sm:h-48 overflow-hidden">
           <img
+            loading="lazy"
+            decoding="async"
             src={item.image}
             alt={item.title}
             className="w-full h-full object-cover transition-transform duration-500"

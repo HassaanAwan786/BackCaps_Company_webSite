@@ -66,19 +66,11 @@
 .scrub input::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border: 0; border-radius: 50%; background: var(--blue); }
 @media (min-width: 1000px) { .build { grid-template-columns: 5fr 6fr; align-items: center; gap: 3rem clamp(2rem, 6vw, 6rem); } .build-words { min-height: 40rem; } }
 
-.feature { scroll-margin-top: 5rem; margin-top: clamp(3rem, 8vw, 7rem); }
-.feature h3 { font-size: clamp(2rem, 1.4rem + 2.4vw, 3.5rem); letter-spacing: -.04em; line-height: 1.04; }
-.feature h3 a { text-decoration: none; }
-.feature h3 a:hover { color: var(--accent); }
-.feature header p { max-width: 36rem; margin-top: .75rem; }
-.feature .line { margin-top: .375rem; color: var(--slate); }
-.feature .more { margin-top: .5rem; }
-.feature .shots { --t: 1; display: flex; align-items: center; justify-content: center; gap: clamp(.5rem, 1.6vw, 1.5rem); margin-bottom: 2rem; padding: clamp(1.5rem, 5vw, 4.5rem) clamp(1rem, 4vw, 4rem); border-radius: 14px; perspective: 1400px; overflow: clip; }
-.turn { flex: 1; max-width: 17rem; transform: translate3d(calc(var(--i) * (1 - var(--t)) * -55%), calc((1 - var(--t)) * 5rem), calc((1 - var(--t)) * -240px)) rotateY(calc(var(--i) * -9deg + (1 - var(--t)) * 34deg)) rotateX(calc((1 - var(--t)) * 10deg)); transition: transform .12s linear; }
-.turn:has(.tablet) { flex: 2.3; max-width: 34rem; z-index: 1; }
-.feature-hezzni .shots { background: #dfe7e1; } .feature-backcaps-logistics .shots { background: #f7e9e6; } .feature-delicacia-sphere .shots { background: #ffcf6b; }
-@media (hover: hover) { .feature .shots:hover .turn { transform: translateY(-.5rem) rotateY(calc(var(--i) * -4deg)); transition: transform .5s var(--out); } }
-@media (min-width: 1000px) { .feature header { display: grid; grid-template-columns: 5fr 7fr; column-gap: clamp(2rem, 6vw, 6rem); } .feature header > :nth-child(n + 3) { grid-column: 2; } .feature header .line { grid-area: 2 / 1; } .feature header > :nth-child(3) { grid-row: 1 / 3; margin-top: .25rem; } .feature .more { justify-self: start; } }
+.work { padding-bottom: 0; }
+.work > .wrap:first-of-type { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+.archive-list { background: var(--tint); }
+.archive-list .shelf { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
+.archive-list .shelf-list li { scroll-margin-top: 8rem; }
 
 .agents { background: #050a18; color: #f2f5fb; --slate: #abb7d0; --accent: #8db2ff; --line: #202c4d; }
 .agents, .case-agentcaps { scroll-margin-top: 0; }
@@ -102,12 +94,4 @@
 @media (min-width: 1000px) { .office { grid-template-columns: 8fr 4fr; align-items: center; gap: clamp(1.5rem, 3vw, 3rem); } .agents .office { margin-inline: calc(var(--gutter) * -.5) 0; } .office-questions { min-height: 25rem; } }
 @media (max-width: 899px) { .office-room { margin-inline: calc(var(--gutter) * -1); border-radius: 0; aspect-ratio: 1; } }
 
-.archive-list ul { margin-top: 1.5rem; border-top: 1px solid var(--ink); }
-.archive-list li { position: relative; display: grid; align-items: center; padding-block: .75rem; border-bottom: 1px solid var(--line); scroll-margin-top: 8rem; }
-.archive-list a { display: inline-flex; align-items: center; justify-self: start; min-height: 2.75rem; font-size: clamp(1.375rem, 1.1rem + 1.2vw, 2rem); font-weight: 560; letter-spacing: -.03em; line-height: 1.2; text-decoration-thickness: 1px; text-underline-offset: .2em; text-decoration-color: var(--edge); }
-.archive-list li > span:nth-child(2) { color: var(--slate); }
-.peek { position: absolute; z-index: 2; right: 8%; top: 50%; width: 9rem; translate: 0 -40%; rotate: 5deg; opacity: 0; scale: .85; pointer-events: none; transition: opacity .25s, scale .45s var(--out), rotate .45s var(--out); }
-.peek img { width: 100%; max-height: 17rem; object-fit: cover; object-position: top; border-radius: 1rem; box-shadow: 0 1.5rem 2.5rem -1rem rgb(0 6 26 / .7); }
-@media (hover: hover) and (min-width: 900px) { .archive-list li:hover .peek { opacity: 1; scale: 1; rotate: -3deg; } .archive-list a:hover { color: var(--accent); } }
-@media (min-width: 700px) { .archive-list li { grid-template-columns: 5fr 7fr; column-gap: clamp(2rem, 6vw, 6rem); } }
-@media (prefers-reduced-motion: reduce) { .turn { transform: none; } .proto i { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .proto i { opacity: 1; } }

@@ -20,7 +20,7 @@
                 <li><a href="{{ $home }}#contact">Contact</a></li>
             </ul>
             <ul>
-                <li><a href="/zohaib/">Zohaib’s portfolio</a></li>
+                <li><a href="{{ $home }}#projects">Projects</a></li>
                 <li><a href="{{ $home }}#team">The team</a></li>
             </ul>
         </nav>

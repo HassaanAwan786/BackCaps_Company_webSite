@@ -3,7 +3,7 @@
 import { Group, LatheGeometry, Mesh, MeshBasicMaterial, Shape, ExtrudeGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { at, random } from '../hq/shapes.js';
 import { Parts, block, drum, person, pipe, tree, van } from './kit.js';
-import { mix, part, pause, track } from './stage.js';
+import { mix, part, pause, pop, track } from './stage.js';
 import { footing, ground, street, tarmac } from './town.js';
 
 const PI = Math.PI;
@@ -187,7 +187,6 @@ export async function build({ scene, camera, view, wide }) {
         [0.84, from([-2.6, 1.8, 0], [1.6, 1.1, 11.5]), [-2.6, 1.8, 0], 32],
         [1, from([-0.2, 4.0, 0], [2.4, 3.2, 28]), [-0.2, 4.0, 0], 32],
     ];
-    const pop = (t) => (t <= 0 ? 0.0001 : t >= 1 ? 1 : 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2);
 
     return (q, time) => {
         view.aim.copy(track(camera, stops, q));

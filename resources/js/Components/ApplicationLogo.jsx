@@ -1,5 +1,5 @@
 export default function ApplicationLogo(props) {
     return (
-        <img {...props} src="/assets/images/logo_icon.png" alt="BackCaps Logo" />
+        <img {...props} src="/assets/images/logo_icon.png" alt="BackCAPS Logo" />
     );
 }

@@ -1,5 +1,6 @@
 @import '../../../resources/css/tokens.css';
 @import '../../../resources/css/frame.css';
+@import '../../../resources/css/films.css';
 
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; -webkit-text-size-adjust: 100%; }
@@ -75,6 +76,7 @@ em.serif { font-style: normal; }
 .case-head dd { font-weight: 500; }
 @media (min-width: 700px) { .case-head dl { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); } }
 
+.case-scene { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
 .case .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.75rem, 3vw, 3rem); }
 .case .shots-2 { grid-template-columns: repeat(2, minmax(0, 19rem)); }
 .case .shots-1 { grid-template-columns: minmax(0, 58rem); }

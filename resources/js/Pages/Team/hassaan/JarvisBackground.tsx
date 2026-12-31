@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { power } from "../../../power.js";
 
 /**
  * Subtle JARVIS-style HUD background.
@@ -38,13 +39,20 @@ export function JarvisBackground() {
     resize();
     window.addEventListener("resize", resize);
 
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let last = 0;
     const animate = (now: number) => {
+      if (!calm) frame.current = requestAnimationFrame(animate);
+      // Rings that turn this slowly look the same at half the pictures.
+      if (last && now - last < (power.level < 1 ? 250 : 1000 / 30) - 4) return;
+      const steps = last ? Math.min(4, (now - last) / 16.7) : 1;
+      last = now;
       const t = now / 1000;
       const w = canvas.width;
       const h = canvas.height;
 
-      scroll.current.smoothY += (scroll.current.y - scroll.current.smoothY) * 0.08;
-      scroll.current.energy *= 0.92;
+      scroll.current.smoothY += (scroll.current.y - scroll.current.smoothY) * (1 - 0.92 ** steps);
+      scroll.current.energy *= 0.92 ** steps;
 
       const maxScroll = Math.max(
         document.documentElement.scrollHeight - window.innerHeight,
@@ -135,8 +143,6 @@ export function JarvisBackground() {
       ctx.beginPath();
       ctx.arc(cx, cy, maxR * 1.1, 0, Math.PI * 2);
       ctx.fill();
-
-      frame.current = requestAnimationFrame(animate);
     };
 
     frame.current = requestAnimationFrame(animate);

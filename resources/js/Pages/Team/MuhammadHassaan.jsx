@@ -8,6 +8,7 @@ import { Hero } from './hassaan/Hero';
 import { About } from './hassaan/About';
 import { WhatIDo } from './hassaan/WhatIDo';
 import { Skills } from './hassaan/Skills';
+import { Showcase } from './hassaan/Showcase';
 import { Projects } from './hassaan/Projects';
 import { Experience } from './hassaan/Experience';
 import { Contact } from './hassaan/Contact';
@@ -58,6 +59,7 @@ export default function MuhammadHassaan() {
       <About />
       <WhatIDo />
       <Skills />
+      <Showcase />
       <Projects />
       <Experience />
       <Contact />

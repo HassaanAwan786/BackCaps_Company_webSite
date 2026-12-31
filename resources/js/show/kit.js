@@ -487,3 +487,20 @@ export function shake() {
 
 export const capsule = (r, l) => new CapsuleGeometry(r, l, 6, 14);
 export { Matrix4, side, pipe };
+
+/** A round badge with a tick, for anything a person has said yes to. */
+export function tick(tone = 0x1fa35a, r = 0.42) {
+    const p = new Parts();
+    p.add('gloss', tone, drum(r, r, 0.12, 44).rotateX(PI / 2));
+    p.add('gloss', 0xffffff, block(r * 0.24, r * 0.55, 0.06, 0.02), at(-r * 0.3, -r * 0.12, 0.08, 0, 0, PI / 4));
+    p.add('gloss', 0xffffff, block(r * 0.24, r * 1.05, 0.06, 0.02), at(r * 0.13, r * 0.04, 0.08, 0, 0, -PI / 4));
+    return p;
+}
+
+/** A speech bubble with a tail, `way` 1 or -1. */
+export function bubble(w, h, tone, way = 1) {
+    const p = new Parts();
+    p.add('gloss', tone, block(w, h, 0.22, Math.min(0.1, h / 3), 4));
+    p.add('gloss', tone, side([[-0.2, 0, 0.02], [0.24, 0, 0.02], [-0.16, -0.42, 0.04]], 0.18, { bevel: 0.03 }).scale(way, 1, 1), at(-way * w * 0.28, -h / 2 + 0.06, 0));
+    return p;
+}

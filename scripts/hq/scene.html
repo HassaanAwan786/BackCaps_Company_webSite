@@ -1,9 +1,10 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" style="display:block;width:100vw;height:100vh"></canvas>
 <script type="module">
 import { stage } from '/resources/js/show/stage.js';
+import { scenes } from '/resources/js/show/index.js';
 const name = new URLSearchParams(location.search).get('scene');
-const part = { revstamp: () => import('/resources/js/show/revstamp.js'), agentcaps: () => import('/resources/js/show/agentcaps.js'), karighar: () => import('/resources/js/show/karighar.js'), hezzni: () => import('/resources/js/show/hezzni.js'), parcel: () => import('/resources/js/show/parcel.js'), order: () => import('/resources/js/show/order.js'), loaders: () => import('/resources/js/show/loaders.js') }[name];
-const film = await stage(document.querySelector('#c'), { ...(await part()), wide: innerWidth > 899 });
+const part = scenes[name];
+const film = await stage(document.querySelector('#c'), { ...(await part()), wide: innerWidth > 899, centred: new URLSearchParams(location.search).has('centred') });
 window.at = (p) => { for (let i = 0; i < 3; i++) film.draw(p, 4 + p * 9, 0.02); return document.querySelector('#c').toDataURL('image/png'); };
 window.ready = true;
 </script>
